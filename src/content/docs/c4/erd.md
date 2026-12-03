@@ -9,6 +9,13 @@ Inbox không có bảng SQL riêng: mọi thứ là **Nakama Storage object** (`
 Wallet nằm trong `users.wallet`, quan hệ bạn bè/chặn nằm trong bảng `user_edge` của Nakama.
 
 ```mermaid
+---
+config:
+  layout: elk
+  elk:
+    nodePlacementStrategy: BRANDES_KOEPF
+    mergeEdges: true
+---
 erDiagram
     USERS {
         uuid id PK

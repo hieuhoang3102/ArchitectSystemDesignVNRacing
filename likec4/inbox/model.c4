@@ -356,6 +356,7 @@ views {
   view c1 {
     title 'C1 · Bối cảnh: ai dùng Inbox, Inbox dựa vào dịch vụ ngoài nào'
     include user, admin, vnr, iap
+    rank same { user, admin }
     autoLayout TopBottom
   }
 
@@ -413,6 +414,7 @@ views {
       iap.googlePlay,
       iap.appStore
     exclude * -> vnr.db
+    rank same { vnr.nakama.api.rpc, vnr.nakama.api.shop, vnr.nakama.api.console, vnr.nakama.api.adminRpc, vnr.nakama.api.debugRpc }
     autoLayout LeftRight
   }
 
@@ -425,7 +427,7 @@ views {
       vnr.client,
       vnr.db
     exclude vnr.nakama.api -> vnr.db
-    autoLayout LeftRight
+    autoLayout TopBottom
   }
 
   view c3Deps of vnr.nakama.deps {
@@ -436,6 +438,8 @@ views {
       vnr.nakama.core,
       vnr.db
     exclude vnr.nakama.api -> vnr.db, vnr.nakama.core -> vnr.db
+    rank same { vnr.nakama.api, vnr.nakama.core }
+    rank same { vnr.nakama.deps.social, vnr.nakama.deps.inventory, vnr.nakama.deps.wallet, vnr.nakama.deps.catalog }
     autoLayout LeftRight
   }
 }

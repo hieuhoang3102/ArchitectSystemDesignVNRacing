@@ -10,6 +10,13 @@ description: "Class / struct / hàm bên trong các component của Inbox."
 ## 4a. Component "UInboxServiceSubsystem" (client)
 
 ```mermaid
+---
+config:
+  layout: elk
+  elk:
+    nodePlacementStrategy: BRANDES_KOEPF
+    mergeEdges: true
+---
 classDiagram
     direction LR
     class UInboxServiceSubsystem {
@@ -85,6 +92,13 @@ classDiagram
 ## 4b. Component "Claim Engine" (server, `inbox_claim.go`)
 
 ```mermaid
+---
+config:
+  layout: elk
+  elk:
+    nodePlacementStrategy: BRANDES_KOEPF
+    mergeEdges: true
+---
 classDiagram
     direction LR
     class inbox_claim {
@@ -163,6 +177,13 @@ classDiagram
 ## 4c. Component "Mail Sender" + "Broadcast" (server, `inbox_send.go`, `inbox_global.go`)
 
 ```mermaid
+---
+config:
+  layout: elk
+  elk:
+    nodePlacementStrategy: BRANDES_KOEPF
+    mergeEdges: true
+---
 classDiagram
     direction LR
     class inbox_send {
@@ -232,6 +253,13 @@ classDiagram
 ### Client (Unreal)
 
 ```mermaid
+---
+config:
+  layout: elk
+  elk:
+    nodePlacementStrategy: BRANDES_KOEPF
+    mergeEdges: true
+---
 classDiagram
     direction LR
     class UGameInstanceSubsystem
@@ -338,6 +366,13 @@ classDiagram
 ### Server (Nakama Go runtime)
 
 ```mermaid
+---
+config:
+  layout: elk
+  elk:
+    nodePlacementStrategy: BRANDES_KOEPF
+    mergeEdges: true
+---
 classDiagram
     direction LR
     class InboxMail {
