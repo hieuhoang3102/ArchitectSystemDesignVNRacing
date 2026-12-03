@@ -368,16 +368,26 @@ views {
 
   view c2 of vnr {
     title 'C2 · Container: Client và Backend Nakama'
-    include user, admin, iap
-    group 'Client (thiết bị người chơi)' {
-      border dashed
-      color amber
-      include vnr.client
+    group {
+      border none
+      color muted
+      opacity 0%
+      include admin, user
     }
-    group 'Backend (docker-compose: nakama + postgres)' {
-      border dashed
-      color amber
-      include vnr.nakama, vnr.adminUi, vnr.db
+    group 'VNRacing · Hệ thống Inbox' {
+      border solid
+      color red
+      group 'Client (thiết bị người chơi)' {
+        border dashed
+        color amber
+        include vnr.client
+      }
+      group 'Backend (docker-compose: nakama + postgres)' {
+        border dashed
+        color amber
+        include vnr.nakama, vnr.adminUi, vnr.db
+      }
+      include iap
     }
     autoLayout TopBottom
   }
