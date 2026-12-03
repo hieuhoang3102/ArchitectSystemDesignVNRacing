@@ -1,0 +1,154 @@
+---
+title: "Kiến trúc Inbox · C1 → C3"
+description: "Mô hình C4 của tính năng Inbox: bối cảnh, container và component, đối chiếu với code."
+---
+
+import DiagramView from '../../components/DiagramView.tsx';
+
+export const base = import.meta.env.BASE_URL;
+export const links = {};
+
+Sơ đồ viết bằng text trong `likec4/inbox/model.c4` và được dựng lúc build. Model sai cú pháp hoặc
+trỏ tới phần tử không tồn tại thì build hỏng, nên không có sơ đồ trắng lọt ra ngoài.
+
+Sơ đồ **kéo, thu phóng và bấm được**. Khối màu xám là phần của **tính năng khác** (Shop, Social,
+Inventory, Wallet, Catalog...) mà Inbox gọi tới hoặc bị gọi.
+
+:::caution[Đọc chiều mũi tên]
+Mũi tên nghĩa là **"gọi / phụ thuộc vào"**. Mỗi mũi tên đều đối chiếu được với một chỗ cụ thể
+trong code; không có mũi tên vẽ theo suy đoán.
+:::
+
+## C1 · Bối cảnh
+
+<DiagramView
+  client:only="react"
+  viewId="c1"
+  project="inbox"
+  base={base}
+  label="Sơ đồ C4 mức 1 — bối cảnh Inbox"
+  nodeLinks={links}
+/>
+
+- **User**: người chơi. Đọc thư, claim quà, xoá thư, và tặng quà cho bạn bè qua Shop.
+- **Console Admin / LiveOps**: gửi thư, broadcast, đền bù, thu hồi qua Admin Console hoặc script
+  gọi `inbox_admin_*`.
+- **IAP Providers**: xác thực giao dịch khi quà được mua bằng tiền thật.
+
+### IAP Providers · bên trong
+
+<DiagramView
+  client:only="react"
+  viewId="iapProviders"
+  project="inbox"
+  base={base}
+  label="IAP Providers — Google Play Billing và App Store Billing"
+  nodeLinks={links}
+/>
+
+**Google Play Billing** đang được dùng: `shop_validate_iap` gọi `nk.PurchaseValidateGoogle`
+(`iap_google.go`). **App Store Billing** chưa làm: `shop.go` mới có TODO xác thực App Store, nên
+mũi tên tới nó vẽ nét chấm.
+
+## C2 · Container
+
+<DiagramView
+  client:only="react"
+  viewId="c2"
+  project="inbox"
+  base={base}
+  label="Sơ đồ C4 mức 2 — container của Inbox"
+  nodeLinks={links}
+/>
+
+Hai nhóm nét đứt:
+
+- **Client**: Game Client (Unreal Engine 5, Android) chạy trên máy người chơi.
+- **Backend**: Nakama Server (Go runtime plugin), Inbox Admin Console (trang `/inbox-admin` nhúng
+  trong Nakama, cổng 7351) và PostgreSQL 16. Cả ba chạy bằng `docker-compose` trong
+  `Server/Nakama`.
+
+Client gọi RPC qua HTTPS cổng 7350; server đẩy notification **401** (quà), **402** (thư mới),
+**403** (thay đổi) qua realtime socket.
+
+## C3 · Component
+
+<DiagramView
+  client:only="react"
+  viewId="c3"
+  project="inbox"
+  base={base}
+  label="Sơ đồ C4 mức 3 — Game Client và Nakama Server"
+  nodeLinks={links}
+/>
+
+Hai khối lớn: **Game Client** (các subsystem) và **Nakama Server**. Server chia ba tầng, mỗi tầng
+một khối để mũi tên không đè lên nhau; component cụ thể và mũi tên của từng tầng nằm ở các sơ đồ
+bên dưới. Bấm vào sơ đồ để mở trình duyệt toàn màn hình, rồi bấm vào một khối để đi xuống.
+
+1. **Cổng vào**: Inbox RPC, Shop / Shop Gift, Admin Console API, Admin RPC, Debug RPC.
+2. **Lõi Inbox**: Mail Sender, Broadcast, Claim Engine, Mail Store, Inbox Config, Compensation.
+3. **Tính năng khác Inbox dùng**: Social Friends, Inventory + Shop Grant, Wallet, Catalog.
+
+### Game Client
+
+<DiagramView
+  client:only="react"
+  viewId="c3Client"
+  project="inbox"
+  base={base}
+  label="Sơ đồ C4 mức 3 — Game Client"
+  nodeLinks={links}
+/>
+
+`UInboxServiceSubsystem` là trung tâm: giữ cache thư và summary, gọi RPC `inbox_*`, nghe
+notification 401/402/403, và sau khi claim thì gọi `UShopSubsystem` + `USnapshotAdapterSubsystem`
+để đồng bộ kho. Khối xám thuộc tính năng khác.
+
+### Nakama Server · Cổng vào
+
+<DiagramView
+  client:only="react"
+  viewId="c3Api"
+  project="inbox"
+  base={base}
+  label="Sơ đồ C4 mức 3 — Nakama Server, tầng cổng vào"
+  nodeLinks={links}
+/>
+
+Client gọi Inbox RPC, Shop và Debug RPC qua cổng 7350; Admin Console gọi REST qua cổng 7351; script
+ops gọi `inbox_admin_*` bằng `http_key`. Shop là nơi duy nhất gọi ra IAP Providers.
+
+### Nakama Server · Lõi Inbox
+
+<DiagramView
+  client:only="react"
+  viewId="c3Core"
+  project="inbox"
+  base={base}
+  label="Sơ đồ C4 mức 3 — Nakama Server, lõi Inbox"
+  nodeLinks={links}
+/>
+
+Mọi đường gửi thư đều đi qua **Mail Sender**. **Claim Engine** ghi mail + inventory + wallet trong
+một lần `MultiUpdate`, thử lại 3 lần. **Broadcast** không gửi ngay cho mọi người mà phát lazy khi
+người chơi mở Inbox (`syncGlobalMails`).
+
+### Nakama Server · Tính năng khác Inbox dùng
+
+<DiagramView
+  client:only="react"
+  viewId="c3Deps"
+  project="inbox"
+  base={base}
+  label="Sơ đồ C4 mức 3 — Nakama Server, tính năng khác"
+  nodeLinks={links}
+/>
+
+Mức C4 (Code) ở các trang [Class](/c4/class/), [ERD](/c4/erd/), [Sequence](/c4/sequence/).
+
+## Sửa mô hình
+
+1. Sửa `likec4/inbox/model.c4`: thêm phần tử, sửa quan hệ, hoặc thêm `view`.
+2. View mới thì thêm một `<DiagramView viewId="..." />` vào trang này.
+3. Chạy `npm run build` để chắc model không lỗi.

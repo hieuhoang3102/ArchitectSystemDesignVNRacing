@@ -1,0 +1,47 @@
+/*
+ * Bố cục cho màn hình rộng.
+ *
+ * Mặc định Starlight khoá cột nội dung ở 45rem và đẩy nó sang phải bằng
+ * `margin-inline: <lớn> 0` để canh giữa so với **toàn** khung. Trên màn hình
+ * rộng, kết quả là chữ lệch hẳn sang trái, thừa nhiều khoảng trắng bên phải.
+ *
+ * Nguyên tắc ở đây: **một bề rộng duy nhất cho mọi thứ**. Tiêu đề, đoạn văn,
+ * bảng, khối code và sơ đồ đều bắt đầu ở cùng một mép trái.
+ */
+
+:root {
+  /* 45rem → 54rem: rộng hơn đáng kể, vẫn trong ngưỡng dòng dễ đọc. */
+  --sl-content-width: 54rem;
+}
+
+@media (min-width: 72rem) {
+  /*
+   * Ghi đè margin bất đối xứng của Starlight. `auto` hai bên là canh giữa thật
+   * trong khung nội dung, không phụ thuộc mục lục bên phải dài hay ngắn.
+   */
+  .content-panel .sl-container {
+    margin-inline: auto !important;
+  }
+
+  /* Mục lục chỉ cần đủ chỗ cho chữ, không cần chiếm cả một cột 18.75rem. */
+  .right-sidebar-panel {
+    width: 16rem;
+  }
+}
+
+@media (min-width: 100rem) {
+  :root {
+    --sl-content-width: 58rem;
+  }
+}
+
+/*
+ * Bảng rộng thì cuộn ngang trong khung của nó, không phá bố cục trang.
+ * Starlight đã bọc bảng trong wrapper cuộn được; đây chỉ là chốt lại để một
+ * bảng nhiều cột không đẩy cả trang tràn ngang.
+ */
+.sl-markdown-content table {
+  display: block;
+  width: 100%;
+  overflow-x: auto;
+}
