@@ -1,0 +1,83 @@
+// Chi tiết C3 tính năng DebugSystem & TrackTestSystem (`9. QA, Debug & Tools -> DebugSystem` & `TrackTestSystem`).
+// Nguồn: Source/PrototypeRacing/.../DebugSystem/*, TrackTestSystem/*, DebugCheatSubsystem, Tool/CollisionSplineTool.h.
+
+model {
+  extend vnr.qaTools.debugSystem {
+    debugTools = component 'UDebugToolsSubsystem & 14 Modules' {
+      technology 'GameInstanceSubsystem (!Shipping) · UDebugModuleBase'
+      description 'Tự động phát hiện 14 UDebugModule_* (Vehicle, Camera, Cheat, DailyReward, Inbox, Progression, ShopInventory, SkillCombo...).'
+    }
+    gesturePanel = component 'UDebugGestureSubsystem & DebugPanelWidget' {
+      technology 'ULocalPlayerSubsystem · WBP_DebugPanel'
+      description 'Chạm 3 ngón x2 trong 1s để bật panel; UDebugCheatSubsystem hỗ trợ Apply/Revert & Export TXT.'
+    }
+    carPreset = component 'UCarProfileSubsystem & PresetManager' {
+      technology 'GameInstanceSubsystem · Saved/Profiles JSON'
+      description 'Lưu/tải preset vật lý xe, đọc/ghi field theo tên và áp dụng trực tiếp vào xe.'
+    }
+    driveDebug = component 'UDriveModeDebugSubsystem & ADriveModeDebugActor' {
+      technology 'GameInstanceSubsystem · Collision Wall Actor'
+      description 'Chế độ thử StraightLine/Steer/Drift/NOS/Collision với tường va chạm đón đầu xe.'
+    }
+    collectorExport = component 'URaceDataCollector & UDataExportManager' {
+      technology 'UActorComponent · CSV + Google Sheets HTTP POST'
+      description 'Thu thập thời gian chặng/vòng, lỗi lái xe, xuất CSV hoặc đẩy JSON lên Google Apps Script.'
+    }
+  }
+
+  extend vnr.qaTools.trackTest {
+    testGm = component 'ATrackTestGameMode & Controller' {
+      technology 'AGameModeBase · APrototypeRacingPlayerControllerBase'
+      description 'Chạy 5 ETrackTestMode (QuickTest..WithAIAuto), quản lý UI test & chuyển kết quả.'
+    }
+    batchSim = component 'UBatchSimulationManager' {
+      technology 'UObject · State Machine + FStuckCarTracker'
+      description 'Chạy hàng loạt N lượt đua tự động, phát hiện kẹt xe (10s < 50 cm/s) & tự xuất CSV khi xong.'
+    }
+    mistakeDet = component 'UMistakeDetector & FAIRacerConfig' {
+      technology 'UActorComponent (20Hz) · Config Struct'
+      description 'Bắt lỗi vượt biên BoundaryLeft/Right, mất lái (11000 cm/s) và đâm tường.'
+    }
+    splineTool = component 'ACollisionSplineTool' {
+      technology 'AActor · InvisibleWall Boxes'
+      description 'Sinh dãy UBoxComponent dọc USplineComponent làm biên đường đua và dữ liệu kiểm tra lỗi.'
+    }
+  }
+
+  user -> vnr.qaTools.debugSystem.gesturePanel 'Chạm 3 ngón x2 mở Debug Panel'
+  vnr.qaTools.debugSystem.gesturePanel -> vnr.qaTools.debugSystem.debugTools 'Mở WBP_DebugPanel & chạy ExecuteEntry'
+  vnr.qaTools.debugSystem.debugTools -> vnr.qaTools.debugSystem.carPreset 'Load / Save / Apply preset vật lý xe'
+  vnr.qaTools.debugSystem.debugTools -> vnr.qaTools.debugSystem.driveDebug 'Bật mode test StraightLine/Drift/NOS/Collision'
+
+  user -> vnr.qaTools.trackTest.testGm 'Chọn chế độ TrackTest & số lượt Batch'
+  vnr.qaTools.trackTest.testGm -> vnr.qaTools.trackTest.batchSim 'StartBatchSimulation(Count)'
+  vnr.qaTools.trackTest.testGm -> vnr.qaTools.debugSystem.collectorExport 'Tạo RaceDataCollector & xuất CSV / Sheets'
+  vnr.qaTools.trackTest.mistakeDet -> vnr.qaTools.trackTest.splineTool 'Đọc BoundaryLeft / BoundaryRight'
+  vnr.qaTools.trackTest.mistakeDet -> vnr.qaTools.debugSystem.collectorExport 'OnNewMistakeRecorded'
+}
+
+views {
+  view c3DebugSystem of vnr.qaTools.debugSystem {
+    title 'C3 · QA & Debug / DebugSystem & Race Data Export'
+    include
+      user,
+      vnr.qaTools.debugSystem.gesturePanel,
+      vnr.qaTools.debugSystem.debugTools,
+      vnr.qaTools.debugSystem.carPreset,
+      vnr.qaTools.debugSystem.driveDebug,
+      vnr.qaTools.debugSystem.collectorExport
+    autoLayout LeftRight
+  }
+
+  view c3TrackTest of vnr.qaTools.trackTest {
+    title 'C3 · QA & Debug / TrackTestSystem & Batch Simulation'
+    include
+      user,
+      vnr.qaTools.trackTest.testGm,
+      vnr.qaTools.trackTest.batchSim,
+      vnr.qaTools.trackTest.mistakeDet,
+      vnr.qaTools.trackTest.splineTool,
+      vnr.qaTools.debugSystem.collectorExport
+    autoLayout LeftRight
+  }
+}

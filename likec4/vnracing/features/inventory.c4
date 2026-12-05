@@ -1,0 +1,80 @@
+// Chi tiết C3 tính năng Inventory & Wallet (`2. Dữ liệu & Tài sản trong game -> Inventory & Wallet`).
+// Nguồn: InventorySystem/, InventorySyncSubsystem, SnapshotAdapterSubsystem, SaveLoadGame/,
+//        inventory.go, wallet.go, catalog.go, snapshot.go, shop_grant.go (rpcInventoryGet).
+
+model {
+  extend vnr.dataAsset.inventory {
+    client = mobile 'Game Client (UE5)' {
+      technology 'C++ · GameInstanceSubsystem'
+      description 'Nạp snapshot sau khi đăng nhập, đồng bộ kho đồ theo quyền backend và lưu cache SaveGame.'
+
+      snapAdapter = component 'USnapshotAdapterSubsystem' {
+        technology 'GameInstanceSubsystem · C++'
+        description 'Nghe AuthLoginSuccess -> gọi RPC load_snapshot, đẩy dữ liệu vào Profile, Progression và InventoryManager.'
+      }
+      invSync = component 'UInventorySyncSubsystem' {
+        technology 'GameInstanceSubsystem · C++'
+        description 'Gọi inventory_get, inventory_set_equipped (lưu ý lệch key item_id vs itemId).'
+      }
+      invMgr = component 'UInventoryManager' {
+        technology 'GameInstanceSubsystem · C++'
+        description 'Quản lý Max_Items=999, Max_Unique_Items=300, bật bUseBackendAuthority=true khi nhận snapshot.'
+      }
+      itemDb = component 'UItemDatabase & SaveGame' {
+        technology 'DT_ItemDatabase · UPrototypeSaveGameBase'
+        description 'Đọc định nghĩa item (EItemType, EItemRarity) và lưu slot InventorySystem.'
+      }
+    }
+
+    nakama = container 'Nakama Server' {
+      technology 'Nakama 3.39 + Go runtime'
+      description 'Cung cấp snapshot, đọc/ghi kho đồ nguyên tử theo version và quản lý ví cash/coin.'
+
+      snapRpc = component 'Snapshot RPC' {
+        technology 'snapshot.go'
+        description 'load_snapshot: gom GetWallet + loadPlayerInventory thành SnapshotResponseData.'
+      }
+      invRpc = component 'Inventory RPC' {
+        technology 'inventory.go · shop_grant.go'
+        description 'inventory_get, inventory_set_equipped, inventory_set_favorite, inventory_consume.'
+      }
+      walletMod = component 'Wallet & Catalog' {
+        technology 'wallet.go · catalog.go'
+        description 'GetWallet / UpdateWallet (cash, coin); LoadCatalogs (data/item_catalog.json).'
+      }
+    }
+
+    db = datastore 'PostgreSQL 16' {
+      technology 'Nakama DB'
+      description 'Storage inventory/items (PermissionRead=1, Write=0) và bảng users.wallet.'
+    }
+  }
+
+  user -> vnr.dataAsset.inventory.client.invMgr 'Xem, trang bị, đánh dấu yêu thích vật phẩm'
+  vnr.dataAsset.inventory.client.snapAdapter -> vnr.dataAsset.inventory.client.invMgr 'ApplyFromSnapshot + bUseBackendAuthority=true'
+  vnr.dataAsset.inventory.client.invSync -> vnr.dataAsset.inventory.client.invMgr 'ApplyInventoryToManager'
+  vnr.dataAsset.inventory.client.invMgr -> vnr.dataAsset.inventory.client.itemDb 'Tra cứu FItemDefinition & lưu SaveGame'
+
+  vnr.dataAsset.inventory.client.snapAdapter -> vnr.dataAsset.inventory.nakama.snapRpc 'RPC load_snapshot'
+  vnr.dataAsset.inventory.client.invSync -> vnr.dataAsset.inventory.nakama.invRpc 'RPC inventory_get / inventory_set_equipped'
+
+  vnr.dataAsset.inventory.nakama.snapRpc -> vnr.dataAsset.inventory.nakama.walletMod 'GetWallet'
+  vnr.dataAsset.inventory.nakama.invRpc -> vnr.dataAsset.inventory.nakama.walletMod 'Kiểm tra MaxStack / GetItemDef'
+  vnr.dataAsset.inventory.nakama.snapRpc -> vnr.dataAsset.inventory.db 'Đọc inventory/items'
+  vnr.dataAsset.inventory.nakama.invRpc -> vnr.dataAsset.inventory.db 'CAS inventory/items (3 retries)'
+  vnr.dataAsset.inventory.nakama.walletMod -> vnr.dataAsset.inventory.db 'Đọc / cập nhật users.wallet'
+}
+
+views {
+  view c3Inventory of vnr.dataAsset.inventory {
+    title 'C3 · Dữ liệu & Tài sản / Inventory & Wallet'
+    include
+      user,
+      vnr.dataAsset.inventory.client,
+      vnr.dataAsset.inventory.client.*,
+      vnr.dataAsset.inventory.nakama,
+      vnr.dataAsset.inventory.nakama.*,
+      vnr.dataAsset.inventory.db
+    autoLayout LeftRight
+  }
+}

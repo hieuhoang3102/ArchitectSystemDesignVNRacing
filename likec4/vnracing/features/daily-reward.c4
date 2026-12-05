@@ -1,0 +1,76 @@
+// Chi tiết C3 tính năng Daily Reward (`3. Kinh tế -> Daily Reward`).
+// Nguồn: DailyRewardSubsystem.h/.cpp, DailyRewardTypes.h, ProfileManagerSubsystem.h, daily_reward.go.
+
+model {
+  extend vnr.economy.dailyReward {
+    client = mobile 'Game Client (UE5)' {
+      technology 'C++ · GameInstanceSubsystem'
+      description 'Điểm danh theo chu kỳ ngày, tính chi phí bù ngày bỏ lỡ và dispatch thưởng cục bộ.'
+
+      drSub = component 'UDailyRewardSubsystem' {
+        technology 'GameInstanceSubsystem · C++'
+        description 'RequestDailyRewardInfo, RequestClaimTodayReward, RequestReclaimPastReward, DispatchGrantReward.'
+      }
+      profileMgr = other 'UProfileManagerSubsystem' {
+        technology 'C++'
+        description 'SyncWalletBalancesToProfile & mở khoá cosmetic cục bộ.'
+      }
+      invMgr = other 'UInventoryManager' {
+        technology 'C++'
+        description 'Đồng bộ vật phẩm nhận từ Daily Reward.'
+      }
+    }
+
+    nakama = container 'Nakama Server' {
+      technology 'Nakama 3.39 + Go runtime'
+      description 'Quản lý chu kỳ thưởng theo múi giờ UTC+7 (ICT), kiểm tra tuần tự và bù ngày.'
+
+      drRpc = component 'Daily Reward RPC' {
+        technology 'daily_reward.go'
+        description 'prototype_get_daily_reward_info, prototype_claim_daily_reward, prototype_reclaim_daily_reward, prototype_debug_daily_reward.'
+      }
+      grantMod = other 'Wallet & Inventory Grant' {
+        technology 'wallet.go · inventory.go'
+        description 'UpdateWallet (cash/coin) và grantItems vào inventory/items.'
+      }
+    }
+
+    db = datastore 'PostgreSQL 16' {
+      technology 'Nakama DB'
+      description 'Storage daily_reward_config/active_cycles, daily_reward_progress/progress_<cycleId>, inventory/items, users.wallet.'
+    }
+
+    dashboard = webapp 'DailyRewardDashboard' {
+      technology 'Express (server.js) · export_catalog_from_uasset.js'
+      description 'LiveOps Dashboard validate 8 rule chu kỳ (UTC+7), pull/publish active_cycles lên Nakama Console/Storage và đồng bộ catalog.'
+    }
+  }
+
+  user -> vnr.economy.dailyReward.client.drSub 'Mở bảng điểm danh, nhận hôm nay hoặc reclaim ngày bỏ lỡ'
+  admin -> vnr.economy.dailyReward.dashboard 'Đăng nhập Dashboard, chỉnh chu kỳ & bấm Publish'
+  vnr.economy.dailyReward.dashboard -> vnr.economy.dailyReward.nakama.drRpc 'Pull/Publish storage daily_reward_config & prototype_get_daily_reward_info'
+  vnr.economy.dailyReward.dashboard -> vnr.economy.dailyReward.db 'Ghi daily_reward_config/active_cycles qua Console/Storage API'
+  vnr.economy.dailyReward.client.drSub -> vnr.economy.dailyReward.client.profileMgr 'SyncWalletBalancesToProfile'
+  vnr.economy.dailyReward.client.drSub -> vnr.economy.dailyReward.client.invMgr 'DispatchGrantReward'
+  vnr.economy.dailyReward.client.drSub -> vnr.economy.dailyReward.nakama.drRpc 'RPC prototype_*_daily_reward'
+
+  vnr.economy.dailyReward.nakama.drRpc -> vnr.economy.dailyReward.nakama.grantMod 'grantDailyRewardItem'
+  vnr.economy.dailyReward.nakama.drRpc -> vnr.economy.dailyReward.db 'Đọc config, đọc/ghi progress_<cycleId>'
+  vnr.economy.dailyReward.nakama.grantMod -> vnr.economy.dailyReward.db 'Cập nhật users.wallet & inventory/items'
+}
+
+views {
+  view c3DailyReward of vnr.economy.dailyReward {
+    title 'C3 · Kinh tế / Daily Reward'
+    include
+      user,
+      admin,
+      vnr.economy.dailyReward.dashboard,
+      vnr.economy.dailyReward.client,
+      vnr.economy.dailyReward.client.*,
+      vnr.economy.dailyReward.nakama,
+      vnr.economy.dailyReward.nakama.*,
+      vnr.economy.dailyReward.db
+    autoLayout LeftRight
+  }
+}

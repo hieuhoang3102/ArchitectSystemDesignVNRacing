@@ -1,0 +1,73 @@
+// Chi tiết C3 tính năng Battle Pass (`3. Kinh tế -> Battle Pass`).
+// Nguồn: BattlePass/, battlepass.go, battlepass_race.go, battlepass_rpc.go.
+
+model {
+  extend vnr.economy.battlePass {
+    client = mobile 'Game Client (UE5)' {
+      technology 'C++ · BattlePass/'
+      description 'Hiển thị tiến độ Free/Premium, hàng đợi báo cáo hoàn thành chặng đua và nhận thưởng.'
+
+      bpUi = component 'UBattlePassScreen & TierWidget' {
+        technology 'UMG · C++'
+        description 'Hiển thị mùa giải, XP tuần, nút Claim Free/Premium và Claim All.'
+      }
+      bpSub = component 'UBattlePassSubsystem' {
+        technology 'GameInstanceSubsystem · C++'
+        description 'FetchBattlePassState, ClaimReward, ClaimAllRewards, PurchasePremium, RetryPendingRaceReports (2s/10s).'
+      }
+      evtLogger = other 'UEventLoggerSubsystem' {
+        technology 'C++'
+        description 'Phát OnGameplayEventLogged (RaceCompleted) sang hàng đợi Battle Pass.'
+      }
+    }
+
+    nakama = container 'Nakama Server' {
+      technology 'Nakama 3.39 + Go runtime'
+      description 'Quản lý mùa giải, giới hạn XP tuần, idempotency race receipt và kích hoạt Premium.'
+
+      bpRpc = component 'Battle Pass RPC & Config' {
+        technology 'battlepass.go · battlepass_rpc.go'
+        description 'prototype_battlepass_get_progress, claim_reward, claim_all, buy_premium, cheat_add_xp/reset.'
+      }
+      bpRace = component 'Race XP Settlement' {
+        technology 'battlepass_race.go'
+        description 'prototype_battlepass_report_race_complete: kiểm tra giới hạn tuần + ghi receipt <raceId>.7 (5 retries).'
+      }
+      walletMod = other 'Wallet' {
+        technology 'wallet.go'
+        description 'UpdateWallet cho thưởng loại currency (thưởng item hiện đang stub).'
+      }
+    }
+
+    db = datastore 'PostgreSQL 16' {
+      technology 'Nakama DB'
+      description 'Storage vnracing_battlepass_config, vnracing_battlepass_progress/<seasonId>, vnracing_battlepass_race_rewards/<raceId>.7.'
+    }
+  }
+
+  user -> vnr.economy.battlePass.client.bpUi 'Xem Battle Pass, nhận thưởng, mua Premium'
+  vnr.economy.battlePass.client.bpUi -> vnr.economy.battlePass.client.bpSub 'Fetch / ClaimReward / ClaimAll / PurchasePremium'
+  vnr.economy.battlePass.client.evtLogger -> vnr.economy.battlePass.client.bpSub 'OnGameplayEventLogged(RaceCompleted)'
+
+  vnr.economy.battlePass.client.bpSub -> vnr.economy.battlePass.nakama.bpRpc 'RPC prototype_battlepass_get/claim/buy_premium'
+  vnr.economy.battlePass.client.bpSub -> vnr.economy.battlePass.nakama.bpRace 'RPC prototype_battlepass_report_race_complete'
+
+  vnr.economy.battlePass.nakama.bpRpc -> vnr.economy.battlePass.nakama.walletMod 'grantBattlePassReward (currency)'
+  vnr.economy.battlePass.nakama.bpRpc -> vnr.economy.battlePass.db 'Đọc config, đọc/ghi progress/<seasonId>'
+  vnr.economy.battlePass.nakama.bpRace -> vnr.economy.battlePass.db 'MultiUpdate progress + race_rewards/<raceId>.7'
+  vnr.economy.battlePass.nakama.walletMod -> vnr.economy.battlePass.db 'Cập nhật users.wallet'
+}
+
+views {
+  view c3BattlePass of vnr.economy.battlePass {
+    title 'C3 · Kinh tế / Battle Pass'
+    include
+      user,
+      vnr.economy.battlePass.client,
+      vnr.economy.battlePass.client.*,
+      vnr.economy.battlePass.nakama,
+      vnr.economy.battlePass.nakama.*,
+      vnr.economy.battlePass.db
+    autoLayout LeftRight
+  }
+}

@@ -1,0 +1,87 @@
+// Chi tiết C3 tính năng Login & Session Lock (`1. Hạ tầng -> Login & Session`).
+// Nguồn: Plugins/SocialAuth/, ConnectionManagerSubsystem, NakamaServiceSubsystem,
+//        NakamaAuthSaveGame, auth_hooks.go, session_lock.go, session_lifecycle.go, account_management.go.
+
+model {
+  extend vnr.infra.login {
+    client = mobile 'Game Client (UE5)' {
+      technology 'C++ · GameInstanceSubsystem'
+      description 'Xác thực Social/Guest, lưu token cục bộ, duy trì kết nối và xử lý session lock.'
+
+      socialAuth = component 'USocialAuthSubsystem' {
+        technology 'Plugins/SocialAuth · C++'
+        description 'Điều phối FGuestAuthProvider, FGoogleAuthProvider, FAppleAuthProvider, FFacebookAuthProvider, FGooglePlayGamesAuthProvider.'
+      }
+      nakamaSvc = component 'UNakamaServiceSubsystem' {
+        technology 'GameInstanceSubsystem · C++'
+        description 'LoginWithSocial/DeviceID/Email, ValidateOrRestoreSession, Link/Unlink, RequestDeleteAccount, Refresh token 300s.'
+      }
+      authSave = component 'UNakamaAuthSaveGame' {
+        technology 'SaveGame · NakamaAuthSlot'
+        description 'Lưu AuthToken, RefreshToken, UserId, Username, PlayerCode, SocialAuthProvider.'
+      }
+      connMgr = other 'UConnectionManagerSubsystem' {
+        technology 'GameInstanceSubsystem · C++'
+        description 'Theo dõi Connected/Reconnecting/TimedOut, rời room khi rớt mạng hoặc nền.'
+      }
+    }
+
+    nakama = container 'Nakama Server' {
+      technology 'Nakama 3.39 + Go runtime'
+      description 'Auth hooks, rate limiter, khoá phiên thiết bị đơn và quản lý tài khoản.'
+
+      hooks = component 'Auth Hooks & Rate Limiter' {
+        technology 'auth_hooks.go'
+        description 'Before/AfterAuthenticate (Device/Email/Google/Apple/Facebook/Custom), kiểm tra pr_device, giới hạn 10/15m.'
+      }
+      sessionLock = component 'Session Lock' {
+        technology 'session_lock.go'
+        description 'prototype_session_acquire / release, EventSessionStart/End, grace 60s, ngắt socket cũ nếu trùng thiết bị.'
+      }
+      lifecycle = component 'Pre-Race Session Lifecycle' {
+        technology 'session_lifecycle.go'
+        description 'prototype_resume_pre_race, dọn QM/Lobby sau 10s khi EventSessionEnd.'
+      }
+      acctMgmt = component 'Account Management' {
+        technology 'account_management.go'
+        description 'prototype_account_delete, prototype_account_unlink (giữ tối thiểu 1 social ID).'
+      }
+    }
+
+    db = datastore 'PostgreSQL 16' {
+      technology 'Nakama DB'
+      description 'users (email, google_id, apple_id, facebook_id), Storage pr_session_lock/active.'
+    }
+  }
+
+  user -> vnr.infra.login.client.socialAuth 'Chọn đăng nhập Guest / Google / Apple / Facebook'
+  vnr.infra.login.client.socialAuth -> socialAuthExt 'Lấy ID Token / Access Token'
+  vnr.infra.login.client.nakamaSvc -> vnr.infra.login.client.socialAuth 'BeginAuth / CheckCredentialState'
+  vnr.infra.login.client.nakamaSvc -> vnr.infra.login.client.authSave 'Đọc / lưu NakamaAuthSlot'
+  vnr.infra.login.client.connMgr -> vnr.infra.login.client.nakamaSvc 'Nghe RealtimeClientDisconnected / Error'
+
+  vnr.infra.login.client.nakamaSvc -> vnr.infra.login.nakama.hooks 'Authenticate (pr_device)'
+  vnr.infra.login.client.nakamaSvc -> vnr.infra.login.nakama.sessionLock 'prototype_session_acquire / release + Socket'
+  vnr.infra.login.client.nakamaSvc -> vnr.infra.login.nakama.acctMgmt 'prototype_account_delete / unlink'
+  vnr.infra.login.client.nakamaSvc -> vnr.infra.login.nakama.lifecycle 'prototype_resume_pre_race'
+
+  vnr.infra.login.nakama.acctMgmt -> vnr.infra.login.nakama.sessionLock 'requireSessionOwner'
+  vnr.infra.login.nakama.hooks -> vnr.infra.login.db 'Đọc / cập nhật users'
+  vnr.infra.login.nakama.sessionLock -> vnr.infra.login.db 'CAS pr_session_lock/active'
+  vnr.infra.login.nakama.acctMgmt -> vnr.infra.login.db 'Xoá account / unlink social ID'
+}
+
+views {
+  view c3Auth of vnr.infra.login {
+    title 'C3 · Hạ tầng / Login & Session Lock'
+    include
+      user,
+      socialAuthExt,
+      vnr.infra.login.client,
+      vnr.infra.login.client.*,
+      vnr.infra.login.nakama,
+      vnr.infra.login.nakama.*,
+      vnr.infra.login.db
+    autoLayout LeftRight
+  }
+}

@@ -1,0 +1,73 @@
+// Chi tiết C3 tính năng Visual, Performance & UI Core (`8. Visual -> PSO & Performance` và `UI & Minimap`).
+// Nguồn: PerformanceMonitorSubsystem/, ObjectPool/, OpponentinfoWidget/, UIElement/,
+//        LibraryWidgetRegistry, CityCinematicPlaybackLibrary, Plugins/Minimap, NiagaraUIRenderer, CustomBackdrop, Vehicle_Rig_Module.
+
+model {
+  extend vnr.visual.psoPerf {
+    perfMon = component 'UPerformanceMonitorSubsystem' {
+      technology 'GameInstanceSubsystem · 1Hz Timer'
+      description 'Tính CurrentFPS, FrameTime, MinFPS, AverageFPS (60 mẫu) và hiển thị HUD debug.'
+    }
+    sigMgr = component 'ULiteSignificanceManager & Station' {
+      technology 'UWorldSubsystem (0.25s) · AutoRegister · Station'
+      description 'Tắt tick/ẩn Actor và pause/deactivate UNiagaraComponent vượt DistanceToDisable (10000 cm).'
+    }
+    poolSub = component 'UActorObjectPoolSubsystem' {
+      technology 'UWorldSubsystem · IPoolObjectInterface'
+      description 'Tái sử dụng Actor theo class (OnCreate, OnGetFromPool, OnReleaseToPool, OnAttachToStaticMesh).'
+    }
+    artPlugins = other 'CustomBackdrop & Vehicle_Rig_Module' {
+      technology 'Content Plugins'
+      description 'HDRIBackdrop / projection materials và Control Rig xe (SKM_Mustang_CtrlRig).'
+    }
+  }
+
+  extend vnr.visual.hudMinimap {
+    minimap = component 'UMinimapSubsystem & Drawer' {
+      technology 'Plugins/Minimap · UTickableWorldSubsystem'
+      description 'Theo dõi LookActor, đăng ký IMinimapEntityInterface, vẽ path & xuất RenderTarget.'
+    }
+    opponentHud = component 'UOpponentInfoManager & Widget' {
+      technology 'UActorComponent · UUserWidget'
+      description 'Cập nhật tối đa 8 AI widget (3000/1500/9000 cm) & chỉ báo đối thủ áp sát từ phía sau.'
+    }
+    uiCore = component 'UIElement & UTouchRouter' {
+      technology 'IInputProcessor · UBaseTouchButton · UGlobalComboSkillWidget'
+      description 'Hit-test nút cảm ứng đa điểm, widget combo NOS, chữ động AnimatedLetter, thông báo UIElementNoti.'
+    }
+    cinematicReg = component 'UCityCinematicPlayback & WidgetRegistry' {
+      technology 'Bink2 FTSTicker · ULibraryWidgetRegistry · NiagaraUIRenderer'
+      description 'Phát video Bink2 lên Slate UI mỗi frame, nhúng Niagara vào UMG (UNiagaraSystemWidget) và map widget.'
+    }
+  }
+
+  vnr.visual.psoPerf.sigMgr -> vnr.visual.psoPerf.artPlugins 'Quản lý significance các actor/VFX trong màn'
+  vnr.visual.psoPerf.poolSub -> vnr.visual.psoPerf.sigMgr 'Tối ưu spawn/deactivate object trong thế giới'
+
+  user -> vnr.visual.hudMinimap.uiCore 'Chạm cảm ứng đa điểm, xem thông báo & combo skill'
+  vnr.visual.hudMinimap.minimap -> vnr.visual.hudMinimap.opponentHud 'Hiển thị vị trí xe & đối thủ'
+  vnr.visual.hudMinimap.uiCore -> vnr.visual.hudMinimap.cinematicReg 'Hiển thị Niagara VFX & Bink2 cinematic trên UMG'
+}
+
+views {
+  view c3PsoPerf of vnr.visual.psoPerf {
+    title 'C3 · Visual / Performance, Significance & Object Pool'
+    include
+      vnr.visual.psoPerf.perfMon,
+      vnr.visual.psoPerf.sigMgr,
+      vnr.visual.psoPerf.poolSub,
+      vnr.visual.psoPerf.artPlugins
+    autoLayout LeftRight
+  }
+
+  view c3HudMinimap of vnr.visual.hudMinimap {
+    title 'C3 · Visual / HUD, Minimap, TouchRouter & Cinematics'
+    include
+      user,
+      vnr.visual.hudMinimap.uiCore,
+      vnr.visual.hudMinimap.minimap,
+      vnr.visual.hudMinimap.opponentHud,
+      vnr.visual.hudMinimap.cinematicReg
+    autoLayout LeftRight
+  }
+}

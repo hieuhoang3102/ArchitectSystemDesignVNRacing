@@ -1,0 +1,65 @@
+// Chi tiết C3 tính năng Achievement (`3. Kinh tế -> Achievement`).
+// Nguồn: AchievementOnlineSubsystem, AchievementSubsystem, UIElement/Achievement/, achievement.go, achievement_defs.json.
+
+model {
+  extend vnr.economy.achievement {
+    client = mobile 'Game Client (UE5)' {
+      technology 'C++ · GameInstanceSubsystem & UMG'
+      description 'Theo dõi tiến độ thành tựu online, nhận notification 401 khi mở khoá và hiển thị UI.'
+
+      achUi = component 'UAchievementPanel & ItemWidget' {
+        technology 'UMG · C++'
+        description 'Lọc theo category/completed, sắp xếp claimable -> in-progress -> claimed.'
+      }
+      achOnline = component 'UAchievementOnlineSubsystem' {
+        technology 'GameInstanceSubsystem · C++'
+        description 'RefreshFromServer, ReportAction, ClaimReward, SyncDefinitionsFromTable, nghe notify 401.'
+      }
+      achLocal = component 'UAchievementSubsystem' {
+        technology 'GameInstanceSubsystem · C++'
+        description 'Cache/SaveGame cục bộ AchievementSystem qua UCarSaveGameManager.'
+      }
+      profileMgr = other 'UProfileManagerSubsystem' {
+        technology 'C++'
+        description 'Cộng RewardCurrency cục bộ sau khi prototype_achievement_claim thành công.'
+      }
+    }
+
+    nakama = container 'Nakama Server' {
+      technology 'Nakama 3.39 + Go runtime'
+      description 'Đánh giá điều kiện mở khoá từ achievement_defs.json và lưu tiến độ.'
+
+      achRpc = component 'Achievement Engine & RPC' {
+        technology 'achievement.go · achievement_defs.json'
+        description 'prototype_achievement_get / report / claim / debug; AddAchievementProgress phát notify 401.'
+      }
+    }
+
+    db = datastore 'PostgreSQL 16' {
+      technology 'Nakama DB'
+      description 'Storage prototype_racing_achievements/progress (PermissionRead=1, Write=0, CAS 3 retries).'
+    }
+  }
+
+  user -> vnr.economy.achievement.client.achUi 'Xem danh sách thành tựu & bấm Claim'
+  vnr.economy.achievement.client.achUi -> vnr.economy.achievement.client.achOnline 'RefreshFromServer / ClaimReward'
+  vnr.economy.achievement.client.achOnline -> vnr.economy.achievement.client.achLocal 'Đồng bộ bảng local'
+  vnr.economy.achievement.client.achOnline -> vnr.economy.achievement.client.profileMgr 'EarnCurrency(Cash) khi claim'
+  vnr.economy.achievement.client.achOnline -> vnr.economy.achievement.nakama.achRpc 'RPC prototype_achievement_*'
+  vnr.economy.achievement.nakama.achRpc -> vnr.economy.achievement.client.achOnline 'Realtime Notification 401 (achievement_unlocked)'
+  vnr.economy.achievement.nakama.achRpc -> vnr.economy.achievement.db 'CAS prototype_racing_achievements/progress'
+}
+
+views {
+  view c3Achievement of vnr.economy.achievement {
+    title 'C3 · Kinh tế / Achievement'
+    include
+      user,
+      vnr.economy.achievement.client,
+      vnr.economy.achievement.client.*,
+      vnr.economy.achievement.nakama,
+      vnr.economy.achievement.nakama.*,
+      vnr.economy.achievement.db
+    autoLayout LeftRight
+  }
+}

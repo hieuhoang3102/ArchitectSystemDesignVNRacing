@@ -1,0 +1,95 @@
+// Chi tiết C3 tính năng Shop & IAP (`3. Kinh tế -> Shop & IAP`).
+// Nguồn: ShopSystem/, IAPSystem/, Plugins/ClickStudioIAP/, shop*.go, iap_google.go, catalog.go.
+
+model {
+  extend vnr.economy.shop {
+    client = mobile 'Game Client (UE5)' {
+      technology 'C++ · ShopSystem & ClickStudioIAP'
+      description 'Hiển thị catalog, dynamic overrides, mua Cash/Clicks, IAP và tặng quà bạn bè.'
+
+      shopSub = component 'UShopSubsystem' {
+        technology 'GameInstanceSubsystem · C++'
+        description 'RequestPurchase, CheckGift, RequestGift, ConfirmStorePurchase, RefreshServerInventory, FetchDynamicShopOverrides.'
+      }
+      catalogUi = component 'UShopCatalog & ShopPricing' {
+        technology 'DT_ShopItems / DT_ShopCategories'
+        description 'Quản lý tab, featured sections, giảm giá bundle và dynamic overrides.'
+      }
+      payGrant = component 'Payment & Grant Handlers' {
+        technology 'IShopPaymentProcessor · IShopGrantHandler'
+        description 'FCashPaymentProcessor, FRealMoneyPaymentProcessor, FCurrencyGrantHandler, FInventoryGrantHandler.'
+      }
+      iapPlugin = component 'UClickStudioIAPSubsystem' {
+        technology 'Plugins/ClickStudioIAP · FCSIAPApplicationFacade'
+        description 'FCSIAPAndroidStoreAdapter (CSPlayBilling.java) & FCSIAPIOSStoreAdapter (StoreKit). UCommerceSubsystem hiện vẫn dùng FMockCommerceProvider.'
+      }
+      snapshot = other 'USnapshotAdapterSubsystem' {
+        technology 'C++'
+        description 'LoadSnapshot đồng bộ lại kho và ví sau giao dịch.'
+      }
+    }
+
+    nakama = container 'Nakama Server' {
+      technology 'Nakama 3.39 + Go runtime'
+      description 'Xác thực giá, trao vật phẩm nguyên tử, kiểm tra hoá đơn Google Play và gửi quà Inbox.'
+
+      shopRpc = component 'Shop RPC' {
+        technology 'shop.go · shop_overrides.go'
+        description 'shop_purchase_cash, shop_purchase_clicks, shop_validate_iap, shop_get/set_active_overrides, shop_reload_catalog.'
+      }
+      giftRpc = component 'Shop Gift RPC' {
+        technology 'shop_gift.go'
+        description 'shop_gift_check, shop_gift (trừ ví + gửi thư quà nguyên tử).'
+      }
+      grantEngine = component 'Shop Grant & Catalog' {
+        technology 'shop_grant.go · catalog.go · wallet.go'
+        description 'applyShopGrantWithCurrency (MultiUpdate inventory + wallet, 3 retries), shopFinalPrice.'
+      }
+      iapGoogle = component 'Google IAP Validator' {
+        technology 'iap_google.go'
+        description 'validateGooglePurchase gọi nk.PurchaseValidateGoogle (App Store trên server mới là TODO).'
+      }
+    }
+
+    db = datastore 'PostgreSQL 16' {
+      technology 'Nakama DB'
+      description 'Storage purchases, configuration/shop_overrides, inventory/items; users.wallet.'
+    }
+  }
+
+  user -> vnr.economy.shop.client.shopSub 'Mua bằng Cash/Clicks, mua IAP hoặc tặng quà'
+  vnr.economy.shop.client.shopSub -> vnr.economy.shop.client.catalogUi 'Tính giá & lọc danh mục'
+  vnr.economy.shop.client.shopSub -> vnr.economy.shop.client.payGrant 'Fallback local khi offline'
+  vnr.economy.shop.client.shopSub -> vnr.economy.shop.client.iapPlugin 'Thanh toán tiền thật & FinishTransaction'
+  vnr.economy.shop.client.shopSub -> vnr.economy.shop.client.snapshot 'LoadSnapshot sau mua'
+  vnr.economy.shop.client.iapPlugin -> iap 'Checkout trên Google Play / App Store'
+
+  vnr.economy.shop.client.shopSub -> vnr.economy.shop.nakama.shopRpc 'RPC shop_purchase_cash/clicks, shop_validate_iap, overrides'
+  vnr.economy.shop.client.shopSub -> vnr.economy.shop.nakama.giftRpc 'RPC shop_gift_check, shop_gift'
+
+  vnr.economy.shop.nakama.shopRpc -> vnr.economy.shop.nakama.grantEngine 'applyShopGrantWithCurrency'
+  vnr.economy.shop.nakama.shopRpc -> vnr.economy.shop.nakama.iapGoogle 'validateGooglePurchase'
+  vnr.economy.shop.nakama.iapGoogle -> iap.googlePlay 'nk.PurchaseValidateGoogle'
+  vnr.economy.shop.nakama.giftRpc -> vnr.economy.shop.nakama.grantEngine 'shopFinalPrice'
+
+  vnr.economy.shop.nakama.grantEngine -> vnr.economy.shop.db 'MultiUpdate inventory + users.wallet'
+  vnr.economy.shop.nakama.shopRpc -> vnr.economy.shop.db 'Ghi purchases & đọc/ghi configuration/shop_overrides'
+  vnr.economy.shop.nakama.giftRpc -> vnr.economy.shop.db 'Ghi purchases + inbox + trừ wallet'
+}
+
+views {
+  view c3Shop of vnr.economy.shop {
+    title 'C3 · Kinh tế / Shop & IAP'
+    include
+      user,
+      iap,
+      iap.googlePlay,
+      iap.appStore,
+      vnr.economy.shop.client,
+      vnr.economy.shop.client.*,
+      vnr.economy.shop.nakama,
+      vnr.economy.shop.nakama.*,
+      vnr.economy.shop.db
+    autoLayout LeftRight
+  }
+}

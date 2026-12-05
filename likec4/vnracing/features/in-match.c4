@@ -1,0 +1,145 @@
+// Chi tiết C3 tính năng In-Match & Progression (`6. Offline Game Mode -> In-Match` & `Progression`).
+// Nguồn: RacingCarGameMode, RaceGameState, RacingCarController, RaceMode/, SimulatePhysicsCarWithCustom,
+//        Plugins/SimpleCarPhysics/, SkillSystem/, RampZone, AISystem/, SettingSystem/, ProgressionSystem/,
+//        BackendSubsystem/Progression/, RaceSessionSubsystem, MatchConfigSubsystem, TutorialSystem/, GameAnalyticsSubsystem.
+
+model {
+  extend vnr.offlineMode.inMatch {
+    raceCore = layer 'Điều phối trận đua (RaceMode)' {
+      description 'ARacingCarGameMode, ARaceGameState, ARacingCarController, ARaceTrackManager, ARaceCheckpoint.'
+
+      gameMode = component 'ARacingCarGameMode & GameState' {
+        technology 'AGameModeBase · AGameStateBase'
+        description 'InitGame, SetupAICar (offline), SpawnPlayerCar, đồng bộ CarsList và cổng mở loading.'
+      }
+      trackMgr = component 'ARaceTrackManager & Checkpoint' {
+        technology 'AActor · RaceMode/'
+        description 'Vòng đời Waiting -> Intro -> Countdown -> Running -> Lap/Checkpoint -> EndRace.'
+      }
+      controller = component 'ARacingCarController' {
+        technology 'APlayerController'
+        description 'Chuyển phát Client RPC (Checkpoint, Lap, Ranking, RaceEnded) và mở UI đua.'
+      }
+    }
+
+    vehicle = layer 'Vật lý xe, NOS & Môi trường' {
+      description 'Plugins/SimpleCarPhysics + ASimulatePhysicsCarWithCustom + SkillSystem + RampZone.'
+
+      physicsCar = component 'ASimulatePhysicsCarWithCustom' {
+        technology 'ASimulatePhysicsCar (AAsyncTickPawn)'
+        description 'UpdatePhysicsCore (AsyncTick), DriftMode, BoostNitro (3 level), Wall/Car collision, Airborne.'
+      }
+      skillCombo = component 'USkillComboComponent & NosPickUp' {
+        technology 'SkillSystem/ · IComboNosProvider'
+        description 'Tích chuỗi điểm kỹ năng (Drift/Air/Pursuit), thưởng Bonus NOS, đứt chuỗi khi va chạm mạnh.'
+      }
+      rampZone = component 'ARampZone & ARoadGuide' {
+        technology 'RampZone · UGuideLineSubsystem'
+        description 'Kích hoạt TriggerAllowFlying & RampBoost; spline làn đường cho Drift & AI.'
+      }
+      camera = component 'AFollowCarCamera' {
+        technology 'SimpleCarPhysics'
+        description 'FOV/khoảng cách theo tốc độ, NOS 1-3, góc nghiêng điện thoại (bCameraPhoneSync).'
+      }
+    }
+
+    support = layer 'AI, Cài đặt & Hướng dẫn' {
+      description 'AISystem, SettingSystem, TutorialSystem.'
+
+      aiSys = component 'UAIManagerSubsystem & AIDecision' {
+        technology 'FTickableGameObject · 4 Hz'
+        description 'Round-robin điều khiển tối đa 1 xe AI/frame qua AutoDrive, PID steering, rubber-band.'
+      }
+      settingSys = component 'UCarSettingSubsystem' {
+        technology 'GameInstanceSubsystem · CarSaveSetting'
+        description 'Âm lượng, EControlType/EDriftMode, chất lượng đồ hoạ, ngôn ngữ.'
+      }
+      tutorialSys = component 'UTutorialManagerSubsystem' {
+        technology 'GameInstanceSubsystem · TutorialSystem'
+        description 'Trigger theo Checkpoint, khoá/mở điều khiển và hiển thị Tooltip/Script widget.'
+      }
+    }
+  }
+
+  extend vnr.offlineMode.progression {
+    center = component 'UProgressionCenterSubsystem' {
+      technology 'GameInstanceSubsystem · IProgressionDataProvider'
+      description 'SetupRaceData (kiểm tra fuel), TravelToCurrentRace, HandleRaceCompleted, GrantMultiplayerRaceReward.'
+    }
+    vnTourProg = component 'UProgressionSubsystem' {
+      technology 'SaveGame · ProgressionSystem'
+      description 'Quản lý Cities -> Areas -> Tracks, kiểm tra CityGoals để mở khoá màn & thành phố tiếp theo.'
+    }
+    fanSvc = component 'UFanServiceSubsystem' {
+      technology 'FTickableGameObject'
+      description 'Theo dõi mục tiêu phụ trong trận: DriftMaster, FlyCar, SpeedDemon, NoDrift, CleanRacer.'
+    }
+    rewardCenter = component 'URewardCenterSubsystem' {
+      technology 'DT_CityLootPool'
+      description 'Tính phần thưởng item/cash sau trận, đền bù đồ trùng và thưởng xem quảng cáo.'
+    }
+    raceSession = component 'URaceSessionSubsystem & MatchConfig' {
+      technology 'GameInstanceSubsystem'
+      description 'Giữ TrackId, FuelTicks, MatchConfig TravelOptions và FRaceLoadingPresentation.'
+    }
+    gaClient = component 'UGameAnalyticsSubsystem' {
+      technology 'GA-SDK-UNREAL'
+      description 'RecordRaceStart, RecordRaceComplete, RecordRaceFail, RecordRaceMetricByDifficulty.'
+    }
+  }
+
+  user -> vnr.offlineMode.inMatch.raceCore.controller 'Lái xe, kích hoạt NOS, chọn chế độ & cài đặt'
+  vnr.offlineMode.inMatch.raceCore.controller -> vnr.offlineMode.inMatch.vehicle.physicsCar 'Điều khiển xe sở hữu'
+  vnr.offlineMode.inMatch.raceCore.gameMode -> vnr.offlineMode.inMatch.vehicle.physicsCar 'SpawnPlayerCar & gán chỉ số CR'
+  vnr.offlineMode.inMatch.raceCore.gameMode -> vnr.offlineMode.inMatch.raceCore.trackMgr 'SetupAICar & mở loading gate'
+  vnr.offlineMode.inMatch.raceCore.trackMgr -> vnr.offlineMode.inMatch.raceCore.controller 'Broadcast Checkpoint / Lap / RaceEnded'
+  vnr.offlineMode.inMatch.raceCore.trackMgr -> vnr.offlineMode.inMatch.support.aiSys 'Đóng băng AI khi người chơi về đích'
+  vnr.offlineMode.inMatch.raceCore.trackMgr -> vnr.offlineMode.inMatch.support.tutorialSys 'TriggerOnCheckpointPassed'
+
+  vnr.offlineMode.inMatch.vehicle.physicsCar -> vnr.offlineMode.inMatch.vehicle.skillCombo 'OnVehicleSkillReported / OnHeavyCollision'
+  vnr.offlineMode.inMatch.vehicle.skillCombo -> vnr.offlineMode.inMatch.vehicle.physicsCar 'ReceiveBoostNitroFromComboNos'
+  vnr.offlineMode.inMatch.vehicle.rampZone -> vnr.offlineMode.inMatch.vehicle.physicsCar 'TriggerAllowFlying & OnRampBoost'
+  vnr.offlineMode.inMatch.vehicle.physicsCar -> vnr.offlineMode.inMatch.vehicle.camera 'Cập nhật FOV / NOS / collision dive'
+  vnr.offlineMode.inMatch.support.aiSys -> vnr.offlineMode.inMatch.vehicle.physicsCar 'AutoDrive (1 AI/frame)'
+  vnr.offlineMode.inMatch.support.settingSys -> vnr.offlineMode.inMatch.vehicle.camera 'Đồng bộ bCameraPhoneSync & đồ hoạ'
+
+  user -> vnr.offlineMode.progression.center 'Chọn màn VN Tour & bắt đầu đua'
+  vnr.offlineMode.progression.center -> vnr.offlineMode.progression.raceSession 'SetupRaceData / MatchConfig TravelOptions'
+  vnr.offlineMode.progression.center -> vnr.offlineMode.progression.vnTourProg 'RecordRaceResult & mở khoá City/Track'
+  vnr.offlineMode.progression.center -> vnr.offlineMode.progression.fanSvc 'StartProgressCheck / Complete'
+  vnr.offlineMode.progression.center -> vnr.offlineMode.progression.rewardCenter 'Tính & trao phần thưởng sau trận'
+  vnr.offlineMode.progression.center -> vnr.offlineMode.progression.gaClient 'RecordRaceStart / Complete / Fail'
+  vnr.offlineMode.progression.gaClient -> analyticsExt 'Gửi sự kiện lên GameAnalytics'
+  vnr.offlineMode.inMatch.raceCore.trackMgr -> vnr.offlineMode.progression.center 'HandleRaceCompleted'
+}
+
+views {
+  view c3InMatch of vnr.offlineMode.inMatch {
+    title 'C3 · Offline Mode / In-Match (RaceMode, Physics, SkillCombo, AI, Setting)'
+    include
+      user,
+      vnr.offlineMode.inMatch.raceCore,
+      vnr.offlineMode.inMatch.raceCore.*,
+      vnr.offlineMode.inMatch.vehicle,
+      vnr.offlineMode.inMatch.vehicle.*,
+      vnr.offlineMode.inMatch.support,
+      vnr.offlineMode.inMatch.support.*,
+      vnr.offlineMode.progression
+    autoLayout LeftRight
+  }
+
+  view c3Progression of vnr.offlineMode.progression {
+    title 'C3 · Offline Mode / Progression & VN Tour'
+    include
+      user,
+      analyticsExt,
+      vnr.offlineMode.progression.center,
+      vnr.offlineMode.progression.vnTourProg,
+      vnr.offlineMode.progression.fanSvc,
+      vnr.offlineMode.progression.rewardCenter,
+      vnr.offlineMode.progression.raceSession,
+      vnr.offlineMode.progression.gaClient,
+      vnr.offlineMode.inMatch
+    autoLayout LeftRight
+  }
+}

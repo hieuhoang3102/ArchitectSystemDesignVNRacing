@@ -26,11 +26,147 @@ const sidebar = [
     label: 'C4 · Tính năng (Features)',
     items: [
       {
+        label: 'Auth & Session',
+        items: [
+          { label: 'Class Diagram', slug: 'features/auth/class' },
+          { label: 'Sequence Diagram', slug: 'features/auth/sequence' },
+          { label: 'ERD', slug: 'features/auth/erd' },
+        ],
+      },
+      {
+        label: 'Core Services & Event Bus',
+        items: [
+          { label: 'Class Diagram', slug: 'features/core-services/class' },
+          { label: 'Sequence Diagram', slug: 'features/core-services/sequence' },
+        ],
+      },
+      {
+        label: 'CDN, Loading & PSO',
+        items: [
+          { label: 'Class Diagram', slug: 'features/cdn-loading/class' },
+          { label: 'Sequence Diagram', slug: 'features/cdn-loading/sequence' },
+        ],
+      },
+      {
+        label: 'Profile & Rank',
+        items: [
+          { label: 'Class Diagram', slug: 'features/profile/class' },
+          { label: 'Sequence Diagram', slug: 'features/profile/sequence' },
+          { label: 'ERD', slug: 'features/profile/erd' },
+        ],
+      },
+      {
+        label: 'Inventory & Wallet',
+        items: [
+          { label: 'Class Diagram', slug: 'features/inventory/class' },
+          { label: 'Sequence Diagram', slug: 'features/inventory/sequence' },
+          { label: 'ERD', slug: 'features/inventory/erd' },
+        ],
+      },
+      {
+        label: 'Shop & IAP',
+        items: [
+          { label: 'Class Diagram', slug: 'features/shop/class' },
+          { label: 'Sequence Diagram', slug: 'features/shop/sequence' },
+          { label: 'ERD', slug: 'features/shop/erd' },
+        ],
+      },
+      {
+        label: 'Daily Reward',
+        items: [
+          { label: 'Class Diagram', slug: 'features/daily-reward/class' },
+          { label: 'Sequence Diagram', slug: 'features/daily-reward/sequence' },
+          { label: 'ERD', slug: 'features/daily-reward/erd' },
+        ],
+      },
+      {
+        label: 'Achievement',
+        items: [
+          { label: 'Class Diagram', slug: 'features/achievement/class' },
+          { label: 'Sequence Diagram', slug: 'features/achievement/sequence' },
+          { label: 'ERD', slug: 'features/achievement/erd' },
+        ],
+      },
+      {
+        label: 'Battle Pass',
+        items: [
+          { label: 'Class Diagram', slug: 'features/battlepass/class' },
+          { label: 'Sequence Diagram', slug: 'features/battlepass/sequence' },
+          { label: 'ERD', slug: 'features/battlepass/erd' },
+        ],
+      },
+      {
+        label: 'Customize & Theme',
+        items: [
+          { label: 'Class Diagram', slug: 'features/customize/class' },
+          { label: 'Sequence Diagram', slug: 'features/customize/sequence' },
+          { label: 'ERD', slug: 'features/customize/erd' },
+        ],
+      },
+      {
+        label: 'Social & Rivals',
+        items: [
+          { label: 'Class Diagram', slug: 'features/social/class' },
+          { label: 'Sequence Diagram', slug: 'features/social/sequence' },
+          { label: 'ERD', slug: 'features/social/erd' },
+        ],
+      },
+      {
         label: 'Inbox',
         items: [
           { label: 'Class Diagram', slug: 'features/inbox/class' },
           { label: 'Sequence Diagram', slug: 'features/inbox/sequence' },
           { label: 'ERD', slug: 'features/inbox/erd' },
+        ],
+      },
+      {
+        label: 'In-Match & Progression',
+        items: [
+          { label: 'Class Diagram', slug: 'features/in-match/class' },
+          { label: 'Sequence Diagram', slug: 'features/in-match/sequence' },
+        ],
+      },
+      {
+        label: 'Setting System',
+        items: [
+          { label: 'Class Diagram', slug: 'features/setting/class' },
+          { label: 'Sequence Diagram', slug: 'features/setting/sequence' },
+        ],
+      },
+      {
+        label: 'Tutorial & FTUE',
+        items: [
+          { label: 'Class Diagram', slug: 'features/tutorial/class' },
+          { label: 'Sequence Diagram', slug: 'features/tutorial/sequence' },
+        ],
+      },
+      {
+        label: 'Multiplayer',
+        items: [
+          { label: 'Class Diagram', slug: 'features/multiplayer/class' },
+          { label: 'Sequence Diagram', slug: 'features/multiplayer/sequence' },
+          { label: 'ERD', slug: 'features/multiplayer/erd' },
+        ],
+      },
+      {
+        label: 'Visual, Performance & UI',
+        items: [
+          { label: 'Class Diagram', slug: 'features/visual/class' },
+          { label: 'Sequence Diagram', slug: 'features/visual/sequence' },
+        ],
+      },
+      {
+        label: 'Debug & TrackTest',
+        items: [
+          { label: 'Class Diagram', slug: 'features/debug-tracktest/class' },
+          { label: 'Sequence Diagram', slug: 'features/debug-tracktest/sequence' },
+        ],
+      },
+      {
+        label: 'Editor & LiveOps Tools',
+        items: [
+          { label: 'Class Diagram', slug: 'features/editor-liveops/class' },
+          { label: 'Sequence Diagram', slug: 'features/editor-liveops/sequence' },
         ],
       },
     ],

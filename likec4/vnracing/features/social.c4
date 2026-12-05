@@ -1,0 +1,109 @@
+// Chi tiết C3 tính năng Add Friend & Match History / Rivals (`5. Tương tác -> Social`).
+// Nguồn: BackendSubsystem/Online/Social/, NakamaServiceSubsystem, social_*.go, main.go (prototype_get_rivals).
+
+model {
+  extend vnr.interaction.social.addFriend {
+    client = mobile 'Game Client (UE5)' {
+      technology 'C++ · BackendSubsystem/Online/Social'
+      description 'Quản lý danh sách bạn bè, lời mời, chặn, yêu thích, player code 9 số và badge/toast.'
+
+      socialCenter = component 'USocialCenterSubsystem' {
+        technology 'GameInstanceSubsystem · C++'
+        description 'Tab MyFriends/AddFriends/Gift, queue prompt kết bạn, toast và tổng badge Social + Inbox.'
+      }
+      friendSvc = component 'UFriendServiceSubsystem' {
+        technology 'GameInstanceSubsystem · C++'
+        description 'Fan-in 5 request đồng bộ, SearchPlayer, Send/Accept/Deny request, SetFavourite, Unfriend, SetBlock, nghe notify 301/302/303.'
+      }
+      nakamaSvc = other 'UNakamaServiceSubsystem' {
+        technology 'C++'
+        description 'Nakama client, session, realtime socket và prototype_social_get_player_code.'
+      }
+    }
+
+    nakama = container 'Nakama Server' {
+      technology 'Nakama 3.39 + Go runtime'
+      description 'Xử lý đồ thị bạn bè/chặn, mã người chơi 9 chữ số, danh sách yêu thích và trạng thái đã xem.'
+
+      friendsRpc = component 'Friends & Block RPC' {
+        technology 'social_friends.go · social_block.go'
+        description 'search_user, send_friend_request, respond_friend_request, unfriend, set_block (block_restore); notify 301/302.'
+      }
+      metaRpc = component 'Code, Favourites & Seen RPC' {
+        technology 'social_player_code.go · social_favourites.go · social_seen.go · social_debug.go'
+        description 'get_player_code, get/set_favourite (max 500, TTL 60s), get/mark_requests_seen, debug RPCs.'
+      }
+    }
+
+    db = datastore 'PostgreSQL 16' {
+      technology 'Nakama DB'
+      description 'user_edge (state 0..3), users.metadata.playerCode, Storage prototype_racing_social (code_index, favourites, seen_requests, block_restore).'
+    }
+  }
+
+  extend vnr.interaction.social.matchHistory {
+    client = mobile 'Game Client (UE5)' {
+      technology 'C++ · QuickMatch & NakamaServiceSubsystem'
+      description 'Truy vấn trạng thái Rival khi hiển thị đối thủ trong Quick Match / Roster.'
+
+      qmWidget = component 'UQuickMatchWidget & NakamaServiceSubsystem' {
+        technology 'UMG + GameInstanceSubsystem'
+        description 'Gọi RequestRivalsForUsers gửi danh sách user_ids lên prototype_get_rivals.'
+      }
+    }
+
+    nakama = container 'Nakama Server' {
+      technology 'main.go'
+      description 'Ghi lịch sử đối đầu theo cặp sau mỗi trận Multiplayer và tính Rival.'
+
+      rivalsRpc = component 'Race History & Rivals' {
+        technology 'main.go · writeRaceHistoryForMatch / rpcGetRivals'
+        description 'prototype_get_rivals: duyệt ngược entries (tối đa 100), A là Rival của B nếu thắng lần gặp gần nhất.'
+      }
+    }
+
+    db = datastore 'PostgreSQL 16' {
+      technology 'Nakama DB'
+      description 'Storage prototype_racing_race_history/<userId>.'
+    }
+  }
+
+  user -> vnr.interaction.social.addFriend.client.socialCenter 'Mở tab Social, tìm mã người chơi, gửi/duyệt lời mời, chặn'
+  vnr.interaction.social.addFriend.client.socialCenter -> vnr.interaction.social.addFriend.client.friendSvc 'RefreshAll, SetFilter, MarkRequestsSeen'
+  vnr.interaction.social.addFriend.client.friendSvc -> vnr.interaction.social.addFriend.client.nakamaSvc 'RPC + Realtime socket'
+  vnr.interaction.social.addFriend.client.friendSvc -> vnr.interaction.social.addFriend.nakama.friendsRpc 'RPC search/send/respond/unfriend/block'
+  vnr.interaction.social.addFriend.client.friendSvc -> vnr.interaction.social.addFriend.nakama.metaRpc 'RPC player_code/favourites/seen'
+  vnr.interaction.social.addFriend.nakama.friendsRpc -> vnr.interaction.social.addFriend.client.friendSvc 'Realtime Notification 301 (Request) / 302 (Accepted)'
+  vnr.interaction.social.addFriend.nakama.friendsRpc -> vnr.interaction.social.addFriend.db 'user_edge + block_restore + users'
+  vnr.interaction.social.addFriend.nakama.metaRpc -> vnr.interaction.social.addFriend.db 'users.metadata + prototype_racing_social'
+
+  user -> vnr.interaction.social.matchHistory.client.qmWidget 'Xem đối thủ / Rival'
+  vnr.interaction.social.matchHistory.client.qmWidget -> vnr.interaction.social.matchHistory.nakama.rivalsRpc 'RPC prototype_get_rivals'
+  vnr.interaction.social.matchHistory.nakama.rivalsRpc -> vnr.interaction.social.matchHistory.db 'Đọc prototype_racing_race_history'
+}
+
+views {
+  view c3AddFriend of vnr.interaction.social.addFriend {
+    title 'C3 · Tương tác / Social — Add Friend, Block & Favourites'
+    include
+      user,
+      vnr.interaction.social.addFriend.client,
+      vnr.interaction.social.addFriend.client.*,
+      vnr.interaction.social.addFriend.nakama,
+      vnr.interaction.social.addFriend.nakama.*,
+      vnr.interaction.social.addFriend.db
+    autoLayout LeftRight
+  }
+
+  view c3MatchHistory of vnr.interaction.social.matchHistory {
+    title 'C3 · Tương tác / Match History & Rivals'
+    include
+      user,
+      vnr.interaction.social.matchHistory.client,
+      vnr.interaction.social.matchHistory.client.*,
+      vnr.interaction.social.matchHistory.nakama,
+      vnr.interaction.social.matchHistory.nakama.*,
+      vnr.interaction.social.matchHistory.db
+    autoLayout LeftRight
+  }
+}

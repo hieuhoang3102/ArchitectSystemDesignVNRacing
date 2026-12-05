@@ -1,6 +1,6 @@
 ---
 title: "C1 · C2 · C3 — Kiến trúc hệ thống VNRacing"
-description: "Mô hình C4 mức 1 đến mức 3 của toàn hệ thống VNRacing, bấm trực tiếp vào từng vùng hoặc tính năng để xem chi tiết."
+description: "Mô hình C4 mức 1 đến mức 3 của toàn hệ thống VNRacing đối chiếu đầy đủ từ PrototypeRacing, bấm trực tiếp vào từng tính năng để drill-down."
 ---
 
 import DiagramView from '../../components/DiagramView.tsx';
@@ -8,11 +8,11 @@ import DiagramView from '../../components/DiagramView.tsx';
 export const base = import.meta.env.BASE_URL;
 export const links = {};
 
-Sơ đồ viết bằng text trong `likec4/vnracing/` và được biên dịch lúc build (`throwIfInvalid: true`).
-Model sai cú pháp hoặc trỏ tới phần tử không tồn tại thì build sẽ báo lỗi ngay.
+Sơ đồ viết bằng text trong `likec4/vnracing/` và được biên dịch lúc build (`throwIfInvalid: true`, đường dây vuông góc `routing: "ortho"`).
+Mọi thành phần, RPC, subsystem, plugin và công cụ Editor/LiveOps đều đã đối chiếu với source code thực tế của `PrototypeRacing`.
 
 :::tip[Cách xem chi tiết từ C3 tổng thể]
-Sơ đồ C3 bên dưới giữ gọn ở mức **Module và vùng tính năng nhỏ** (ví dụ trong `5. Tương tác → Social` có `Add Friend`, `Inbox`, `Match History`). Khi muốn xem sâu bên trong một vùng hoặc tính năng đã có thiết kế chi tiết (như **Inbox**), hãy **bấm trực tiếp vào khối đó ngay trên sơ đồ LikeC4** (hoặc mở toàn màn hình) để đi xuống `Game Client / Nakama Server → SubSystem → Component`, và dùng thanh đường dẫn phía trên sơ đồ để quay lại.
+Sơ đồ C3 bên dưới giữ gọn ở mức **Module và vùng tính năng nhỏ**. Khi muốn xem sâu bên trong bất kỳ tính năng nào (tất cả 19 cụm tính năng từ Auth, Core Services, CDN, Shop, Battle Pass, Customize, Social, Inbox, In-Match, Setting, Tutorial, Multiplayer, Visual đến Debug/TrackTest và Editor/LiveOps), hãy **bấm trực tiếp vào khối đó ngay trên sơ đồ LikeC4** để drill-down tại chỗ.
 :::
 
 ## C1 · Bối cảnh
@@ -26,10 +26,13 @@ Sơ đồ C3 bên dưới giữ gọn ở mức **Module và vùng tính năng n
   nodeLinks={links}
 />
 
-- **Người chơi (User):** Tải tài nguyên, đăng nhập, đua Offline/Online, tuỳ biến xe, mua sắm và tương tác xã hội.
-- **Console Admin / LiveOps:** Gửi thư Inbox, broadcast, đền bù, thu hồi và quản lý cấu hình vận hành.
-- **IAP Providers:** Xác thực giao dịch mua bằng tiền thật cho Shop và quà IAP (bấm vào khối `IAP Providers` để xem chi tiết bên trong).
-- **CDN (Asset Delivery):** Phân phối asset và bản cập nhật tài nguyên cho game client.
+- **Người chơi (User):** Tải bundle từ CDN, đăng nhập Social/Guest, đua Offline (`VN Tour`) và Online (`Multiplayer`), tuỳ biến xe, mua sắm và tương tác xã hội.
+- **Console Admin / LiveOps:** Vận hành Inbox (`/inbox-admin`), `DailyRewardDashboard` (`Tools/DailyRewardDashboard`), shop overrides, map pool và công cụ Editor (`PrototypeRacingEditor`).
+- **IAP Providers (`ClickStudioIAP`):** Google Play Billing (`iap_google.go` đang chạy) và App Store Billing (client có `FCSIAPIOSStoreAdapter`, server `shop.go` mới là TODO; plugin cũ `MonetizationGoodies` đã tắt trong `.uproject`).
+- **CDN (Asset Delivery):** WAN CDN + LAN Edge (`edge-ct`/`edge-dn`) phân phối `BuildManifest-{Platform}.json` ký RSA-256 cho `ChunkDownloaderCustom`.
+- **Social Auth Providers (`Plugins/SocialAuth`):** Google, Google Play Games, Facebook, Apple.
+- **Edgegap Orchestrator (`EdgegapIntegrationKit`):** Cấp phát Dedicated Server UE5 theo luồng handoff match `prototype_edgegap_handoff`.
+- **GameAnalytics:** Nhận sự kiện bắt đầu / hoàn thành / thất bại và chỉ số chặng đua từ `UGameAnalyticsSubsystem`.
 
 ## C2 · Tổng hệ thống
 
@@ -38,20 +41,21 @@ Sơ đồ C3 bên dưới giữ gọn ở mức **Module và vùng tính năng n
   viewId="c2"
   project="vnracing"
   base={base}
-  label="Sơ đồ C4 mức 2 — 8 nhóm miền tổng của VNRacing"
+  label="Sơ đồ C4 mức 2 — 9 nhóm miền tổng của VNRacing"
   nodeLinks={links}
 />
 
-Toàn hệ thống chia thành **8 nhóm miền tổng** (bấm vào từng nhóm để xem các module bên trong):
+Toàn hệ thống chia thành **9 nhóm miền tổng** (bấm vào từng nhóm để xem các module bên trong):
 
-1. **1. Hạ tầng:** Nền tảng gốc — CDN tải tài nguyên; Loading, Login/Profile tạo ID người dùng và kết nối Server/Nakama.
-2. **2. Dữ liệu & Tài sản trong game:** Khởi tạo kho đồ cá nhân (`Inventory`) để lưu giữ tài sản (xe, tiền, vật phẩm) theo ID người chơi.
-3. **3. Kinh tế:** Các hệ thống trao đổi tài nguyên và trả thưởng (`Shop`, `Daily Reward`, `Achievement`), giao tiếp trực tiếp với Inventory.
-4. **4. Trang bị:** Cho phép thay đổi trang phục/chỉ số xe (`Customize`) dựa trên vật phẩm đang có trong Inventory và Shop.
-5. **5. Tương tác:** Nhóm `Social` (`Add Friend`, `Inbox`, `Match History`) — bạn bè, thư/quà, lời mời chơi và trích xuất lịch sử đấu từ Multiplayer & VN Tour.
-6. **6. Offline Game Mode:** `In-Match` (vật lý đua: Drift, NOS, Ramp, Collision, Setting), `Progression` (tính điểm và thưởng) và `VN Tour` (ghép thành chế độ chơi theo màn).
-7. **7. Online Game Mode:** `Multiplayer` — đưa bộ vật lý In-Match lên môi trường mạng, đồng bộ vị trí và thứ hạng giữa nhiều người chơi qua Nakama.
-8. **8. Visual:** Nhóm hiển thị và hiệu ứng hình ảnh.
+1. **1. Hạ tầng:** `CDN` (`ChunkDownloaderCustom`), `Loading & PSO`, `Login & Session` (`SocialAuth` + `session_lock.go`), `Profile` (`player_profile/rank.go`) và `Core Services & Nakama` (`URacingCarGameInstance`, `UEventLoggerSubsystem`, `UPrototypeInputValidator`, `FControlledRandomness`, `UVehicleFactory`, `legacy_compat.go`).
+2. **2. Dữ liệu & Tài sản trong game:** `Inventory & Wallet` (`load_snapshot`, `inventory_*`, `users.wallet`).
+3. **3. Kinh tế:** `Shop & IAP`, `Daily Reward` (+ `DailyRewardDashboard`), `Achievement`, `Battle Pass`.
+4. **4. Trang bị:** `Customize` (`Car Selection`, `Visual`, `Performance`, `Theme Change`, `Paint`, `Accessories` + `player_skin.go`).
+5. **5. Tương tác:** `Social` (`Add Friend`, `Inbox`, `Match History` / Rivals).
+6. **6. Offline Game Mode:** `In-Match` (`Drift`, `NOS`, `Ramp`, `Collision`, `Setting`, `AI Racer`), `VN Tour`, `Progression`, `Tutorial`.
+7. **7. Online Game Mode:** `Multiplayer` (`Private Lobby`, `Quick Match`, `Dedicated Server`, `Predict`).
+8. **8. Visual:** `Theme & Reflection`, `PSO & Performance` (`LiteSignificance`, `ActorObjectPool`, `PerformanceMonitor`), `UI & Minimap` (`TouchRouter`, `OpponentInfo`, `Minimap`, `NiagaraUIRenderer`, `CityCinematic`).
+9. **9. QA, Debug & Tools:** `DebugSystem` (14 `UDebugModule_*`, `CarProfileSubsystem`, `DataExportManager`), `TrackTestSystem` (`BatchSimulationManager`, `MistakeDetector`, `CollisionSplineTool`) và `Editor & LiveOps Tools` (`PrototypeRacingEditor`, `VNRAssetOrganizer`, `BlueprintMerge`, `UnrealMCPython`, `DailyRewardDashboard`).
 
 ## C3 · Tổng quan tính năng
 
@@ -65,19 +69,29 @@ Toàn hệ thống chia thành **8 nhóm miền tổng** (bấm vào từng nhó
 />
 
 :::caution[Đọc chiều mũi tên]
-Mũi tên nghĩa là **"gọi / phụ thuộc vào"**. Phần chi tiết bên trong tính năng (`Client / Nakama → SubSystem / Layer → Component`) không bung trực tiếp trên sơ đồ tổng này để tránh phình to; hãy bấm thẳng vào khối tính năng (ví dụ **Inbox**) để drill-down vào C3 chi tiết của riêng nó.
+Mũi tên nghĩa là **"gọi / phụ thuộc vào"**. Hãy bấm trực tiếp vào bất kỳ tính năng nào trong sơ đồ trên để drill-down vào C3 chi tiết (`Client / Dedicated Server / Editor / Nakama / PostgreSQL`).
 :::
 
-### C4 · Chi tiết code theo từng tính năng
+### C4 · Chi tiết code theo từng tính năng (19 cụm)
 
-| Miền (C2) | Vùng / Module (C3) | Tính năng | Chi tiết C3 (LikeC4) | C4 · Code (Mermaid) |
-|---|---|---|---|---|
-| 5. Tương tác | Social | **Inbox** | Bấm vào khối `Inbox` ở sơ đồ C3 trên | [Class](/features/inbox/class/) · [Sequence](/features/inbox/sequence/) · [ERD](/features/inbox/erd/) |
-| 5. Tương tác | Social | Add Friend, Match History | Đang giữ ở mức tổng quan | *Chưa tách C4* |
-| 1–4, 6–8 | Các module khác | CDN, Login, Shop, Customize, In-Match (NOS, Drift...), Multiplayer... | Đang giữ ở mức tổng quan | *Chưa tách C4* |
-
-## Mở rộng cho tính năng mới
-
-1. Tạo file `likec4/vnracing/features/<feature>.c4`, dùng `extend vnr.<domain>.<module>.<feature> { ... }` để bổ sung `Client / Server / SubSystem / Component` và một `view ... of vnr.<domain>.<module>.<feature>` (sẽ tự động bấm drill-down được từ C3 tổng).
-2. Tạo thư mục `src/content/docs/features/<feature>/` gồm `class.md`, `sequence.md` và `erd.md` (nếu tính năng có dữ liệu riêng).
-3. Khai báo vào `sidebar` trong `astro.config.mjs` và `requiredRoutes` trong `scripts/validate-site.mjs`, sau đó chạy `npm run build && npm run validate`.
+| Miền (C2) | Vùng / Module (C3) | Tính năng | C4 · Code (Mermaid) |
+|---|---|---|---|
+| 1. Hạ tầng | Login & Session | **Auth & Session** | [Class](/features/auth/class/) · [Sequence](/features/auth/sequence/) · [ERD](/features/auth/erd/) |
+| 1. Hạ tầng | Core Services & Nakama | **Core Services & Event Bus** | [Class](/features/core-services/class/) · [Sequence](/features/core-services/sequence/) |
+| 1. Hạ tầng | CDN / Loading & PSO | **CDN, Loading & PSO** | [Class](/features/cdn-loading/class/) · [Sequence](/features/cdn-loading/sequence/) |
+| 1. Hạ tầng | Profile | **Profile & Rank** | [Class](/features/profile/class/) · [Sequence](/features/profile/sequence/) · [ERD](/features/profile/erd/) |
+| 2. Dữ liệu & Tài sản | Inventory & Wallet | **Inventory & Wallet** | [Class](/features/inventory/class/) · [Sequence](/features/inventory/sequence/) · [ERD](/features/inventory/erd/) |
+| 3. Kinh tế | Shop & IAP | **Shop & IAP** | [Class](/features/shop/class/) · [Sequence](/features/shop/sequence/) · [ERD](/features/shop/erd/) |
+| 3. Kinh tế | Daily Reward | **Daily Reward** | [Class](/features/daily-reward/class/) · [Sequence](/features/daily-reward/sequence/) · [ERD](/features/daily-reward/erd/) |
+| 3. Kinh tế | Achievement | **Achievement** | [Class](/features/achievement/class/) · [Sequence](/features/achievement/sequence/) · [ERD](/features/achievement/erd/) |
+| 3. Kinh tế | Battle Pass | **Battle Pass** | [Class](/features/battlepass/class/) · [Sequence](/features/battlepass/sequence/) · [ERD](/features/battlepass/erd/) |
+| 4. Trang bị | Customize | **Customize & Theme** | [Class](/features/customize/class/) · [Sequence](/features/customize/sequence/) · [ERD](/features/customize/erd/) |
+| 5. Tương tác | Social | **Social & Rivals** | [Class](/features/social/class/) · [Sequence](/features/social/sequence/) · [ERD](/features/social/erd/) |
+| 5. Tương tác | Social | **Inbox** | [Class](/features/inbox/class/) · [Sequence](/features/inbox/sequence/) · [ERD](/features/inbox/erd/) |
+| 6. Offline Game Mode | In-Match / Progression | **In-Match & Progression** | [Class](/features/in-match/class/) · [Sequence](/features/in-match/sequence/) |
+| 6. Offline Game Mode | In-Match → Setting | **Setting System** | [Class](/features/setting/class/) · [Sequence](/features/setting/sequence/) |
+| 6. Offline Game Mode | Tutorial | **Tutorial & FTUE** | [Class](/features/tutorial/class/) · [Sequence](/features/tutorial/sequence/) |
+| 7. Online Game Mode | Multiplayer | **Multiplayer** | [Class](/features/multiplayer/class/) · [Sequence](/features/multiplayer/sequence/) · [ERD](/features/multiplayer/erd/) |
+| 8. Visual | PSO & Perf / UI & Minimap | **Visual, Performance & UI** | [Class](/features/visual/class/) · [Sequence](/features/visual/sequence/) |
+| 9. QA, Debug & Tools | DebugSystem & TrackTestSystem | **Debug & TrackTest** | [Class](/features/debug-tracktest/class/) · [Sequence](/features/debug-tracktest/sequence/) |
+| 9. QA, Debug & Tools | Editor & LiveOps Tools | **Editor & LiveOps Tools** | [Class](/features/editor-liveops/class/) · [Sequence](/features/editor-liveops/sequence/) |

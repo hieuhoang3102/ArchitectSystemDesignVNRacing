@@ -1,0 +1,78 @@
+// Chi tiết C3 tính năng CDN & Loading / PSO (`1. Hạ tầng -> CDN` và `Loading & PSO`).
+// Nguồn: Plugins/ChunkDownloaderCustom/, Source/PrototypeRacing/.../LoadingScreenSystem/, PSO/.
+
+model {
+  extend vnr.infra.cdn {
+    boot = component 'UBootFlowCoordinator' {
+      technology 'GameInstanceSubsystem · C++'
+      description 'Điều phối phase Idle -> CdnDownload (80%) -> Mount (8%) -> Travel (2%) -> WarmUp (10%) -> Ready.'
+    }
+    chunkSub = component 'UChunkDownloaderSubsystem' {
+      technology 'GameInstanceSubsystem · C++'
+      description 'Chọn LAN/WAN CDN, xác thực RSA-256 BuildManifest, tải segment 8 MiB, mount pak và chạy runtime probes.'
+    }
+    journal = component 'FChunkDownloaderJournal' {
+      technology 'C++ · SHA-256 Segment Journal'
+      description 'Ghi trạng thái segment (NotStarted/Downloading/Verified/Assembled), nối file hoàn chỉnh và phục hồi resume.'
+    }
+    ctrlWidget = component 'AChunkDownloaderController & Widget' {
+      technology 'PlayerController + WBP_ChunkDownloader'
+      description 'Khởi chạy StartTestBundlePatch, hiển thị tiến độ và hỏi xác nhận tải qua mạng 4G/Cellular.'
+    }
+  }
+
+  extend vnr.infra.loading {
+    loadingSub = component 'ULoadingScreenSubsystem' {
+      technology 'GameInstanceSubsystem · C++'
+      description 'Đọc DT_LoadingScreenConfig/AreaInfo/GameplayTips; gộp AsyncLoadPercentage + ShaderPipelineCache + APSOCameraDrone.'
+    }
+    psoDrone = component 'APSOCameraDrone' {
+      technology 'Plugins/SimpleCarPhysics · APawn'
+      description 'Đo frame time khi quay warm-up shader và phát OnPrecachePSODone / OnFPSBeStable.'
+    }
+    psoMgr = component 'APSOEffectManager & ARestLevelManager' {
+      technology 'PSO/ · C++'
+      description 'Spawn Niagara precache nếu PSOPrecacheCount < 1; khoá/mở MaxFPS 1<->60 chờ frame <= 28ms rồi travel.'
+    }
+    psoSave = component 'UPSOPrecacheSaveGame' {
+      technology 'SaveGame · PSOPrecacheCount'
+      description 'Lưu số lần đã precache shader theo từng level.'
+    }
+  }
+
+  user -> vnr.infra.cdn.ctrlWidget 'Mở game & xác nhận tải 4G (nếu cần)'
+  vnr.infra.cdn.ctrlWidget -> vnr.infra.cdn.chunkSub 'StartTestBundlePatch / ConfirmCellularDownload'
+  vnr.infra.cdn.chunkSub -> cdnExt 'Tải BuildManifest-{Platform}.json & segment qua HTTP Range'
+  vnr.infra.cdn.chunkSub -> vnr.infra.cdn.journal 'Verify SHA-256 & AssembleLogicalFile'
+  vnr.infra.cdn.ctrlWidget -> vnr.infra.cdn.boot 'BeginTravelPhase(GarageWorkshop) sau OnPostMountComplete'
+
+  vnr.infra.loading.loadingSub -> vnr.infra.loading.psoDrone 'GetPrecacheProgress'
+  vnr.infra.loading.psoMgr -> vnr.infra.loading.psoSave 'Load/Save PSOPrecacheCount'
+  vnr.infra.cdn.boot -> vnr.infra.loading.loadingSub 'Theo dõi WarmUp ShaderPipelineCache (cap 30s)'
+}
+
+views {
+  view c3CdnLoading of vnr.infra.cdn {
+    title 'C3 · Hạ tầng / CDN & Boot Flow'
+    include
+      user,
+      cdnExt,
+      vnr.infra.cdn.ctrlWidget,
+      vnr.infra.cdn.chunkSub,
+      vnr.infra.cdn.journal,
+      vnr.infra.cdn.boot,
+      vnr.infra.loading.loadingSub
+    autoLayout LeftRight
+  }
+
+  view c3Loading of vnr.infra.loading {
+    title 'C3 · Hạ tầng / Loading & PSO Warm-Up'
+    include
+      vnr.infra.loading.loadingSub,
+      vnr.infra.loading.psoDrone,
+      vnr.infra.loading.psoMgr,
+      vnr.infra.loading.psoSave,
+      vnr.infra.cdn.boot
+    autoLayout LeftRight
+  }
+}

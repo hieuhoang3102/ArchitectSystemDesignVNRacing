@@ -1,10 +1,10 @@
 # VNRacing · System Architecture
 
-Tài liệu kiến trúc hệ thống **VNRacing** theo mô hình C4:
+Tài liệu kiến trúc tổng thể hệ thống **VNRacing (`PrototypeRacing`)** theo mô hình C4, phủ 100% source code UE 5.6 (Client, Dedicated Server, Editor), Plugins, Tools LiveOps và Nakama 3.39 + PostgreSQL 16:
 
-- **C1 → C3 tổng thể & drill-down tính năng:** [LikeC4](https://likec4.dev), model đặt trong `likec4/vnracing/` (`spec.c4`, `system.c4`, `features/*.c4`).
-- **ERD tổng thể:** `src/content/docs/erd.md` (dữ liệu dùng chung và liên kết tới ERD từng tính năng).
-- **C4 · Code theo từng tính năng:** Mermaid (`class.md`, `sequence.md`, `erd.md`) đặt trong `src/content/docs/features/<feature>/`.
+- **C1 → C3 tổng thể & drill-down tính năng:** [LikeC4](https://likec4.dev) (`routing: "ortho"`), model đặt trong `likec4/vnracing/` (`spec.c4`, `system.c4`, `features/*.c4`) gồm **9 nhóm miền tổng**.
+- **ERD tổng thể:** `src/content/docs/erd.md` (các bảng gốc Nakama, 8 bảng SQL `qm_*` và toàn bộ Storage collections).
+- **C4 · Code theo từng tính năng:** Mermaid (`class.md`, `sequence.md`, `erd.md`) đặt trong `src/content/docs/features/<feature>/` cho **19 cụm tính năng**: `auth`, `core-services`, `cdn-loading`, `profile`, `inventory`, `shop`, `daily-reward`, `achievement`, `battlepass`, `customize`, `social`, `inbox`, `in-match`, `setting`, `tutorial`, `multiplayer`, `visual`, `debug-tracktest`, `editor-liveops`.
 - **Trang:** https://hieuhoang3102.github.io/ArchitectSystemDesignVNRacing/
 
 Khung site (Astro + Starlight + LikeC4 + astro-mermaid) lấy theo `bugkodc/systemgamedoc`.
@@ -26,7 +26,7 @@ npm run validate
 
 ## Thêm một tính năng mới (Feature)
 
-1. Tạo `likec4/vnracing/features/<feature>.c4`, dùng `extend vnr.<domain>.<module>.<feature> { ... }` để khai báo chi tiết và tạo `view ... of vnr.<domain>.<module>.<feature>` để bấm xem trực tiếp từ C3 tổng thể.
+1. Tạo `likec4/vnracing/features/<feature>.c4`, dùng `extend vnr.<domain>.<module>[.<feature>] { ... }` để khai báo chi tiết và tạo `view ... of ...` để bấm xem trực tiếp từ C3 tổng thể.
 2. Tạo `src/content/docs/features/<feature>/` với `class.md`, `sequence.md`, và `erd.md` (nếu tính năng có dữ liệu riêng).
 3. Cập nhật `sidebar` trong `astro.config.mjs` và `requiredRoutes` trong `scripts/validate-site.mjs`.
 

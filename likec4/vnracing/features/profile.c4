@@ -1,0 +1,74 @@
+// Chi tiết C3 tính năng Profile & Rank (`1. Hạ tầng -> Profile`).
+// Nguồn: ProfileManagerSubsystem, ProfileCosmeticTypes, PlayerInfo, NakamaServiceSubsystem,
+//        player_profile.go, player_info.go, player_rank.go, main.go (beforeUpdateAccount, RP RPCs).
+
+model {
+  extend vnr.infra.profile {
+    client = mobile 'Game Client (UE5)' {
+      technology 'C++ · GameInstanceSubsystem'
+      description 'Quản lý hồ sơ, kiểm tra từ cấm tên hiển thị, đồng bộ avatar/frame/title và bảng xếp hạng RP.'
+
+      profileMgr = component 'UProfileManagerSubsystem' {
+        technology 'GameInstanceSubsystem · C++'
+        description 'Lưu FPlayerProfileData, ValidatePlayerNameDetailed, EquipCosmeticItem, ApplyFromSnapshot.'
+      }
+      profileSave = component 'UProfileInventorySaveGame' {
+        technology 'SaveGame · PlayerProfile_Slot0'
+        description 'Lưu ProfileData, UnlockedAvatar/Frame/TitleIDs và cờ bPendingSync.'
+      }
+      nakamaSvc = other 'UNakamaServiceSubsystem' {
+        technology 'C++'
+        description 'Gọi RPC cosmetics, RacePoint profile, rank và top RP players.'
+      }
+    }
+
+    nakama = container 'Nakama Server' {
+      technology 'Nakama 3.39 + Go runtime'
+      description 'Đọc/ghi cosmetics, bảo vệ trùng display_name và đồng bộ bảng xếp hạng RP.'
+
+      nameHook = component 'Unique DisplayName Hook' {
+        technology 'main.go · beforeUpdateAccount'
+        description 'Chặn tên rỗng và kiểm tra trùng LOWER(display_name) trên bảng users.'
+      }
+      profileRpc = component 'Profile Cosmetics & Info' {
+        technology 'player_profile.go · player_info.go'
+        description 'prototype_update_profile_cosmetics, prototype_get_profile_cosmetics, buildPublicRoster.'
+      }
+      rankRpc = component 'Player Rank & RP' {
+        technology 'player_rank.go · main.go'
+        description 'prototype_get_racepoint_profile, prototype_update_rp_result, prototype_get_player_rank, prototype_get_top_rp_players.'
+      }
+    }
+
+    db = datastore 'PostgreSQL 16' {
+      technology 'Nakama DB'
+      description 'users (display_name), Storage prototype_racing_multiplayer/profile, Leaderboard prototype_racing_rp.'
+    }
+  }
+
+  user -> vnr.infra.profile.client.profileMgr 'Đổi tên, trang bị Avatar/Frame/Title, xem BXH'
+  vnr.infra.profile.client.profileMgr -> vnr.infra.profile.client.profileSave 'Lưu / khôi phục PlayerProfile_Slot0'
+  vnr.infra.profile.client.profileMgr -> vnr.infra.profile.client.nakamaSvc 'UpdateDisplayName, UpdateProfileCosmeticsOnline'
+
+  vnr.infra.profile.client.nakamaSvc -> vnr.infra.profile.nakama.nameHook 'UpdateAccount (display_name)'
+  vnr.infra.profile.client.nakamaSvc -> vnr.infra.profile.nakama.profileRpc 'RPC prototype_*_profile_cosmetics'
+  vnr.infra.profile.client.nakamaSvc -> vnr.infra.profile.nakama.rankRpc 'RPC prototype_get_player_rank / top_rp / rp'
+
+  vnr.infra.profile.nakama.nameHook -> vnr.infra.profile.db 'SELECT EXISTS LOWER(display_name)'
+  vnr.infra.profile.nakama.profileRpc -> vnr.infra.profile.db 'prototype_racing_multiplayer/profile'
+  vnr.infra.profile.nakama.rankRpc -> vnr.infra.profile.db 'Storage profile + Leaderboard prototype_racing_rp'
+}
+
+views {
+  view c3Profile of vnr.infra.profile {
+    title 'C3 · Hạ tầng / Profile & Rank'
+    include
+      user,
+      vnr.infra.profile.client,
+      vnr.infra.profile.client.*,
+      vnr.infra.profile.nakama,
+      vnr.infra.profile.nakama.*,
+      vnr.infra.profile.db
+    autoLayout LeftRight
+  }
+}

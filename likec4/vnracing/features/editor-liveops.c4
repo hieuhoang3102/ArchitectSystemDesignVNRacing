@@ -1,0 +1,68 @@
+// Chi tiết C3 tính năng Editor & LiveOps Tools (`9. QA, Debug & Tools -> Editor & LiveOps Tools`).
+// Nguồn: Source/PrototypeRacingEditor/, Tools/DailyRewardDashboard/, Plugins/VNRAssetOrganizer, BlueprintMerge, UnrealMCPython.
+
+model {
+  extend vnr.qaTools.editorLiveOps {
+    editorSubsystems = layer 'PrototypeRacingEditor (UE5 Editor Subsystems)' {
+      description 'Công cụ import CSV, kiểm tra DataTable và tích hợp map vào P4V/Config.'
+
+      itemAudit = component 'UItemDatabaseAuditorSubsystem & Panel' {
+        technology 'UEditorSubsystem · SItemDatabaseAuditorPanel'
+        description 'Audit DT_ItemDefinitions (14 cờ EItemIssue) & DT_ShopItems không cần load asset.'
+      }
+      mapIntegrator = component 'UMapIntegrationEditorSubsystem & Widget' {
+        technology 'UEditorSubsystem · EUW_MapIntegrator'
+        description 'Cập nhật MapsToCook (DefaultGame.ini), DT_Map, DT_Track và báo cáo file sửa cho P4V.'
+      }
+      shopImport = component 'ShopCategory & ShopItem Importers' {
+        technology 'UEditorSubsystem · RFC4180 CSV'
+        description 'ValidateCsv -> DryRunImport (PlanSignature) -> ApplyImport vào DT_ShopCategories/Items & DefaultGameplayTags.ini.'
+      }
+      achTool = component 'UAchievementToolEditorSubsystem & Browser' {
+        technology 'UEditorSubsystem · SAchievementBrowser'
+        description 'Kiểm tra 11 EAchievementIssue, import/export CSV và export achievements.json sang Nakama.'
+      }
+    }
+
+    editorPlugins = layer 'Editor Plugins (Chunk, Merge & AI Automation)' {
+      description 'Plugins/VNRAssetOrganizer, BlueprintMerge, UnrealMCPython.'
+
+      chunkOrg = component 'VNRAssetOrganizer' {
+        technology 'UChunkDependencyGraphSubsystem · -run=GenerateChunkGraph'
+        description 'Phân tích BFS asset registry, phát hiện Chunk 0 leak, ghi DefaultChunkRules.ini & sinh PrimaryAssetLabel.'
+      }
+      bpMerge = component 'BlueprintMerge' {
+        technology 'FBlueprintMergeEngine · -run=BlueprintMerge'
+        description 'Merge 3 chiều Blueprint/WidgetTree/CDO/Component kèm P4 resolve và backup.'
+      }
+      mcpPy = component 'UnrealMCPython (Port 12029)' {
+        technology 'FMCPythonTcpServer · FastMCP stdio (25 domains)'
+        description 'Cầu nối TCP UMCP cho Python/LiveCoding/UMG/AE2UMG & AI automation trong UE5 Editor.'
+      }
+    }
+
+    liveOpsDash = webapp 'DailyRewardDashboard' {
+      technology 'Tools/DailyRewardDashboard/server.js (Express · Port 3000)'
+      description 'Web LiveOps kiểm tra 8 rule chu kỳ Daily Reward, đồng bộ DT_ItemDefinitions.uasset và publish lên Nakama.'
+    }
+  }
+
+  admin -> vnr.qaTools.editorLiveOps.editorSubsystems 'Audit Item, Import Shop CSV, Integrate Map, Export Achievements'
+  admin -> vnr.qaTools.editorLiveOps.editorPlugins 'Phân tích Chunk CDN, Merge Blueprint 3-way, Automation MCP'
+  admin -> vnr.qaTools.editorLiveOps.liveOpsDash 'Quản lý & Publish chu kỳ Daily Reward lên Local/Remote Nakama'
+  vnr.qaTools.editorLiveOps.liveOpsDash -> vnr.qaTools.editorLiveOps.editorSubsystems.itemAudit 'export_catalog_from_uasset.js đọc DT_ItemDefinitions.uasset'
+}
+
+views {
+  view c3EditorLiveOps of vnr.qaTools.editorLiveOps {
+    title 'C3 · QA & Tools / PrototypeRacingEditor, Editor Plugins & DailyRewardDashboard'
+    include
+      admin,
+      vnr.qaTools.editorLiveOps.editorSubsystems,
+      vnr.qaTools.editorLiveOps.editorSubsystems.*,
+      vnr.qaTools.editorLiveOps.editorPlugins,
+      vnr.qaTools.editorLiveOps.editorPlugins.*,
+      vnr.qaTools.editorLiveOps.liveOpsDash
+    autoLayout LeftRight
+  }
+}
