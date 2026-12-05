@@ -1,6 +1,6 @@
 ---
-title: "C4 · Class Diagram"
-description: "Class / struct / hàm bên trong các component của Inbox."
+title: "Inbox · Class Diagram"
+description: "Class / struct / hàm bên trong các component của tính năng Inbox."
 ---
 
 > Mức 4 của C4 (https://c4model.com/diagrams/code): phóng to **một component** của C3 thành class/struct/hàm.

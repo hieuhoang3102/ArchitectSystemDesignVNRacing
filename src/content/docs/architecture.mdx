@@ -1,6 +1,6 @@
 ---
-title: "Kiến trúc Inbox · C1 → C3"
-description: "Mô hình C4 của tính năng Inbox: bối cảnh, container và component, đối chiếu với code."
+title: "C1 · C2 · C3 — Kiến trúc hệ thống VNRacing"
+description: "Mô hình C4 mức 1 đến mức 3 của toàn hệ thống VNRacing, bấm trực tiếp vào từng vùng hoặc tính năng để xem chi tiết."
 ---
 
 import DiagramView from '../../components/DiagramView.tsx';
@@ -8,15 +8,11 @@ import DiagramView from '../../components/DiagramView.tsx';
 export const base = import.meta.env.BASE_URL;
 export const links = {};
 
-Sơ đồ viết bằng text trong `likec4/inbox/model.c4` và được dựng lúc build. Model sai cú pháp hoặc
-trỏ tới phần tử không tồn tại thì build hỏng, nên không có sơ đồ trắng lọt ra ngoài.
+Sơ đồ viết bằng text trong `likec4/vnracing/` và được biên dịch lúc build (`throwIfInvalid: true`).
+Model sai cú pháp hoặc trỏ tới phần tử không tồn tại thì build sẽ báo lỗi ngay.
 
-Sơ đồ **kéo, thu phóng và bấm được**. Khối màu xám là phần của **tính năng khác** (Shop, Social,
-Inventory, Wallet, Catalog...) mà Inbox gọi tới hoặc bị gọi.
-
-:::caution[Đọc chiều mũi tên]
-Mũi tên nghĩa là **"gọi / phụ thuộc vào"**. Mỗi mũi tên đều đối chiếu được với một chỗ cụ thể
-trong code; không có mũi tên vẽ theo suy đoán.
+:::tip[Cách xem chi tiết từ C3 tổng thể]
+Sơ đồ C3 bên dưới giữ gọn ở mức **Module và vùng tính năng nhỏ** (ví dụ trong `5. Tương tác → Social` có `Add Friend`, `Inbox`, `Match History`). Khi muốn xem sâu bên trong một vùng hoặc tính năng đã có thiết kế chi tiết (như **Inbox**), hãy **bấm trực tiếp vào khối đó ngay trên sơ đồ LikeC4** (hoặc mở toàn màn hình) để đi xuống `Game Client / Nakama Server → SubSystem → Component`, và dùng thanh đường dẫn phía trên sơ đồ để quay lại.
 :::
 
 ## C1 · Bối cảnh
@@ -24,131 +20,64 @@ trong code; không có mũi tên vẽ theo suy đoán.
 <DiagramView
   client:only="react"
   viewId="c1"
-  project="inbox"
+  project="vnracing"
   base={base}
-  label="Sơ đồ C4 mức 1 — bối cảnh Inbox"
+  label="Sơ đồ C4 mức 1 — bối cảnh hệ thống VNRacing"
   nodeLinks={links}
 />
 
-- **User**: người chơi. Đọc thư, claim quà, xoá thư, và tặng quà cho bạn bè qua Shop.
-- **Console Admin / LiveOps**: gửi thư, broadcast, đền bù, thu hồi qua Admin Console hoặc script
-  gọi `inbox_admin_*`.
-- **IAP Providers**: xác thực giao dịch khi quà được mua bằng tiền thật.
+- **Người chơi (User):** Tải tài nguyên, đăng nhập, đua Offline/Online, tuỳ biến xe, mua sắm và tương tác xã hội.
+- **Console Admin / LiveOps:** Gửi thư Inbox, broadcast, đền bù, thu hồi và quản lý cấu hình vận hành.
+- **IAP Providers:** Xác thực giao dịch mua bằng tiền thật cho Shop và quà IAP (bấm vào khối `IAP Providers` để xem chi tiết bên trong).
+- **CDN (Asset Delivery):** Phân phối asset và bản cập nhật tài nguyên cho game client.
 
-### IAP Providers · bên trong
-
-<DiagramView
-  client:only="react"
-  viewId="iapProviders"
-  project="inbox"
-  base={base}
-  label="IAP Providers — Google Play Billing và App Store Billing"
-  nodeLinks={links}
-/>
-
-**Google Play Billing** đang được dùng: `shop_validate_iap` gọi `nk.PurchaseValidateGoogle`
-(`iap_google.go`). **App Store Billing** chưa làm: `shop.go` mới có TODO xác thực App Store, nên
-mũi tên tới nó vẽ nét chấm.
-
-## C2 · Container
+## C2 · Tổng hệ thống
 
 <DiagramView
   client:only="react"
   viewId="c2"
-  project="inbox"
+  project="vnracing"
   base={base}
-  label="Sơ đồ C4 mức 2 — container của Inbox"
+  label="Sơ đồ C4 mức 2 — 8 nhóm miền tổng của VNRacing"
   nodeLinks={links}
 />
 
-Hai nhóm nét đứt:
+Toàn hệ thống chia thành **8 nhóm miền tổng** (bấm vào từng nhóm để xem các module bên trong):
 
-- **Client**: Game Client (Unreal Engine 5, Android) chạy trên máy người chơi.
-- **Backend**: Nakama Server (Go runtime plugin), Inbox Admin Console (trang `/inbox-admin` nhúng
-  trong Nakama, cổng 7351) và PostgreSQL 16. Cả ba chạy bằng `docker-compose` trong
-  `Server/Nakama`.
+1. **1. Hạ tầng:** Nền tảng gốc — CDN tải tài nguyên; Loading, Login/Profile tạo ID người dùng và kết nối Server/Nakama.
+2. **2. Dữ liệu & Tài sản trong game:** Khởi tạo kho đồ cá nhân (`Inventory`) để lưu giữ tài sản (xe, tiền, vật phẩm) theo ID người chơi.
+3. **3. Kinh tế:** Các hệ thống trao đổi tài nguyên và trả thưởng (`Shop`, `Daily Reward`, `Achievement`), giao tiếp trực tiếp với Inventory.
+4. **4. Trang bị:** Cho phép thay đổi trang phục/chỉ số xe (`Customize`) dựa trên vật phẩm đang có trong Inventory và Shop.
+5. **5. Tương tác:** Nhóm `Social` (`Add Friend`, `Inbox`, `Match History`) — bạn bè, thư/quà, lời mời chơi và trích xuất lịch sử đấu từ Multiplayer & VN Tour.
+6. **6. Offline Game Mode:** `In-Match` (vật lý đua: Drift, NOS, Ramp, Collision, Setting), `Progression` (tính điểm và thưởng) và `VN Tour` (ghép thành chế độ chơi theo màn).
+7. **7. Online Game Mode:** `Multiplayer` — đưa bộ vật lý In-Match lên môi trường mạng, đồng bộ vị trí và thứ hạng giữa nhiều người chơi qua Nakama.
+8. **8. Visual:** Nhóm hiển thị và hiệu ứng hình ảnh.
 
-Client gọi RPC qua HTTPS cổng 7350; server đẩy notification **401** (quà), **402** (thư mới),
-**403** (thay đổi) qua realtime socket.
-
-## C3 · Component
+## C3 · Tổng quan tính năng
 
 <DiagramView
   client:only="react"
   viewId="c3"
-  project="inbox"
+  project="vnracing"
   base={base}
-  label="Sơ đồ C4 mức 3 — Game Client và Nakama Server"
+  label="Sơ đồ C4 mức 3 — tổng quan module và vùng tính năng nhỏ"
   nodeLinks={links}
 />
 
-Hai khối lớn: **Game Client** (các subsystem) và **Nakama Server**. Server chia ba tầng, mỗi tầng
-một khối để mũi tên không đè lên nhau; component cụ thể và mũi tên của từng tầng nằm ở các sơ đồ
-bên dưới. Bấm vào sơ đồ để mở trình duyệt toàn màn hình, rồi bấm vào một khối để đi xuống.
+:::caution[Đọc chiều mũi tên]
+Mũi tên nghĩa là **"gọi / phụ thuộc vào"**. Phần chi tiết bên trong tính năng (`Client / Nakama → SubSystem / Layer → Component`) không bung trực tiếp trên sơ đồ tổng này để tránh phình to; hãy bấm thẳng vào khối tính năng (ví dụ **Inbox**) để drill-down vào C3 chi tiết của riêng nó.
+:::
 
-1. **Cổng vào**: Inbox RPC, Shop / Shop Gift, Admin Console API, Admin RPC, Debug RPC.
-2. **Lõi Inbox**: Mail Sender, Broadcast, Claim Engine, Mail Store, Inbox Config, Compensation.
-3. **Tính năng khác Inbox dùng**: Social Friends, Inventory + Shop Grant, Wallet, Catalog.
+### C4 · Chi tiết code theo từng tính năng
 
-### Game Client
+| Miền (C2) | Vùng / Module (C3) | Tính năng | Chi tiết C3 (LikeC4) | C4 · Code (Mermaid) |
+|---|---|---|---|---|
+| 5. Tương tác | Social | **Inbox** | Bấm vào khối `Inbox` ở sơ đồ C3 trên | [Class](/features/inbox/class/) · [Sequence](/features/inbox/sequence/) · [ERD](/features/inbox/erd/) |
+| 5. Tương tác | Social | Add Friend, Match History | Đang giữ ở mức tổng quan | *Chưa tách C4* |
+| 1–4, 6–8 | Các module khác | CDN, Login, Shop, Customize, In-Match (NOS, Drift...), Multiplayer... | Đang giữ ở mức tổng quan | *Chưa tách C4* |
 
-<DiagramView
-  client:only="react"
-  viewId="c3Client"
-  project="inbox"
-  base={base}
-  label="Sơ đồ C4 mức 3 — Game Client"
-  nodeLinks={links}
-/>
+## Mở rộng cho tính năng mới
 
-`UInboxServiceSubsystem` là trung tâm: giữ cache thư và summary, gọi RPC `inbox_*`, nghe
-notification 401/402/403, và sau khi claim thì gọi `UShopSubsystem` + `USnapshotAdapterSubsystem`
-để đồng bộ kho. Khối xám thuộc tính năng khác.
-
-### Nakama Server · Cổng vào
-
-<DiagramView
-  client:only="react"
-  viewId="c3Api"
-  project="inbox"
-  base={base}
-  label="Sơ đồ C4 mức 3 — Nakama Server, tầng cổng vào"
-  nodeLinks={links}
-/>
-
-Client gọi Inbox RPC, Shop và Debug RPC qua cổng 7350; Admin Console gọi REST qua cổng 7351; script
-ops gọi `inbox_admin_*` bằng `http_key`. Shop là nơi duy nhất gọi ra IAP Providers.
-
-### Nakama Server · Lõi Inbox
-
-<DiagramView
-  client:only="react"
-  viewId="c3Core"
-  project="inbox"
-  base={base}
-  label="Sơ đồ C4 mức 3 — Nakama Server, lõi Inbox"
-  nodeLinks={links}
-/>
-
-Mọi đường gửi thư đều đi qua **Mail Sender**. **Claim Engine** ghi mail + inventory + wallet trong
-một lần `MultiUpdate`, thử lại 3 lần. **Broadcast** không gửi ngay cho mọi người mà phát lazy khi
-người chơi mở Inbox (`syncGlobalMails`).
-
-### Nakama Server · Tính năng khác Inbox dùng
-
-<DiagramView
-  client:only="react"
-  viewId="c3Deps"
-  project="inbox"
-  base={base}
-  label="Sơ đồ C4 mức 3 — Nakama Server, tính năng khác"
-  nodeLinks={links}
-/>
-
-Mức C4 (Code) ở các trang [Class](/c4/class/), [ERD](/c4/erd/), [Sequence](/c4/sequence/).
-
-## Sửa mô hình
-
-1. Sửa `likec4/inbox/model.c4`: thêm phần tử, sửa quan hệ, hoặc thêm `view`.
-2. View mới thì thêm một `<DiagramView viewId="..." />` vào trang này.
-3. Chạy `npm run build` để chắc model không lỗi.
+1. Tạo file `likec4/vnracing/features/<feature>.c4`, dùng `extend vnr.<domain>.<module>.<feature> { ... }` để bổ sung `Client / Server / SubSystem / Component` và một `view ... of vnr.<domain>.<module>.<feature>` (sẽ tự động bấm drill-down được từ C3 tổng).
+2. Tạo thư mục `src/content/docs/features/<feature>/` gồm `class.md`, `sequence.md` và `erd.md` (nếu tính năng có dữ liệu riêng).
+3. Khai báo vào `sidebar` trong `astro.config.mjs` và `requiredRoutes` trong `scripts/validate-site.mjs`, sau đó chạy `npm run build && npm run validate`.

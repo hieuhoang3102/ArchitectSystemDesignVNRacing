@@ -1,0 +1,84 @@
+// Đặc tả các loại phần tử dùng chung cho toàn bộ mô hình C4 của VNRacing.
+
+specification {
+  element person {
+    style {
+      shape person
+      color secondary
+    }
+  }
+  element system {
+    style {
+      color primary
+    }
+  }
+  element external {
+    style {
+      color muted
+    }
+  }
+  // C2: 8 nhóm miền chính của hệ thống VNRacing.
+  element domain {
+    style {
+      color blue
+      border solid
+      opacity 12%
+    }
+  }
+  // C3: Module hoặc vùng nhóm các tính năng nhỏ.
+  element module {
+    style {
+      color sky
+      border dashed
+      opacity 10%
+    }
+  }
+  // C3: Tính năng cụ thể bên trong một vùng; có thể bấm vào để đi sâu nếu đã có view chi tiết.
+  element feature {
+    style {
+      color sky
+    }
+  }
+  element container {
+    style {
+      color blue
+    }
+  }
+  element webapp {
+    style {
+      shape browser
+      color blue
+    }
+  }
+  element mobile {
+    style {
+      shape mobile
+      color blue
+    }
+  }
+  element datastore {
+    style {
+      shape storage
+      color green
+    }
+  }
+  // Nhóm logic bên trong Nakama Server hoặc Client để sơ đồ chi tiết dễ đọc.
+  element layer {
+    style {
+      color slate
+      border dashed
+      opacity 8%
+    }
+  }
+  element component {
+    style {
+      color sky
+    }
+  }
+  // Component của tính năng khác mà một tính năng dùng tới.
+  element other {
+    style {
+      color gray
+    }
+  }
+}

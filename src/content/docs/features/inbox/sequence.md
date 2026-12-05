@@ -1,6 +1,6 @@
 ---
-title: "C4 · Sequence"
-description: "Các luồng chính: mở Inbox, tặng quà, claim, admin broadcast."
+title: "Inbox · Sequence Diagram"
+description: "Các luồng chính của Inbox: mở Inbox, tặng quà, claim, admin broadcast."
 ---
 
 > Nguồn: code hiện tại (2026-12-01) — `Server/Nakama/go-runtime/inbox_*.go`, `shop*.go`; client `Source/PrototypeRacing/.../Online/Inbox/`. Sơ đồ bấm vào để phóng to.

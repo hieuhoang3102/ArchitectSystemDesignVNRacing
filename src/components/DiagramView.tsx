@@ -13,7 +13,7 @@ type EngineModule = { LikeC4View: LikeC4ViewComponent };
 // separate lazy chunk. Cắt version mới (vd. v1 đóng băng): thêm một dòng ở
 // đây, khớp với thư mục trong `likec4/`.
 const ENGINE_BY_PROJECT: Record<string, () => Promise<EngineModule>> = {
-  inbox: () => import('likec4:react/inbox') as Promise<EngineModule>,
+  vnracing: () => import('likec4:react/vnracing') as Promise<EngineModule>,
 };
 
 interface Props {

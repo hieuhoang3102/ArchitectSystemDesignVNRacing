@@ -20,13 +20,19 @@ const sourceBaseUrl = process.env.SOURCE_BASE_URL || '';
 
 const sidebar = [
   { label: 'Tổng quan', slug: 'index' },
-  { label: 'C1 · C2 · C3 — Kiến trúc Inbox', slug: 'architecture' },
+  { label: 'C1 · C2 · C3 — Kiến trúc hệ thống', slug: 'architecture' },
+  { label: 'ERD — Dữ liệu tổng thể', slug: 'erd' },
   {
-    label: 'C4 · Code (Mermaid)',
+    label: 'C4 · Tính năng (Features)',
     items: [
-      { label: 'Class Diagram', slug: 'c4/class' },
-      { label: 'ERD — dữ liệu', slug: 'c4/erd' },
-      { label: 'Sequence — các luồng chính', slug: 'c4/sequence' },
+      {
+        label: 'Inbox',
+        items: [
+          { label: 'Class Diagram', slug: 'features/inbox/class' },
+          { label: 'Sequence Diagram', slug: 'features/inbox/sequence' },
+          { label: 'ERD', slug: 'features/inbox/erd' },
+        ],
+      },
     ],
   },
 ];
@@ -45,8 +51,8 @@ export default defineConfig({
     mermaid({ autoTheme: true }),
     react(),
     starlight({
-      title: 'VNRacing · Inbox Architecture',
-      description: 'Kiến trúc tính năng Inbox của VNRacing theo mô hình C4.',
+      title: 'VNRacing · System Architecture',
+      description: 'Kiến trúc tổng thể hệ thống VNRacing theo mô hình C4 (C1–C3 bằng LikeC4, C4 theo từng tính năng bằng Mermaid).',
       defaultLocale: 'root',
       locales: { root: { label: 'Tiếng Việt', lang: 'vi' } },
       sidebar,
@@ -62,10 +68,13 @@ export default defineConfig({
   ],
   vite: {
     plugins: [
-      LikeC4VitePlugin({
-        workspace: './likec4',
-        throwIfInvalid: true,
-      }),
+      // Cast Vite 8 PluginOption from likec4@1.61.x to Astro 6's Vite 7 PluginOption type.
+      /** @type {any} */ (
+        LikeC4VitePlugin({
+          workspace: './likec4',
+          throwIfInvalid: true,
+        })
+      ),
     ],
   },
 });

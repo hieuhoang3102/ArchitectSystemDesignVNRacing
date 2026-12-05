@@ -1,9 +1,9 @@
 ---
-title: "C4 · ERD"
-description: "Dữ liệu của Inbox trong Nakama Storage và quan hệ giữa chúng."
+title: "Inbox · ERD"
+description: "Dữ liệu của tính năng Inbox trong Nakama Storage và quan hệ với các bảng dùng chung."
 ---
 
-> Nguồn: code hiện tại (2026-12-01) — `Server/Nakama/go-runtime/inbox_*.go`, `shop*.go`; client `Source/PrototypeRacing/.../Online/Inbox/`. Sơ đồ bấm vào để phóng to.
+> Nguồn: code hiện tại (2026-12-01) — `Server/Nakama/go-runtime/inbox_*.go`, `shop*.go`; client `Source/PrototypeRacing/.../Online/Inbox/`. Sơ đồ bấm vào để phóng to. Xem thêm [ERD — Dữ liệu tổng thể](/erd/).
 
 Inbox không có bảng SQL riêng: mọi thứ là **Nakama Storage object** (`collection / key / owner`).
 Wallet nằm trong `users.wallet`, quan hệ bạn bè/chặn nằm trong bảng `user_edge` của Nakama.

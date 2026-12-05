@@ -1,0 +1,304 @@
+// Mô hình C1 → C2 → C3 tổng thể của hệ thống VNRacing.
+// Chi tiết SubSystem / Component bên trong từng tính năng nằm trong `likec4/vnracing/features/*.c4`
+// để C3 tổng giữ gọn và người đọc bấm trực tiếp vào từng tính năng để xem chi tiết.
+
+model {
+
+  // ---------------------------------------------------------------- C1 · Actors & External Systems
+
+  user = person 'Người chơi (User)' {
+    description 'Tải tài nguyên, đăng nhập, đua Offline/Online, tuỳ biến xe, mua sắm và tương tác xã hội.'
+  }
+
+  admin = person 'Console Admin / LiveOps' {
+    description 'Quản lý vận hành: gửi thư Inbox, broadcast, đền bù, thu hồi và cấu hình hệ thống.'
+  }
+
+  iap = system 'IAP Providers' {
+    technology 'Dịch vụ ngoài'
+    description 'Xác thực giao dịch mua bằng tiền thật (Shop & quà IAP).'
+    style { color muted }
+
+    googlePlay = external 'Google Play Billing' {
+      technology 'nk.PurchaseValidateGoogle · iap_google.go'
+      description 'Đang dùng: shop_validate_iap xác thực receipt Google trước khi trao vật phẩm / quà.'
+    }
+
+    appStore = external 'App Store Billing' {
+      technology 'nk.PurchaseValidateApple · chưa làm'
+      description 'Chưa làm: shop.go mới có TODO xác thực App Store (store = "apple").'
+      style { border dashed }
+    }
+  }
+
+  cdnExt = external 'CDN (Asset Delivery)' {
+    technology 'Remote CDN'
+    description 'Phân phối asset, bundle và bản cập nhật tài nguyên cho game client.'
+  }
+
+  // ---------------------------------------------------------------- VNRacing System (C2 → C3)
+
+  vnr = system 'VNRacing' {
+    description 'Hệ thống game đua xe VNRacing (Unreal Engine 5 Client + Nakama Server).'
+
+    // 1. Hạ tầng
+    infra = domain '1. Hạ tầng' {
+      description 'Nền tảng gốc: CDN tải tài nguyên; Loading, Login/Profile tạo ID người dùng và kết nối Server/Nakama.'
+
+      cdn = module 'CDN' {
+        description 'Tải và đồng bộ tài nguyên từ remote CDN.'
+      }
+      loading = module 'Loading' {
+        description 'Khởi tạo dữ liệu và luồng tải vào game.'
+      }
+      login = module 'Login' {
+        description 'Xác thực phiên đăng nhập và tạo/khôi phục User ID.'
+      }
+      profile = module 'Profile' {
+        description 'Thông tin hồ sơ người chơi.'
+      }
+      nakama = module 'Nakama' {
+        technology 'Nakama 3.39 + Go runtime + PostgreSQL'
+        description 'Backend lõi xử lý RPC, lưu trữ Storage/Wallet và kết nối realtime.'
+      }
+    }
+
+    // 2. Dữ liệu & Tài sản trong game
+    dataAsset = domain '2. Dữ liệu & Tài sản trong game' {
+      description 'Khởi tạo kho đồ cá nhân để lưu giữ tài sản (xe, tiền, vật phẩm) theo ID người chơi.'
+
+      inventory = module 'Inventory' {
+        description 'Kho đồ cá nhân lưu xe, tiền tệ và vật phẩm theo User ID.'
+      }
+    }
+
+    // 3. Kinh tế
+    economy = domain '3. Kinh tế' {
+      description 'Các hệ thống trao đổi tài nguyên và trả thưởng (giao tiếp trực tiếp với Inventory).'
+
+      shop = module 'Shop' {
+        description 'Mua bán vật phẩm, gói bundle, xác thực IAP và tặng quà.'
+      }
+      dailyReward = module 'Daily Reward' {
+        description 'Trả thưởng đăng nhập hằng ngày.'
+      }
+      achievement = module 'Achievement' {
+        description 'Theo dõi cột mốc và trả thưởng thành tựu.'
+      }
+    }
+
+    // 4. Trang bị
+    equipment = domain '4. Trang bị' {
+      description 'Cho phép thay đổi trang phục/chỉ số xe dựa trên vật phẩm đang có trong Inventory và Shop.'
+
+      customize = module 'Customize' {
+        description 'Vùng các tính năng tuỳ biến xe và giao diện.'
+
+        carSelection = feature 'Car Selection' {
+          description 'Chọn mẫu xe sử dụng.'
+        }
+        customizeVisual = feature 'Customize Visual' {
+          description 'Tuỳ biến ngoại hình xe.'
+        }
+        customizePerformance = feature 'Customize Performance' {
+          description 'Nâng cấp và tinh chỉnh chỉ số vận hành xe.'
+        }
+        themeChange = feature 'Theme Change' {
+          description 'Thay đổi chủ đề hiển thị.'
+        }
+        customizePaint = feature 'Customize Paint' {
+          description 'Thay đổi màu sơn và chất liệu xe.'
+        }
+        customizeAccessories = feature 'Customize Accessories' {
+          description 'Gắn phụ kiện trang trí cho xe.'
+        }
+      }
+    }
+
+    // 5. Tương tác
+    interaction = domain '5. Tương tác' {
+      description 'Hiển thị danh sách bạn bè, hộp thư Inbox, lời mời chơi và trích xuất lịch sử đấu.'
+
+      social = module 'Social' {
+        description 'Vùng các tính năng tương tác xã hội (bấm vào từng tính năng để xem chi tiết).'
+
+        addFriend = feature 'Add Friend' {
+          description 'Kết bạn, danh sách bạn bè, chặn người chơi và lời mời chơi.'
+        }
+        inbox = feature 'Inbox' {
+          description 'Thư hệ thống, quà bạn bè tặng qua Shop, phần thưởng, đền bù, broadcast. Bấm vào để xem C3 chi tiết.'
+        }
+        matchHistory = feature 'Match History' {
+          description 'Lưu và trích xuất lịch sử đấu từ Multiplayer & VN Tour.'
+        }
+      }
+    }
+
+    // 6. Offline Game Mode
+    offlineMode = domain '6. Offline Game Mode' {
+      description 'In-Match (vật lý đua), Progression (tính điểm/thưởng) và VN Tour (chế độ chơi theo màn).'
+
+      inMatch = module 'In-Match' {
+        description 'Vùng lõi vật lý đua và thiết lập trong trận.'
+
+        drift = feature 'Drift' {
+          description 'Cơ chế drift.'
+        }
+        nos = feature 'NOS' {
+          description 'Cơ chế tăng tốc Nitrous.'
+        }
+        ramp = feature 'Ramp' {
+          description 'Tương tác nhảy dốc.'
+        }
+        collision = feature 'Collision' {
+          description 'Xử lý va chạm.'
+        }
+        setting = feature 'Setting' {
+          description 'Thiết lập điều khiển / âm thanh trong trận.'
+        }
+      }
+      vnTour = module 'VN Tour' {
+        description 'Ghép In-Match + Progression thành chế độ chơi theo màn.'
+      }
+      progression = module 'Progression' {
+        description 'Luồng tính điểm và trả thưởng sau màn chơi.'
+      }
+    }
+
+    // 7. Online Game Mode
+    onlineMode = domain '7. Online Game Mode' {
+      description 'Đưa bộ vật lý In-Match lên môi trường mạng, đồng bộ vị trí và thứ hạng qua Nakama.'
+
+      multiplayer = module 'Multiplayer' {
+        description 'Đua nhiều người chơi trực tuyến qua Nakama.'
+      }
+    }
+
+    // 8. Visual
+    visual = domain '8. Visual' {
+      description 'Nhóm hiển thị và hiệu ứng hình ảnh (sẽ tách chi tiết ở các phiên bản sau).'
+    }
+  }
+
+  // ---------------------------------------------------------------- Quan hệ tổng thể C1 → C3
+
+  user -> vnr.infra 'Tải tài nguyên, đăng nhập, kết nối'
+  user -> vnr.offlineMode 'Chơi Offline (VN Tour / In-Match)'
+  user -> vnr.onlineMode 'Đua Multiplayer trực tuyến'
+
+  vnr.infra.cdn -> cdnExt 'Tải asset & bản cập nhật'
+  vnr.dataAsset.inventory -> vnr.infra.nakama 'Lưu kho đồ theo User ID'
+
+  vnr.economy.shop -> vnr.dataAsset.inventory 'Mua bán, cộng vật phẩm vào kho'
+  vnr.economy.shop -> iap 'Xác thực giao dịch IAP'
+  vnr.economy.dailyReward -> vnr.dataAsset.inventory 'Trả thưởng hằng ngày'
+  vnr.economy.achievement -> vnr.dataAsset.inventory 'Trả thưởng thành tựu'
+
+  vnr.equipment.customize -> vnr.dataAsset.inventory 'Đọc xe & vật phẩm đang sở hữu'
+  vnr.equipment.customize -> vnr.economy.shop 'Mở khoá / mua vật phẩm trang bị'
+
+  vnr.interaction.social.addFriend -> vnr.infra.nakama 'Quản lý bạn bè, lời mời, chặn'
+  vnr.interaction.social.matchHistory -> vnr.offlineMode.vnTour 'Lấy kết quả VN Tour'
+  vnr.interaction.social.matchHistory -> vnr.onlineMode.multiplayer 'Lấy kết quả Multiplayer'
+
+  vnr.offlineMode.vnTour -> vnr.offlineMode.inMatch 'Chạy bộ vật lý đua theo màn'
+  vnr.offlineMode.vnTour -> vnr.offlineMode.progression 'Tính điểm và phần thưởng'
+  vnr.offlineMode.progression -> vnr.dataAsset.inventory 'Cộng thưởng vào kho'
+
+  vnr.onlineMode.multiplayer -> vnr.offlineMode.inMatch 'Dùng chung bộ vật lý In-Match'
+  vnr.onlineMode.multiplayer -> vnr.infra.nakama 'Đồng bộ vị trí & thứ hạng realtime'
+
+  vnr.visual -> vnr.equipment.customize 'Hiển thị xe, paint, theme, phụ kiện'
+}
+
+views {
+
+  view c1 {
+    title 'C1 · Bối cảnh hệ thống VNRacing'
+    include user, admin, vnr, iap, cdnExt
+    rank same { user, admin }
+    autoLayout TopBottom
+  }
+
+  view iapProviders of iap {
+    title 'IAP Providers · bên trong'
+    include *
+    include vnr
+  }
+
+  view c2 of vnr {
+    title 'C2 · Tổng hệ thống (8 nhóm miền)'
+    group {
+      border none
+      color muted
+      opacity 0%
+      include admin, user
+    }
+    group 'VNRacing · Hệ thống tổng' {
+      border solid
+      color red
+      include
+        vnr.infra,
+        vnr.dataAsset,
+        vnr.economy,
+        vnr.equipment,
+        vnr.interaction,
+        vnr.offlineMode,
+        vnr.onlineMode,
+        vnr.visual
+    }
+    include iap, cdnExt
+    exclude vnr.interaction -> iap
+    rank same { vnr.visual, vnr.equipment, vnr.interaction, vnr.offlineMode, vnr.onlineMode }
+    rank same { vnr.economy, vnr.dataAsset }
+    rank sink { iap, cdnExt }
+    autoLayout TopBottom 120 110
+  }
+
+  // C3 tổng thể chỉ dừng ở mức Module và vùng tính năng nhỏ (không bung chi tiết từng feature).
+  // Những feature đã có view riêng (như Inbox) có thể bấm trực tiếp ngay trên sơ đồ để đi sâu.
+  view c3 of vnr {
+    title 'C3 · Tổng quan tính năng (bấm vào tính năng để xem chi tiết)'
+    include
+      vnr.infra, vnr.infra.*,
+      vnr.dataAsset, vnr.dataAsset.*,
+      vnr.economy, vnr.economy.*,
+      vnr.equipment, vnr.equipment.*, vnr.equipment.customize.*,
+      vnr.interaction, vnr.interaction.*, vnr.interaction.social.*,
+      vnr.offlineMode, vnr.offlineMode.*, vnr.offlineMode.inMatch.*,
+      vnr.onlineMode, vnr.onlineMode.*,
+      vnr.visual
+    autoLayout LeftRight
+  }
+
+  // View C3 theo từng nhóm miền khi bấm drill-down từ C2
+  view c3Infra of vnr.infra {
+    title 'C3 · 1. Hạ tầng'
+    include *, cdnExt
+    autoLayout LeftRight
+  }
+
+  view c3Economy of vnr.economy {
+    title 'C3 · 3. Kinh tế'
+    include *, vnr.dataAsset.inventory, iap
+    autoLayout LeftRight
+  }
+
+  view c3Equipment of vnr.equipment {
+    title 'C3 · 4. Trang bị (Customize)'
+    include *, vnr.equipment.customize.*, vnr.dataAsset.inventory, vnr.economy.shop
+    autoLayout LeftRight
+  }
+
+  view c3Interaction of vnr.interaction {
+    title 'C3 · 5. Tương tác (Social — bấm Inbox để xem chi tiết)'
+    include *, vnr.interaction.social.*, vnr.infra.nakama, vnr.offlineMode.vnTour, vnr.onlineMode.multiplayer
+    autoLayout LeftRight
+  }
+
+  view c3OfflineMode of vnr.offlineMode {
+    title 'C3 · 6. Offline Game Mode'
+    include *, vnr.offlineMode.inMatch.*, vnr.dataAsset.inventory
+    autoLayout LeftRight
+  }
+}

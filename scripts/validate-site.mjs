@@ -14,9 +14,10 @@ const base = rawBase === '/' ? '/' : `/${rawBase.replace(/^\/+|\/+$/g, '')}`;
 const requiredRoutes = [
   '/',
   '/architecture/',
-  '/c4/class/',
-  '/c4/erd/',
-  '/c4/sequence/',
+  '/erd/',
+  '/features/inbox/class/',
+  '/features/inbox/sequence/',
+  '/features/inbox/erd/',
 ];
 const failures = [];
 
