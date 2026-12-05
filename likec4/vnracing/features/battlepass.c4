@@ -7,9 +7,9 @@ model {
       technology 'C++ · BattlePass/'
       description 'Hiển thị tiến độ Free/Premium, hàng đợi báo cáo hoàn thành chặng đua và nhận thưởng.'
 
-      bpUi = component 'UBattlePassScreen & TierWidget' {
-        technology 'UMG · C++'
-        description 'Hiển thị mùa giải, XP tuần, nút Claim Free/Premium và Claim All.'
+      bpUi = component 'WBP_BattlePassScreen & Tier' {
+        technology 'WidgetBlueprint · UBattlePassScreenWidget · UBattlePassTierWidget'
+        description 'WBP_BattlePassScreen, WBP_BattlePassTier, WBP_RewardSlotBattlePass(_Pack), WBP_Level_MilestoneBP, WBP_BattlePass_RewardClaimed.'
       }
       bpSub = component 'UBattlePassSubsystem' {
         technology 'GameInstanceSubsystem · C++'

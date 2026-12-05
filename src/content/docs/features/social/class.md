@@ -83,3 +83,13 @@ classDiagram
     UFriendServiceSubsystem --> social_meta_go
     UNakamaServiceSubsystem --> rivals_go : prototype_get_rivals
 ```
+
+## Blueprint & UI Blueprint chính
+
+| Asset | Lớp cha / Nguồn | Vai trò |
+|---|---|---|
+| `WBP_Social` | `UUserWidget` | Màn hình Social chính (MyFriends, AddFriends, Gift tabs) |
+| `WBP_FriendItemSocial` · `WBP_AddFriendItemSocial` | `UUserWidget` | Dòng hiển thị bạn bè và kết quả tìm/gửi lời mời kết bạn |
+| `WBP_BlockList` · `WBP_BlockFriendItemSocial` | `UUserWidget` | Danh sách chặn và nút gỡ chặn |
+| `WBP_InviteReceived` · `WBP_ProfileFriend` | `UUserWidget` | Thẻ lời mời kết bạn / mời phòng & hồ sơ bạn bè |
+| `WBP_NotificationSocial` · `WBP_ButtonSocial` | `UUserWidget` | Badge đếm thông báo lời mời / quà tặng chưa xem |

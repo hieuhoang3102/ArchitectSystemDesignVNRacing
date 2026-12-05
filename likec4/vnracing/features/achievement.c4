@@ -7,9 +7,9 @@ model {
       technology 'C++ · GameInstanceSubsystem & UMG'
       description 'Theo dõi tiến độ thành tựu online, nhận notification 401 khi mở khoá và hiển thị UI.'
 
-      achUi = component 'UAchievementPanel & ItemWidget' {
-        technology 'UMG · C++'
-        description 'Lọc theo category/completed, sắp xếp claimable -> in-progress -> claimed.'
+      achUi = component 'WBP_AchievementPanel & Item' {
+        technology 'WidgetBlueprint · UAchievementPanelWidget · UAchievementItemWidget'
+        description 'WBP_AchievementPanel, WBP_ItemAchievement, WBP_Achievement, WBP_DropdownAchievement, WBP_NotificationAchievement, WBP_Popup-Achievement.'
       }
       achOnline = component 'UAchievementOnlineSubsystem' {
         technology 'GameInstanceSubsystem · C++'

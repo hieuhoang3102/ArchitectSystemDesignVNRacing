@@ -7,16 +7,16 @@ model {
       technology 'GameInstanceSubsystem (!Shipping) · UDebugModuleBase'
       description 'Tự động phát hiện 14 UDebugModule_* (Vehicle, Camera, Cheat, DailyReward, Inbox, Progression, ShopInventory, SkillCombo...).'
     }
-    gesturePanel = component 'UDebugGestureSubsystem & DebugPanelWidget' {
-      technology 'ULocalPlayerSubsystem · WBP_DebugPanel'
-      description 'Chạm 3 ngón x2 trong 1s để bật panel; UDebugCheatSubsystem hỗ trợ Apply/Revert & Export TXT.'
+    gesturePanel = component 'WBP_DebugPanel & WBP_DebugStatsOverlay' {
+      technology 'ULocalPlayerSubsystem · UDebugGestureSubsystem · BP_PerfCheat'
+      description 'Chạm 3 ngón x2 trong 1s bật WBP_DebugPanel; WBP_DebugStatsOverlay, UDebugCheatSubsystem (Apply/Revert).'
     }
     carPreset = component 'UCarProfileSubsystem & PresetManager' {
       technology 'GameInstanceSubsystem · Saved/Profiles JSON'
       description 'Lưu/tải preset vật lý xe, đọc/ghi field theo tên và áp dụng trực tiếp vào xe.'
     }
-    driveDebug = component 'UDriveModeDebugSubsystem & ADriveModeDebugActor' {
-      technology 'GameInstanceSubsystem · Collision Wall Actor'
+    driveDebug = component 'GM_DebugDriveMode & BP_Wall' {
+      technology 'UDriveModeDebugSubsystem · BP_DebugDriveModeController'
       description 'Chế độ thử StraightLine/Steer/Drift/NOS/Collision với tường va chạm đón đầu xe.'
     }
     collectorExport = component 'URaceDataCollector & UDataExportManager' {
@@ -26,8 +26,8 @@ model {
   }
 
   extend vnr.qaTools.trackTest {
-    testGm = component 'ATrackTestGameMode & Controller' {
-      technology 'AGameModeBase · APrototypeRacingPlayerControllerBase'
+    testGm = component 'GM_TrackTestPerformace & BP_TrackTestController' {
+      technology 'ATrackTestGameMode · BP_TrackTestCheckPoint'
       description 'Chạy 5 ETrackTestMode (QuickTest..WithAIAuto), quản lý UI test & chuyển kết quả.'
     }
     batchSim = component 'UBatchSimulationManager' {
@@ -38,7 +38,7 @@ model {
       technology 'UActorComponent (20Hz) · Config Struct'
       description 'Bắt lỗi vượt biên BoundaryLeft/Right, mất lái (11000 cm/s) và đâm tường.'
     }
-    splineTool = component 'ACollisionSplineTool' {
+    splineTool = component 'BP_SplineTool_Collision (ACollisionSplineTool)' {
       technology 'AActor · InvisibleWall Boxes'
       description 'Sinh dãy UBoxComponent dọc USplineComponent làm biên đường đua và dữ liệu kiểm tra lỗi.'
     }

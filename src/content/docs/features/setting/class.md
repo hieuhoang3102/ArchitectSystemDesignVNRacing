@@ -75,3 +75,12 @@ classDiagram
     UCarSettingSubsystem --> UCarSaveSetting : slot GameSettings
     UCarSettingSubsystem ..> UCarSettingsDeveloperSettings : DefaultGame.ini
 ```
+
+## Blueprint & UI Blueprint chính
+
+| Asset | Lớp cha C++ | Vai trò |
+|---|---|---|
+| `WF_Setting` | `UUserWidget` | Màn hình cài đặt tổng (âm lượng, đồ họa, điều khiển, ngôn ngữ) |
+| `WBP_CarSettings` · `WBP_CarSetting` | `UUserWidget` | Tab tinh chỉnh cảm giác lái (`EControlType` / `EDriftMode` / sensitivity) |
+| `WF_Toggle_Camera` | `UUserWidget` | Nút chuyển chế độ góc nhìn camera khi đua |
+| `BP_GraphicSetting` | `AGraphicsSettingsActor` | Actor thực thi console command (`t.MaxFPS`, `sg.*`, `r.Bloom*`) |

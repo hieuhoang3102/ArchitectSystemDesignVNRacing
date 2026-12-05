@@ -14,8 +14,8 @@ model {
         technology 'UEditorSubsystem · EUW_MapIntegrator'
         description 'Cập nhật MapsToCook (DefaultGame.ini), DT_Map, DT_Track và báo cáo file sửa cho P4V.'
       }
-      shopImport = component 'ShopCategory & ShopItem Importers' {
-        technology 'UEditorSubsystem · RFC4180 CSV'
+      shopImport = component 'EUW_ShopCategoryImporter & CSV Importers' {
+        technology 'UEditorSubsystem · EUW_ShopCategoryImporter · RFC4180 CSV'
         description 'ValidateCsv -> DryRunImport (PlanSignature) -> ApplyImport vào DT_ShopCategories/Items & DefaultGameplayTags.ini.'
       }
       achTool = component 'UAchievementToolEditorSubsystem & Browser' {

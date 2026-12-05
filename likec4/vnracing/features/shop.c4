@@ -7,6 +7,10 @@ model {
       technology 'C++ · ShopSystem & ClickStudioIAP'
       description 'Hiển thị catalog, dynamic overrides, mua Cash/Clicks, IAP và tặng quà bạn bè.'
 
+      ui = component 'WBP_Shop & Popups UI' {
+        technology 'WidgetBlueprint · UShopItemCardWidget'
+        description 'WBP_Shop, WBP_ItemShop1..4, WBP_ShowItemToBuyorGift, WBP_PopUpGiftSendToFriend, WBP_BuyFailPopUp.'
+      }
       shopSub = component 'UShopSubsystem' {
         technology 'GameInstanceSubsystem · C++'
         description 'RequestPurchase, CheckGift, RequestGift, ConfirmStorePurchase, RefreshServerInventory, FetchDynamicShopOverrides.'
@@ -57,7 +61,8 @@ model {
     }
   }
 
-  user -> vnr.economy.shop.client.shopSub 'Mua bằng Cash/Clicks, mua IAP hoặc tặng quà'
+  user -> vnr.economy.shop.client.ui 'Xem catalog, mua Cash/Clicks/IAP hoặc tặng quà'
+  vnr.economy.shop.client.ui -> vnr.economy.shop.client.shopSub 'RequestPurchase / RequestGift'
   vnr.economy.shop.client.shopSub -> vnr.economy.shop.client.catalogUi 'Tính giá & lọc danh mục'
   vnr.economy.shop.client.shopSub -> vnr.economy.shop.client.payGrant 'Fallback local khi offline'
   vnr.economy.shop.client.shopSub -> vnr.economy.shop.client.iapPlugin 'Thanh toán tiền thật & FinishTransaction'

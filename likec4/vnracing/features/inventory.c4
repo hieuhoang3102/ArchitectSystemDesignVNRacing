@@ -8,6 +8,10 @@ model {
       technology 'C++ · GameInstanceSubsystem'
       description 'Nạp snapshot sau khi đăng nhập, đồng bộ kho đồ theo quyền backend và lưu cache SaveGame.'
 
+      ui = component 'WBP_UI540_Inventory & Popups' {
+        technology 'WidgetBlueprint · UMG'
+        description 'WBP_UI540_Inventory_PerformanceParts, WBP_PopUp_PerformancePart, WBP_PopUp_BoostCard, WBP_PopUp_lootCrate, WBP_PopUp_Sell.'
+      }
       snapAdapter = component 'USnapshotAdapterSubsystem' {
         technology 'GameInstanceSubsystem · C++'
         description 'Nghe AuthLoginSuccess -> gọi RPC load_snapshot, đẩy dữ liệu vào Profile, Progression và InventoryManager.'
@@ -50,7 +54,8 @@ model {
     }
   }
 
-  user -> vnr.dataAsset.inventory.client.invMgr 'Xem, trang bị, đánh dấu yêu thích vật phẩm'
+  user -> vnr.dataAsset.inventory.client.ui 'Xem, trang bị, mở rương, bán vật phẩm'
+  vnr.dataAsset.inventory.client.ui -> vnr.dataAsset.inventory.client.invMgr 'Đọc kho & cập nhật trang bị'
   vnr.dataAsset.inventory.client.snapAdapter -> vnr.dataAsset.inventory.client.invMgr 'ApplyFromSnapshot + bUseBackendAuthority=true'
   vnr.dataAsset.inventory.client.invSync -> vnr.dataAsset.inventory.client.invMgr 'ApplyInventoryToManager'
   vnr.dataAsset.inventory.client.invMgr -> vnr.dataAsset.inventory.client.itemDb 'Tra cứu FItemDefinition & lưu SaveGame'

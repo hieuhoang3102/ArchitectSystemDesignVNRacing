@@ -71,3 +71,12 @@ classDiagram
     UAchievementOnlineSubsystem --> achievement_go : RPC prototype_achievement_* + Notify 401
     achievement_go --> achievementDefs : go:embed
 ```
+
+## Blueprint & UI Blueprint chính
+
+| Asset | Lớp cha C++ | Vai trò |
+|---|---|---|
+| `WBP_AchievementPanel` | `UAchievementPanelWidget` | Bảng danh sách thành tựu hỗ trợ lọc & sắp xếp trạng thái |
+| `WBP_ItemAchievement` | `UAchievementItemWidget` | Dòng thành tựu hiển thị tiến độ và nút `ClaimReward` |
+| `WBP_Achievement` · `WBP_DropdownAchievement` | `UUserWidget` | Khung màn hình chính và bộ lọc category thành tựu |
+| `WBP_NotificationAchievement` · `WBP_Popup-Achievement` | `UUserWidget` | Toast notify 401 khi mở khóa và popup chi tiết phần thưởng |

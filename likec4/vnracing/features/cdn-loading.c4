@@ -15,23 +15,23 @@ model {
       technology 'C++ · SHA-256 Segment Journal'
       description 'Ghi trạng thái segment (NotStarted/Downloading/Verified/Assembled), nối file hoàn chỉnh và phục hồi resume.'
     }
-    ctrlWidget = component 'AChunkDownloaderController & Widget' {
-      technology 'PlayerController + WBP_ChunkDownloader'
-      description 'Khởi chạy StartTestBundlePatch, hiển thị tiến độ và hỏi xác nhận tải qua mạng 4G/Cellular.'
+    ctrlWidget = component 'BP_ChunkDownloader_Controller & WBP_ChunkDownloader' {
+      technology 'GM_ChunkDownloader · ChunkDownloaderWidget · BP_ChunkAsset'
+      description 'Khởi chạy StartTestBundlePatch, hiển thị tiến độ tải CDN và hỏi xác nhận qua mạng 4G/Cellular.'
     }
   }
 
   extend vnr.infra.loading {
-    loadingSub = component 'ULoadingScreenSubsystem' {
-      technology 'GameInstanceSubsystem · C++'
-      description 'Đọc DT_LoadingScreenConfig/AreaInfo/GameplayTips; gộp AsyncLoadPercentage + ShaderPipelineCache + APSOCameraDrone.'
+    loadingSub = component 'ULoadingScreenSubsystem & WBP_LevelLoading' {
+      technology 'GameInstanceSubsystem · LoadingWidget'
+      description 'Đọc DT_LoadingScreenConfig/AreaInfo/GameplayTips; gộp AsyncLoadPercentage + ShaderPipelineCache + BP_PSODrone.'
     }
-    psoDrone = component 'APSOCameraDrone' {
+    psoDrone = component 'BP_PSODrone (APSOCameraDrone)' {
       technology 'Plugins/SimpleCarPhysics · APawn'
       description 'Đo frame time khi quay warm-up shader và phát OnPrecachePSODone / OnFPSBeStable.'
     }
-    psoMgr = component 'APSOEffectManager & ARestLevelManager' {
-      technology 'PSO/ · C++'
+    psoMgr = component 'BP_PSOEffectManager & BP_RestLevelManager' {
+      technology 'PSO/ · C++ & Blueprint'
       description 'Spawn Niagara precache nếu PSOPrecacheCount < 1; khoá/mở MaxFPS 1<->60 chờ frame <= 28ms rồi travel.'
     }
     psoSave = component 'UPSOPrecacheSaveGame' {

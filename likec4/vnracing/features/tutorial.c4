@@ -7,16 +7,16 @@ model {
       technology 'GameInstanceSubsystem · C++'
       description 'Điều phối ScriptStepDataTable (ETutorialID), pool Tooltip (max 3), RegisterControls & khoá điều khiển.'
     }
-    triggers = component 'UTriggerCondition & CheckpointPassed' {
-      technology 'UObject · Blueprintable'
+    triggers = component 'UTriggerCondition & BP_Trigger_PassCheckpoint' {
+      technology 'UObject · BP_Trigger_PassCheckpoint_0/2/3'
       description 'Kiểm tra điều kiện mở bước tiếp theo qua TriggerOnCheckpointPassed(FPlayerRaceState).'
     }
-    scriptWidget = component 'UScriptTutorialWidget' {
-      technology 'UPrototypeRacingUI'
+    scriptWidget = component 'WBP_ScriptTutorial (UScriptTutorialWidget)' {
+      technology 'WidgetBlueprint · UPrototypeRacingUI'
       description 'Mở level/widget, ApplySlowMotion(TimeDelation), HighlightedControl & AutoDismissTimer / Timeline.'
     }
-    tooltipWidget = component 'UTooltipTutorialWidget' {
-      technology 'UPrototypeRacingUI (Pool 3)'
+    tooltipWidget = component 'WBP_TooltipTutorial (UTooltipTutorialWidget)' {
+      technology 'WidgetBlueprint · UPrototypeRacingUI (Pool 3)'
       description 'ShowTooltip(ETooltipType) với hàng đợi WaitingTooltips và dedup theo phiên.'
     }
     saveCheat = component 'UTutorialSaveGame & UDebugCmdTutorial' {

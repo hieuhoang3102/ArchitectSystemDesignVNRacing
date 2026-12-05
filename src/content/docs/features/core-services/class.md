@@ -85,3 +85,11 @@ classDiagram
     UVehicleFactory ..> UCustomChaosWheeledVehicle : spawns physics/custom car
     UPrototypeInputValidator ..> nakama_core_go : clean display_name
 ```
+
+## Blueprint & UI Blueprint chính
+
+| Asset | Lớp cha C++ | Vai trò |
+|---|---|---|
+| `BP_VehicleGameInstance` | `URacingCarGameInstance` | GameInstance chính bật DataTable sau khi mount CDN và giữ các Subsystem |
+| `UILB` | `UBlueprintFunctionLibrary` | Thư viện hàm UI dùng chung cho các Widget Blueprint toàn game |
+| `BPI_Touchable` | `UInterface` | Blueprint Interface chuẩn hóa tương tác chạm trên màn hình |

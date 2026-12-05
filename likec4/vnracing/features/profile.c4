@@ -8,6 +8,10 @@ model {
       technology 'C++ · GameInstanceSubsystem'
       description 'Quản lý hồ sơ, kiểm tra từ cấm tên hiển thị, đồng bộ avatar/frame/title và bảng xếp hạng RP.'
 
+      ui = component 'WBP_UI_Profile & Cosmetic UI' {
+        technology 'WidgetBlueprint · BP_CarViewportStudio'
+        description 'WBP_UI_Profile, WBP_UI542_Profile_Generals (Avatar/Name/UpVip), WBP_Avatar_Profile, WBP_TitleDisplay.'
+      }
       profileMgr = component 'UProfileManagerSubsystem' {
         technology 'GameInstanceSubsystem · C++'
         description 'Lưu FPlayerProfileData, ValidatePlayerNameDetailed, EquipCosmeticItem, ApplyFromSnapshot.'
@@ -46,7 +50,8 @@ model {
     }
   }
 
-  user -> vnr.infra.profile.client.profileMgr 'Đổi tên, trang bị Avatar/Frame/Title, xem BXH'
+  user -> vnr.infra.profile.client.ui 'Đổi tên, trang bị Avatar/Frame/Title, xem BXH'
+  vnr.infra.profile.client.ui -> vnr.infra.profile.client.profileMgr 'Gửi thay đổi & nhận dữ liệu hiển thị'
   vnr.infra.profile.client.profileMgr -> vnr.infra.profile.client.profileSave 'Lưu / khôi phục PlayerProfile_Slot0'
   vnr.infra.profile.client.profileMgr -> vnr.infra.profile.client.nakamaSvc 'UpdateDisplayName, UpdateProfileCosmeticsOnline'
 

@@ -81,3 +81,12 @@ classDiagram
     snapshot_go ..> wallet_go : GetWallet
     inventory_go ..> catalog_go : GetItemDef / MaxStack
 ```
+
+## Blueprint & UI Blueprint chính
+
+| Asset | Lớp cha C++ | Vai trò |
+|---|---|---|
+| `WBP_UI540_Inventory_PerformanceParts` | `UUserWidget` | Màn hình quản lý kho phụ tùng hiệu năng và vật phẩm sở hữu |
+| `WBP_PopUp_PerformancePart` | `UUserWidget` | Popup chi tiết, lắp/tháo hoặc nâng cấp phụ tùng |
+| `WBP_PopUp_BoostCard` | `UUserWidget` | Popup sử dụng / quản lý thẻ Boost |
+| `WBP_PopUp_lootCrate` · `WBP_PopUp_Sell` | `UUserWidget` | Popup mở rương thưởng và xác nhận bán vật phẩm |

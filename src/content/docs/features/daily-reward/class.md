@@ -92,3 +92,12 @@ classDiagram
     daily_reward_go --> DailyRewardCycle : daily_reward_config
     daily_reward_go --> PlayerDailyRewardProgress : daily_reward_progress
 ```
+
+## Blueprint & UI Blueprint chính
+
+| Asset | Lớp cha C++ | Vai trò |
+|---|---|---|
+| `WBP_DailyReward_Main` | `UUserWidget` | Màn hình chính hiển thị chu kỳ điểm danh hàng ngày |
+| `WBP_DailyRewardCard` · `WBP_DailyRewardCard_Day7` | `UUserWidget` | Ô phần thưởng từng ngày thường và mốc đặc biệt ngày 7 |
+| `WBP_DailyRewardButton` | `UUserWidget` | Nút nhận / bù thưởng tương tác trên từng ô ngày |
+| `WBP_ConfirmReclaimPopup` · `WBP_DailyReward_ClaimSuccessPopup` | `UUserWidget` | Popup xác nhận tiêu tiền bù ngày (reclaim) và báo nhận thành công |

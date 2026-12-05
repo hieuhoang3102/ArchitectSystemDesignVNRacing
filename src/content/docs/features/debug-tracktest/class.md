@@ -97,3 +97,12 @@ classDiagram
 ```
 
 - **14 `UDebugModule_*` đang hoạt động:** `Camera`, `Cheat`, `DailyReward`, `Inbox`, `Overlay`, `PendingFriend`, `Progression`, `ShopInventory`, `SkillCombo`, `TestMaps`, `TrackLogic`, `Tutorial`, `UIElementExample`, `Vehicle` *(hai module `Gameplay` và `Rendering` đang được comment out; `DebugStatsHUD.h/.cpp` hiện đang trống 0 byte).*
+
+## Blueprint & UI Blueprint chính
+
+| Asset | Lớp cha C++ | Vai trò |
+|---|---|---|
+| `WBP_DebugPanel` · `WBP_DebugStatsOverlay` | `UDebugPanelWidget` / `UStateOverlayWidget` | Giao diện Debug 3 ngón và overlay thông số realtime |
+| `GM_DebugDriveMode` · `BP_DebugDriveModeController` · `BP_Wall` | `AGameModeBase` / `ADriveModeDebugActor` | Màn test StraightLine/Drift/NOS và tường va chạm đón đầu xe |
+| `GM_TrackTestPerformace` · `BP_TrackTestController` · `BP_TrackTestCheckPoint` | `ATrackTestGameMode` / `ATrackTestPlayerController` / `ARaceCheckpoint` | Môi trường TrackTest chạy batch N lượt & xuất CSV |
+| `BP_SplineTool_Collision` · `BP_PerfCheat` | `ACollisionSplineTool` / `UCheatManager` | Sinh biên tường spline bắt lỗi & bộ cheat đo hiệu năng |

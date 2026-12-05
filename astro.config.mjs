@@ -149,7 +149,7 @@ const sidebar = [
         ],
       },
       {
-        label: 'Visual, Performance & UI',
+        label: 'Visual, Audio & UI',
         items: [
           { label: 'Class Diagram', slug: 'features/visual/class' },
           { label: 'Sequence Diagram', slug: 'features/visual/sequence' },

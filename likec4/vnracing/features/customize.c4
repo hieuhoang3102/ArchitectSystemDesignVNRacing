@@ -8,6 +8,10 @@ model {
       technology 'C++ · CarCustomizationSystem & ThemeSystem'
       description 'Quản lý cấu hình xe, nâng cấp chỉ số (CR), reflection/theme và đồng bộ Active Skin lên Nakama.'
 
+      ui = component 'WBP_UI491_CarCustomize & Workshop BP' {
+        technology 'WidgetBlueprint · BP_Camera_Workshop'
+        description 'WBP_UI491_CarCustomize, WBP_UI493_Performance, WBP_UI496_Visual_Parts, WBP_PopupChangeSkin, WBP_CarRating, WBP_ThemeCollection.'
+      }
       customMgr = component 'UCarCustomizationManager' {
         technology 'GameInstanceSubsystem · C++'
         description 'Save/ApplyCarConfig, UpgradePerformanceStat, RecalculateCarRatingLevel, MarkCommittedSkinDirty -> TryUploadCommittedSkinAfterSave.'
@@ -54,8 +58,9 @@ model {
     }
   }
 
-  user -> vnr.equipment.customize.client.customMgr 'Đổi xe, sơn, body part, decal, nâng cấp chỉ số'
-  user -> vnr.equipment.customize.client.themeSub 'Chọn hoặc mua Theme gara'
+  user -> vnr.equipment.customize.client.ui 'Đổi xe, sơn, body part, decal, nâng cấp chỉ số & Theme'
+  vnr.equipment.customize.client.ui -> vnr.equipment.customize.client.customMgr 'Áp dụng thay đổi xe & cấu hình'
+  vnr.equipment.customize.client.ui -> vnr.equipment.customize.client.themeSub 'Chọn hoặc mua Theme gara'
   vnr.equipment.customize.client.customMgr -> vnr.equipment.customize.client.customCar 'Spawn & ConfigCar'
   vnr.equipment.customize.client.customMgr -> vnr.equipment.customize.client.crSub 'Tính Car Rating (CR)'
   vnr.equipment.customize.client.customMgr -> vnr.equipment.customize.client.saveMgr 'Save/Load CarConfig'

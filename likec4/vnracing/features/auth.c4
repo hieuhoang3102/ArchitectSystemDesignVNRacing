@@ -8,6 +8,10 @@ model {
       technology 'C++ · GameInstanceSubsystem'
       description 'Xác thực Social/Guest, lưu token cục bộ, duy trì kết nối và xử lý session lock.'
 
+      ui = component 'WBP_Login & Auth UI' {
+        technology 'WidgetBlueprint · UMG'
+        description 'WBP_Login (Auth/Login/ProfileAndLogin), WBP_UI_Profile_Link_UnLink, WBP_LogOut.'
+      }
       socialAuth = component 'USocialAuthSubsystem' {
         technology 'Plugins/SocialAuth · C++'
         description 'Điều phối FGuestAuthProvider, FGoogleAuthProvider, FAppleAuthProvider, FFacebookAuthProvider, FGooglePlayGamesAuthProvider.'
@@ -54,7 +58,9 @@ model {
     }
   }
 
-  user -> vnr.infra.login.client.socialAuth 'Chọn đăng nhập Guest / Google / Apple / Facebook'
+  user -> vnr.infra.login.client.ui 'Đăng nhập Guest/Social, Link/Unlink, Đăng xuất'
+  vnr.infra.login.client.ui -> vnr.infra.login.client.socialAuth 'Chọn provider đăng nhập'
+  vnr.infra.login.client.ui -> vnr.infra.login.client.nakamaSvc 'ValidateOrRestoreSession / Link / Unlink'
   vnr.infra.login.client.socialAuth -> socialAuthExt 'Lấy ID Token / Access Token'
   vnr.infra.login.client.nakamaSvc -> vnr.infra.login.client.socialAuth 'BeginAuth / CheckCredentialState'
   vnr.infra.login.client.nakamaSvc -> vnr.infra.login.client.authSave 'Đọc / lưu NakamaAuthSlot'

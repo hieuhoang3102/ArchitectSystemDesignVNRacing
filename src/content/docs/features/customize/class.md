@@ -97,3 +97,13 @@ classDiagram
     UThemeManagerSubsystem ..> ULevelReflectionSystem
     UNakamaServiceSubsystem --> player_skin_go : RPC prototype_set/get_active_skin
 ```
+
+## Blueprint & UI Blueprint chính
+
+| Asset | Lớp cha C++ | Vai trò |
+|---|---|---|
+| `WBP_UI491_CarCustomize` | `UUserWidget` | Màn hình độ xe tổng trong Gara / Workshop |
+| `WBP_UI493_CarCustomize_Performance` | `UUserWidget` | Tab nâng cấp chỉ số hiệu năng & gắn phụ tùng xe |
+| `WBP_UI496_CarCustomize_Visual_Parts` · `WBP_PopupChangeSkin` | `UUserWidget` | Tab ngoại hình (Bumper/Spoiler/Wheels/Decal) & đổi skin |
+| `WBP_CarRating` · `WBP_BoxCarRating` | `UUserWidget` | Hiển thị chỉ số Car Rating (CR) sau mỗi lần thay đổi |
+| `WBP_ThemeCollection` · `WBP_ThemeCard` · `BP_Camera_Workshop` | `UUserWidget` / `AActor` | Bộ sưu tập Theme gara và camera xoay/zoom ngắm xe |

@@ -151,3 +151,13 @@ classDiagram
     shop_gift_go ..> catalog_go
     shop_overrides_go ..> shop_go : active overrides discount
 ```
+
+## Blueprint & UI Blueprint chính
+
+| Asset | Lớp cha C++ | Vai trò |
+|---|---|---|
+| `WBP_Shop` | `UUserWidget` | Màn hình Shop chính hiển thị tab, featured items và giá ưu đãi |
+| `WBP_ItemShop1` .. `WBP_ItemShop4` | `UShopItemCardWidget` / `UUserWidget` | Thẻ hiển thị vật phẩm/gói theo layout và định giá |
+| `WBP_ShowItemToBuyorGift` | `UUserWidget` | Popup xem chi tiết trước khi chọn Mua hoặc Tặng quà |
+| `WBP_PopUpGiftSendToFriend` · `WBP_FriendItemShop` | `UUserWidget` | Chọn bạn bè nhận quà & gửi giao dịch `shop_gift` |
+| `WBP_PlayerHasItemPopup` · `WBP_BuyFailPopUp` | `UUserWidget` | Thông báo đã sở hữu vật phẩm hoặc lỗi giao dịch |

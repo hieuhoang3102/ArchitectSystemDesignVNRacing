@@ -72,3 +72,11 @@ classDiagram
     UTutorialManagerSubsystem --> UTutorialSaveGame : slot Tutorial
     UDebugCmdTutorial ..> UTutorialManagerSubsystem : cheat exec
 ```
+
+## Blueprint & UI Blueprint chính
+
+| Asset | Lớp cha C++ | Vai trò |
+|---|---|---|
+| `WBP_ScriptTutorial` | `UScriptTutorialWidget` | Overlay hướng dẫn từng bước FTUE, highlight nút & slow-motion |
+| `WBP_TooltipTutorial` | `UTooltipTutorialWidget` | Bong bóng tooltip gọn (pool 3) hiển thị mẹo theo ngữ cảnh |
+| `BP_Trigger_PassCheckpoint_0` / `_2` / `_3` | `UTriggerCondition_CheckpointPassed` | Điều kiện kích hoạt bước tutorial theo checkpoint trên đường đua |

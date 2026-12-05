@@ -8,7 +8,7 @@ Tài liệu kiến trúc tổng thể của **VNRacing (`PrototypeRacing`)** đi
 | Mức | Trang | Nội dung chính |
 |---|---|---|
 | C1 · Bối cảnh | [Kiến trúc hệ thống](/architecture/#c1--bối-cảnh) | Người chơi, Admin/LiveOps và 5 dịch vụ ngoài (`IAP`, `CDN`, `Social Auth`, `Edgegap`, `GameAnalytics`) |
-| C2 · Tổng hệ thống | [Kiến trúc hệ thống](/architecture/#c2--tổng-hệ-thống) | **9 nhóm miền tổng** của VNRacing (`Hạ tầng`, `Dữ liệu & Tài sản`, `Kinh tế`, `Trang bị`, `Tương tác`, `Offline`, `Online`, `Visual`, `QA/Debug/Tools`) |
+| C2 · Tổng hệ thống | [Kiến trúc hệ thống](/architecture/#c2--tổng-hệ-thống) | **9 nhóm miền tổng** của VNRacing (`Hạ tầng`, `Dữ liệu & Tài sản`, `Kinh tế`, `Trang bị`, `Tương tác`, `Offline`, `Online`, `Visual & Audio`, `QA/Debug/Tools`) |
 | C3 · Tổng quan & Drill-down | [Kiến trúc hệ thống](/architecture/#c3--tổng-quan-tính-năng) | Chỉ hiện đến module & vùng tính năng nhỏ; **bấm trực tiếp vào từng tính năng trên sơ đồ LikeC4** để mở chi tiết `SubSystem → Component` |
 | ERD · Dữ liệu tổng thể | [ERD — Dữ liệu tổng thể](/erd/) | Toàn bộ bảng gốc Nakama (`users`, `user_edge`, `leaderboard`), 8 bảng SQL Quick Match (`qm_*`) và tất cả Storage collection |
 | C4 · Theo từng tính năng | Sidebar **C4 · Tính năng (Features)** | **19 cụm tính năng** phủ kín toàn bộ dự án (`Class Diagram`, `Sequence Diagram` và `ERD` nếu có dữ liệu server) |
@@ -33,7 +33,7 @@ Tài liệu kiến trúc tổng thể của **VNRacing (`PrototypeRacing`)** đi
 | 6. Offline Game Mode | Setting System | [Class](/features/setting/class/) · [Sequence](/features/setting/sequence/) |
 | 6. Offline Game Mode | Tutorial & FTUE | [Class](/features/tutorial/class/) · [Sequence](/features/tutorial/sequence/) |
 | 7. Online Game Mode | Multiplayer | [Class](/features/multiplayer/class/) · [Sequence](/features/multiplayer/sequence/) · [ERD](/features/multiplayer/erd/) |
-| 8. Visual | Visual, Performance & UI | [Class](/features/visual/class/) · [Sequence](/features/visual/sequence/) |
+| 8. Visual & Audio | Visual, Audio & UI | [Class](/features/visual/class/) · [Sequence](/features/visual/sequence/) |
 | 9. QA, Debug & Tools | Debug & TrackTest | [Class](/features/debug-tracktest/class/) · [Sequence](/features/debug-tracktest/sequence/) |
 | 9. QA, Debug & Tools | Editor & LiveOps Tools | [Class](/features/editor-liveops/class/) · [Sequence](/features/editor-liveops/sequence/) |
 
@@ -42,4 +42,7 @@ Tài liệu kiến trúc tổng thể của **VNRacing (`PrototypeRacing`)** đi
 - **UE 5.6 Runtime (`Source/PrototypeRacing/`):** `AISystem/`, `BackendSubsystem/`, `BattlePass/`, `CarCustomizationSystem/`, `DebugSystem/`, `IAPSystem/`, `InventorySystem/`, `LoadingScreenSystem/`, `Multiplayer/`, `ObjectPool/`, `OpponentinfoWidget/`, `PerformanceMonitorSubsystem/`, `ProgressionSystem/`, `PSO/`, `RaceMode/`, `SaveLoadGame/`, `SettingSystem/`, `ShopSystem/`, `SkillSystem/`, `ThemeSystem/`, `Tool/`, `TrackTestSystem/`, `TutorialSystem/`, `UI/`, `UIElement/`, `Validation/`, `WorkshopTransitHelper/`, cùng các class gốc (`RacingCarGameInstance`, `RacingCarGameMode`, `RaceGameState`, `RacingCarController`, `VehicleFactory`, `CustomChaosWheeledVehicle`, `CityCinematicPlaybackLibrary`, `LibraryWidgetRegistry`).
 - **UE 5.6 Editor (`Source/PrototypeRacingEditor/`):** `ItemDatabaseAuditorSubsystem`, `MapIntegrationEditorSubsystem`, `ShopCategoryImporterSubsystem`, `ShopItemImporterSubsystem`, `AchievementToolEditorSubsystem`.
 - **UE Plugins (`Plugins/`):** `AsyncTickPhysics`, `BlueprintMerge`, `ChunkDownloaderCustom`, `ClickStudioIAP`, `CustomBackdrop`, `EdgegapIntegrationKit`, `GA-SDK-UNREAL-v6.1.2-UE_5.6`, `MathHelper`, `Minimap`, `Nakama`, `NiagaraUIRenderer`, `SimpleCarPhysics`, `SocialAuth`, `UnrealMCPython`, `Vehicle_Rig_Module`, `VNRAssetOrganizer` *(riêng `Monetiza63ff578473cbV7` / `MonetizationGoodies` đã tắt trong `.uproject` và không còn tham chiếu C++)*.
+- **UE 5.6 Blueprints & UI Blueprints (verified via `UnrealMCPython` AssetRegistry):**
+  - **Audio System (Pure BP · `/Game/Audio/`):** `Bp_Racing_Music_Manager`, `BP_RacingMusicV2`, `BP_GarageMusic`, `BP_PhysicAudio`, `DA_SongStructure`, `MusicCheckPoint`, `Bp_LoaTrigger*`, `BP_AudioListener`, `B_AudioSaveGame`.
+  - **UI Hub & Gameplay BPs:** `WBP_UI512_MainScreen` (hub điều hướng), `UILB`, `BPI_Touchable`, 19 `WE_*` buttons, 14 `DestructibleItem` BPs (`BP_Vending_machine`, `BP_LH_GanhTauHu`...) và các entry-point `WBP_*`/`BP_*` gắn trong từng mục C4.
 - **Tools & Backend (`Tools/`, `Server/Nakama/`):** `Tools/DailyRewardDashboard/` (`server.js`, `export_catalog_from_uasset.js`), `Server/Nakama/go-runtime/*.go`, `migrations/001_quick_match_coordinator.sql`, `docker-compose.yml`.

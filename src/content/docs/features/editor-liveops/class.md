@@ -73,3 +73,10 @@ classDiagram
 
 - Lưu ý trong `Source/PrototypeRacingEditor`: `UShopCategoryImporterSubsystem` có widget `UMapIntegrationWidget`-style (`UShopCategoryImporterWidget`) và nút toolbar riêng, còn `UShopItemImporterSubsystem` hiện chạy độc lập qua API (chưa có Widget/Toolbar entry).
 - Trong `Plugins/`: `Monetiza63ff578473cbV7` (`MonetizationGoodies`) đang **tắt (`Enabled: false`)** trong `.uproject` và không còn được `Source/PrototypeRacing` tham chiếu.
+
+## Blueprint & UI Blueprint chính
+
+| Asset | Lớp cha C++ | Vai trò |
+|---|---|---|
+| `EUW_MapIntegrator` | `UMapIntegrationWidget` (`EditorUtilityWidget`) | Giao diện Editor tích hợp map mới vào `MapsToCook` và `DT_Map` / `DT_Track` |
+| `EUW_ShopCategoryImporter` | `UShopCategoryImporterWidget` (`EditorUtilityWidget`) | Giao diện Editor kiểm tra & import CSV danh mục Shop |

@@ -85,3 +85,12 @@ classDiagram
     UBattlePassSubsystem --> battlepass_race : RPC prototype_battlepass_report_race_complete
     battlepass_rpc ..> wallet_go : grantBattlePassReward (currency)
 ```
+
+## Blueprint & UI Blueprint chính
+
+| Asset | Lớp cha C++ | Vai trò |
+|---|---|---|
+| `WBP_BattlePassScreen` | `UBattlePassScreenWidget` | Màn hình mùa giải, thanh XP tuần, mua Premium & Claim All |
+| `WBP_BattlePassTier` | `UBattlePassTierWidget` | Thẻ từng cấp độ Free / Premium trên thanh tiến độ |
+| `WBP_RewardSlotBattlePass` · `_Pack` | `UUserWidget` | Ô hiển thị phần thưởng đơn hoặc gói bundle từng tier |
+| `WBP_Level_MilestoneBP` · `WBP_BattlePass_RewardClaimed` | `UUserWidget` | Mốc cấp độ đặc biệt và popup xác nhận đã nhận thưởng |

@@ -7,6 +7,10 @@ model {
       technology 'C++ · GameInstanceSubsystem'
       description 'Điểm danh theo chu kỳ ngày, tính chi phí bù ngày bỏ lỡ và dispatch thưởng cục bộ.'
 
+      ui = component 'WBP_DailyReward_Main & Cards' {
+        technology 'WidgetBlueprint · UMG'
+        description 'WBP_DailyReward_Main, WBP_DailyRewardButton, WBP_DailyRewardCard(_Day7), WBP_ConfirmReclaimPopup, WBP_DailyReward_ClaimSuccessPopup.'
+      }
       drSub = component 'UDailyRewardSubsystem' {
         technology 'GameInstanceSubsystem · C++'
         description 'RequestDailyRewardInfo, RequestClaimTodayReward, RequestReclaimPastReward, DispatchGrantReward.'
@@ -46,7 +50,8 @@ model {
     }
   }
 
-  user -> vnr.economy.dailyReward.client.drSub 'Mở bảng điểm danh, nhận hôm nay hoặc reclaim ngày bỏ lỡ'
+  user -> vnr.economy.dailyReward.client.ui 'Mở bảng điểm danh, nhận hôm nay hoặc reclaim ngày bỏ lỡ'
+  vnr.economy.dailyReward.client.ui -> vnr.economy.dailyReward.client.drSub 'RequestDailyRewardInfo / Claim / Reclaim'
   admin -> vnr.economy.dailyReward.dashboard 'Đăng nhập Dashboard, chỉnh chu kỳ & bấm Publish'
   vnr.economy.dailyReward.dashboard -> vnr.economy.dailyReward.nakama.drRpc 'Pull/Publish storage daily_reward_config & prototype_get_daily_reward_info'
   vnr.economy.dailyReward.dashboard -> vnr.economy.dailyReward.db 'Ghi daily_reward_config/active_cycles qua Console/Storage API'

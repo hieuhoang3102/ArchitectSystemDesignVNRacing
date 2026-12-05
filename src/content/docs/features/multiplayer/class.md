@@ -142,3 +142,13 @@ classDiagram
     qm_rooms_go ..> handoffMatch : commitWaitingRoomMatch
     handoffMatch ..> predict_go : register / drop / close
 ```
+
+## Blueprint & UI Blueprint chính
+
+| Asset | Lớp cha C++ | Vai trò |
+|---|---|---|
+| `GM_MultiplayerLobby` · `WBP_Multiplayer_Lobby` | `AGameModeBase` / `UUserWidget` | GameMode phòng chờ showroom đối thủ & màn hình Lobby |
+| `WF_MatchMaking_Multiplayer` | `UMultiplayerHubWidget` | Hub tìm trận Multiplayer (Quick Match / Lobby / Predict) |
+| `WBP_LobbyMatch` · `WBP_QuickMatch` | `UMultiplayerLobbyWidget` / `UQuickMatchWidget` | Quản lý phòng riêng, ghép cặp RangeTree & roster đối thủ |
+| `WBP_SelectTrack_Multiplayer` · `WBP_InviteFriendMultiplayer` · `WBP_PlayerDisconnect` | `UUserWidget` | Chọn map phòng, mời bạn bè & thông báo mất kết nối |
+| `BP_SimulatePhysicsCar_TestMultiplayer` | `ASimulatePhysicsCarWithCustom` | Xe vật lý cấu hình test/đồng bộ mạng Multiplayer |

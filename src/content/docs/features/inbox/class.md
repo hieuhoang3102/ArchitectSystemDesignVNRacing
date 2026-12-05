@@ -523,3 +523,12 @@ classDiagram
     InboxConsole ..> GlobalMail
     InboxDebug ..> InboxSendAPI
 ```
+
+## Blueprint & UI Blueprint chính
+
+| Asset | Lớp cha C++ | Vai trò |
+|---|---|---|
+| `WBP_Social_Inbox` | `UUserWidget` | Tab hộp thư Inbox trong màn hình Social, kích hoạt đồng bộ và Claim All |
+| `WBP_Inbox_Item` | `UUserWidget` | Thẻ hiển thị từng thư (người gửi, hạn nhận, badge chưa đọc/đã nhận) |
+| `WBP_ItemShow_Inbox` | `UUserWidget` | Ô hiển thị vật phẩm đính kèm và số lượng/đền bù trùng |
+| `WBP_ShowItemInBox` | `UUserWidget` | Popup mở xem chi tiết & xác nhận nhận quà đính kèm (`Login/`) |

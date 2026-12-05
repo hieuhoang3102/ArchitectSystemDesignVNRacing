@@ -100,3 +100,13 @@ classDiagram
     APSOEffectManager ..> UPSOPrecacheSaveGame : LoadPSOPrecacheCount
     ARestLevelManager ..> APSOCameraDrone : frame time <= 28ms
 ```
+
+## Blueprint & UI Blueprint chính
+
+| Asset | Lớp cha C++ | Vai trò |
+|---|---|---|
+| `GM_ChunkDownloader` · `BP_ChunkDownloader_Controller` | `AGameModeBase` / `AChunkDownloaderController` | Khởi chạy `StartTestBundlePatch` và gắn màn tải gói CDN |
+| `WBP_ChunkDownloader` | `UChunkDownloaderWidget` | Hiển thị tiến độ tải/mount CDN và popup hỏi tải qua 4G/Cellular |
+| `BP_ChunkAsset` | `AActor` | Actor đại diện asset theo chunk trong luồng nạp gói |
+| `WBP_LevelLoading` | `ULoadingWidget` | Màn hình loading hợp nhất % tải level, PSO và tips khu vực |
+| `BP_PSODrone` · `BP_PSOEffectManager` · `BP_RestLevelManager` | `APSOCameraDrone` / `APSOEffectManager` / `ARestLevelManager` | Warm-up shader cache, đo ổn định frame (≤ 28 ms) rồi travel |

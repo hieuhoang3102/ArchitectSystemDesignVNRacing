@@ -54,7 +54,7 @@ Toàn hệ thống chia thành **9 nhóm miền tổng** (bấm vào từng nhó
 5. **5. Tương tác:** `Social` (`Add Friend`, `Inbox`, `Match History` / Rivals).
 6. **6. Offline Game Mode:** `In-Match` (`Drift`, `NOS`, `Ramp`, `Collision`, `Setting`, `AI Racer`), `VN Tour`, `Progression`, `Tutorial`.
 7. **7. Online Game Mode:** `Multiplayer` (`Private Lobby`, `Quick Match`, `Dedicated Server`, `Predict`).
-8. **8. Visual:** `Theme & Reflection`, `PSO & Performance` (`LiteSignificance`, `ActorObjectPool`, `PerformanceMonitor`), `UI & Minimap` (`TouchRouter`, `OpponentInfo`, `Minimap`, `NiagaraUIRenderer`, `CityCinematic`).
+8. **8. Visual & Audio:** `Theme & Reflection`, `PSO & Performance` (`LiteSignificance`, `ActorObjectPool`, `PerformanceMonitor`), `UI & Minimap` (`WBP_UI512_MainScreen`, `UILB`, `WE_*`, `TouchRouter`, `OpponentInfo`, `Minimap`, `NiagaraUIRenderer`, `CityCinematic`) và `Audio System (BP)` (`Bp_Racing_Music_Manager`, `BP_PhysicAudio`, `BP_GarageMusic`, `B_AudioSaveGame`).
 9. **9. QA, Debug & Tools:** `DebugSystem` (14 `UDebugModule_*`, `CarProfileSubsystem`, `DataExportManager`), `TrackTestSystem` (`BatchSimulationManager`, `MistakeDetector`, `CollisionSplineTool`) và `Editor & LiveOps Tools` (`PrototypeRacingEditor`, `VNRAssetOrganizer`, `BlueprintMerge`, `UnrealMCPython`, `DailyRewardDashboard`).
 
 ## C3 · Tổng quan tính năng
@@ -92,6 +92,6 @@ Mũi tên nghĩa là **"gọi / phụ thuộc vào"**. Hãy bấm trực tiếp 
 | 6. Offline Game Mode | In-Match → Setting | **Setting System** | [Class](/features/setting/class/) · [Sequence](/features/setting/sequence/) |
 | 6. Offline Game Mode | Tutorial | **Tutorial & FTUE** | [Class](/features/tutorial/class/) · [Sequence](/features/tutorial/sequence/) |
 | 7. Online Game Mode | Multiplayer | **Multiplayer** | [Class](/features/multiplayer/class/) · [Sequence](/features/multiplayer/sequence/) · [ERD](/features/multiplayer/erd/) |
-| 8. Visual | PSO & Perf / UI & Minimap | **Visual, Performance & UI** | [Class](/features/visual/class/) · [Sequence](/features/visual/sequence/) |
+| 8. Visual & Audio | PSO & Perf / UI / Audio BP | **Visual, Audio & UI** | [Class](/features/visual/class/) · [Sequence](/features/visual/sequence/) |
 | 9. QA, Debug & Tools | DebugSystem & TrackTestSystem | **Debug & TrackTest** | [Class](/features/debug-tracktest/class/) · [Sequence](/features/debug-tracktest/sequence/) |
 | 9. QA, Debug & Tools | Editor & LiveOps Tools | **Editor & LiveOps Tools** | [Class](/features/editor-liveops/class/) · [Sequence](/features/editor-liveops/sequence/) |

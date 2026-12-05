@@ -8,36 +8,36 @@ model {
     raceCore = layer 'Điều phối trận đua (RaceMode)' {
       description 'ARacingCarGameMode, ARaceGameState, ARacingCarController, ARaceTrackManager, ARaceCheckpoint.'
 
-      gameMode = component 'ARacingCarGameMode & GameState' {
-        technology 'AGameModeBase · AGameStateBase'
+      gameMode = component 'BP_RacingCarGameMode & GameState' {
+        technology 'ARacingCarGameMode · AGameStateBase'
         description 'InitGame, SetupAICar (offline), SpawnPlayerCar, đồng bộ CarsList và cổng mở loading.'
       }
-      trackMgr = component 'ARaceTrackManager & Checkpoint' {
-        technology 'AActor · RaceMode/'
+      trackMgr = component 'BP_RaceTrackManager & BP_RaceCheckpoint' {
+        technology 'ARaceTrackManager · RaceMode/'
         description 'Vòng đời Waiting -> Intro -> Countdown -> Running -> Lap/Checkpoint -> EndRace.'
       }
-      controller = component 'ARacingCarController' {
-        technology 'APlayerController'
-        description 'Chuyển phát Client RPC (Checkpoint, Lap, Ranking, RaceEnded) và mở UI đua.'
+      controller = component 'BP_RacingCarController & HUD' {
+        technology 'ARacingCarController · WBP_UI529_Race_HUD'
+        description 'Chuyển phát Client RPC (Checkpoint, Lap, Ranking, RaceEnded) và điều khiển WBP_UI529_Race_HUD / WBP_UI527_Play_Countdown.'
       }
     }
 
     vehicle = layer 'Vật lý xe, NOS & Môi trường' {
       description 'Plugins/SimpleCarPhysics + ASimulatePhysicsCarWithCustom + SkillSystem + RampZone.'
 
-      physicsCar = component 'ASimulatePhysicsCarWithCustom' {
-        technology 'ASimulatePhysicsCar (AAsyncTickPawn)'
+      physicsCar = component 'BP_SimulatePhysicsCar (LuxA/VF8/Benz)' {
+        technology 'ASimulatePhysicsCarWithCustom · SimpleCarPhysics'
         description 'UpdatePhysicsCore (AsyncTick), DriftMode, BoostNitro (3 level), Wall/Car collision, Airborne.'
       }
-      skillCombo = component 'USkillComboComponent & NosPickUp' {
-        technology 'SkillSystem/ · IComboNosProvider'
-        description 'Tích chuỗi điểm kỹ năng (Drift/Air/Pursuit), thưởng Bonus NOS, đứt chuỗi khi va chạm mạnh.'
+      skillCombo = component 'USkillComboComponent & BP_Item_Nos' {
+        technology 'SkillSystem/ · BP_ItemManager · 14 DestructibleItem BPs'
+        description 'Tích chuỗi điểm kỹ năng (Drift/Air/Pursuit), thưởng Bonus NOS, 14 BP vật cản vỡ (BP_Vending_machine, BP_LH_GanhTauHu...).'
       }
-      rampZone = component 'ARampZone & ARoadGuide' {
-        technology 'RampZone · UGuideLineSubsystem'
+      rampZone = component 'BP_RampZone & BP_HighPlatform' {
+        technology 'ARampZone · UGuideLineSubsystem'
         description 'Kích hoạt TriggerAllowFlying & RampBoost; spline làn đường cho Drift & AI.'
       }
-      camera = component 'AFollowCarCamera' {
+      camera = component 'BP_CameraFollowCar (AFollowCarCamera)' {
         technology 'SimpleCarPhysics'
         description 'FOV/khoảng cách theo tốc độ, NOS 1-3, góc nghiêng điện thoại (bCameraPhoneSync).'
       }
@@ -46,9 +46,9 @@ model {
     support = layer 'AI, Cài đặt & Hướng dẫn' {
       description 'AISystem, SettingSystem, TutorialSystem.'
 
-      aiSys = component 'UAIManagerSubsystem & AIDecision' {
-        technology 'FTickableGameObject · 4 Hz'
-        description 'Round-robin điều khiển tối đa 1 xe AI/frame qua AutoDrive, PID steering, rubber-band.'
+      aiSys = component 'BP_AI_SimulatePhysicsCar & BP_PIDSteering' {
+        technology 'UAIManagerSubsystem · FTickableGameObject · 4 Hz'
+        description 'Round-robin điều khiển tối đa 1 xe AI/frame qua AutoDrive, BP_PIDSteering, rubber-band.'
       }
       settingSys = component 'UCarSettingSubsystem' {
         technology 'GameInstanceSubsystem · CarSaveSetting'
@@ -62,20 +62,20 @@ model {
   }
 
   extend vnr.offlineMode.progression {
-    center = component 'UProgressionCenterSubsystem' {
-      technology 'GameInstanceSubsystem · IProgressionDataProvider'
+    center = component 'UProgressionCenterSubsystem & UI' {
+      technology 'WBP_UI503_GameMode_VnTour_Selected · WBP_UI528_PlayResult · WBP_UI521_PlayRewards'
       description 'SetupRaceData (kiểm tra fuel), TravelToCurrentRace, HandleRaceCompleted, GrantMultiplayerRaceReward.'
     }
-    vnTourProg = component 'UProgressionSubsystem' {
-      technology 'SaveGame · ProgressionSystem'
+    vnTourProg = component 'BP_ProgressionSubsystem' {
+      technology 'UProgressionSubsystem · SaveGame'
       description 'Quản lý Cities -> Areas -> Tracks, kiểm tra CityGoals để mở khoá màn & thành phố tiếp theo.'
     }
-    fanSvc = component 'UFanServiceSubsystem' {
-      technology 'FTickableGameObject'
+    fanSvc = component 'UFanServiceSubsystem & UI' {
+      technology 'WBP_MissionFanService · FTickableGameObject'
       description 'Theo dõi mục tiêu phụ trong trận: DriftMaster, FlyCar, SpeedDemon, NoDrift, CleanRacer.'
     }
-    rewardCenter = component 'URewardCenterSubsystem' {
-      technology 'DT_CityLootPool'
+    rewardCenter = component 'URewardCenterSubsystem & Ads UI' {
+      technology 'DT_CityLootPool · WBP_Play_Rewards_WatchAds'
       description 'Tính phần thưởng item/cash sau trận, đền bù đồ trùng và thưởng xem quảng cáo.'
     }
     raceSession = component 'URaceSessionSubsystem & MatchConfig' {

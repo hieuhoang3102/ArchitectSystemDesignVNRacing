@@ -7,6 +7,10 @@ model {
       technology 'C++ · BackendSubsystem/Online/Social'
       description 'Quản lý danh sách bạn bè, lời mời, chặn, yêu thích, player code 9 số và badge/toast.'
 
+      ui = component 'WBP_Social & Friend Cards' {
+        technology 'WidgetBlueprint · UMG'
+        description 'WBP_Social, WBP_FriendItemSocial, WBP_AddFriendItemSocial, WBP_BlockList, WBP_InviteReceived, WBP_ProfileFriend, WBP_NotificationSocial.'
+      }
       socialCenter = component 'USocialCenterSubsystem' {
         technology 'GameInstanceSubsystem · C++'
         description 'Tab MyFriends/AddFriends/Gift, queue prompt kết bạn, toast và tổng badge Social + Inbox.'
@@ -46,8 +50,8 @@ model {
       technology 'C++ · QuickMatch & NakamaServiceSubsystem'
       description 'Truy vấn trạng thái Rival khi hiển thị đối thủ trong Quick Match / Roster.'
 
-      qmWidget = component 'UQuickMatchWidget & NakamaServiceSubsystem' {
-        technology 'UMG + GameInstanceSubsystem'
+      qmWidget = component 'WBP_QuickMatch (UQuickMatchWidget)' {
+        technology 'WidgetBlueprint · UMG + GameInstanceSubsystem'
         description 'Gọi RequestRivalsForUsers gửi danh sách user_ids lên prototype_get_rivals.'
       }
     }
@@ -68,7 +72,8 @@ model {
     }
   }
 
-  user -> vnr.interaction.social.addFriend.client.socialCenter 'Mở tab Social, tìm mã người chơi, gửi/duyệt lời mời, chặn'
+  user -> vnr.interaction.social.addFriend.client.ui 'Mở tab Social, tìm mã người chơi, gửi/duyệt lời mời, chặn'
+  vnr.interaction.social.addFriend.client.ui -> vnr.interaction.social.addFriend.client.socialCenter 'Điều phối tab, badge & lời mời'
   vnr.interaction.social.addFriend.client.socialCenter -> vnr.interaction.social.addFriend.client.friendSvc 'RefreshAll, SetFilter, MarkRequestsSeen'
   vnr.interaction.social.addFriend.client.friendSvc -> vnr.interaction.social.addFriend.client.nakamaSvc 'RPC + Realtime socket'
   vnr.interaction.social.addFriend.client.friendSvc -> vnr.interaction.social.addFriend.nakama.friendsRpc 'RPC search/send/respond/unfriend/block'

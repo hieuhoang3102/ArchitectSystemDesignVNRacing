@@ -23,21 +23,40 @@ model {
   }
 
   extend vnr.visual.hudMinimap {
+    mainScreen = component 'WBP_UI512_MainScreen & WE_* UI Kit' {
+      technology 'WidgetBlueprint · UILB · BPI_Touchable'
+      description 'Lobby hub điều hướng sang Mode, Shop, Customize, Social, BattlePass, Inventory; 19 nút WE_* & WBP_PerfHUD.'
+    }
     minimap = component 'UMinimapSubsystem & Drawer' {
       technology 'Plugins/Minimap · UTickableWorldSubsystem'
-      description 'Theo dõi LookActor, đăng ký IMinimapEntityInterface, vẽ path & xuất RenderTarget.'
+      description 'Theo dõi LookActor, đăng ký IMinimapEntityInterface, vẽ path & xuất RenderTarget (WB_Minimap, WB_MinimapEntry).'
     }
     opponentHud = component 'UOpponentInfoManager & Widget' {
       technology 'UActorComponent · UUserWidget'
-      description 'Cập nhật tối đa 8 AI widget (3000/1500/9000 cm) & chỉ báo đối thủ áp sát từ phía sau.'
+      description 'Cập nhật tối đa 8 AI widget (WF_StateAir, WF_CarPosition, WF_CarStatus, WF_LineAI) & chỉ báo đối thủ.'
     }
     uiCore = component 'UIElement & UTouchRouter' {
       technology 'IInputProcessor · UBaseTouchButton · UGlobalComboSkillWidget'
-      description 'Hit-test nút cảm ứng đa điểm, widget combo NOS, chữ động AnimatedLetter, thông báo UIElementNoti.'
+      description 'Hit-test nút cảm ứng đa điểm (WE_BaseTouchButton), WBP_GlobalSkill, chữ động, WE_Notification.'
     }
     cinematicReg = component 'UCityCinematicPlayback & WidgetRegistry' {
       technology 'Bink2 FTSTicker · ULibraryWidgetRegistry · NiagaraUIRenderer'
       description 'Phát video Bink2 lên Slate UI mỗi frame, nhúng Niagara vào UMG (UNiagaraSystemWidget) và map widget.'
+    }
+  }
+
+  extend vnr.visual.audioBp {
+    musicMgr = component 'Music Managers (Pure BP)' {
+      technology 'Actor · DA_SongStructure · B_AudioSaveGame'
+      description 'Bp_Racing_Music_Manager, BP_RacingMusicV2 và BP_GarageMusic — điều phối playlist, ducking & lưu cấu hình.'
+    }
+    physicAudio = component 'BP_PhysicAudio' {
+      technology 'UActorComponent · SimpleCarPhysics'
+      description 'Đọc RPM/DriftPulseCurve (American/Feathering/Japanese/RevLimiter) để tổng hợp âm thanh động cơ & lốp.'
+    }
+    audioEnv = component 'Audio Triggers & Listener' {
+      technology 'TriggerBox · AudioListenerActor'
+      description 'MusicCheckPoint, BP_AudioSpawnTrigger, Bp_LoaTrigger (2Lap/3Lap), Gate_finish và BP_AudioListener.'
     }
   }
 
@@ -64,10 +83,22 @@ views {
     title 'C3 · Visual / HUD, Minimap, TouchRouter & Cinematics'
     include
       user,
+      vnr.visual.hudMinimap.mainScreen,
       vnr.visual.hudMinimap.uiCore,
       vnr.visual.hudMinimap.minimap,
       vnr.visual.hudMinimap.opponentHud,
       vnr.visual.hudMinimap.cinematicReg
+    autoLayout LeftRight
+  }
+
+  view c3AudioBp of vnr.visual.audioBp {
+    title 'C3 · Visual & Audio / Audio System (Pure BP)'
+    include
+      user,
+      vnr.visual.audioBp.musicMgr,
+      vnr.visual.audioBp.physicAudio,
+      vnr.visual.audioBp.audioEnv,
+      vnr.offlineMode.inMatch
     autoLayout LeftRight
   }
 }

@@ -1,9 +1,9 @@
 ---
-title: "Visual, Performance & UI · Class Diagram"
-description: "Class / interface bên trong PerformanceMonitorSubsystem, LiteSignificanceManager, ActorObjectPool, OpponentInfo, TouchRouter, Minimap và NiagaraUIRenderer."
+title: "Visual, Audio & UI Core · Class Diagram"
+description: "Class / Blueprint bên trong PerformanceMonitorSubsystem, LiteSignificanceManager, ActorObjectPool, OpponentInfo, TouchRouter, Minimap, UI Hub (WBP_UI512_MainScreen) và hệ thống Audio Pure-BP."
 ---
 
-> Nguồn: code hiện tại — `PerformanceMonitorSubsystem/`, `ObjectPool/`, `OpponentinfoWidget/`, `UIElement/`, `LibraryWidgetRegistry.h`, `CityCinematicPlaybackLibrary.h`, `Plugins/{Minimap,NiagaraUIRenderer,CustomBackdrop,Vehicle_Rig_Module}`. Sơ đồ bấm vào để phóng to.
+> Nguồn: code hiện tại — `PerformanceMonitorSubsystem/`, `ObjectPool/`, `OpponentinfoWidget/`, `UIElement/`, `LibraryWidgetRegistry.h`, `CityCinematicPlaybackLibrary.h`, `Plugins/{Minimap,NiagaraUIRenderer,CustomBackdrop,Vehicle_Rig_Module}` và `/Game/Audio/Blueprint/*`. Sơ đồ bấm vào để phóng to.
 
 ```mermaid
 ---
@@ -89,3 +89,23 @@ classDiagram
     UMinimapSubsystem ..> UOpponentInfoManager : minimap & flank radar
     UCityCinematicPlaybackLibrary ..> UGlobalComboSkillWidget : Bink2 / Slate UI
 ```
+
+## Audio System (Pure Blueprint · `/Game/Audio`) & Shared UI Hub
+
+```mermaid
+flowchart LR
+    Save["B_AudioSaveGame<br/>(SaveGame)"] --> RacingMgr["Bp_Racing_Music_Manager<br/>/ BP_RacingMusicV2 (Actor)"]
+    Save --> GarageMgr["BP_GarageMusic<br/>(Actor)"]
+    SongDA["DA_SongStructure<br/>(PrimaryDataAsset)"] --> RacingMgr
+    Triggers["MusicCheckPoint / Bp_LoaTrigger*<br/>BP_AudioSpawnTrigger / Gate_finish"] --> RacingMgr
+    PhysCar["SimpleCarPhysics"] --> PhysicAudio["BP_PhysicAudio<br/>(ActorComponent + DriftPulseCurve*)"]
+    Listener["BP_AudioListener<br/>(AudioListenerActor)"] --> PhysicAudio
+```
+
+| Asset | Lớp cha / Nguồn | Vai trò |
+|---|---|---|
+| `WBP_UI512_MainScreen` | `WidgetBlueprint` (`UI/Widgets/`) | Lobby hub điều hướng sang Mode, Shop, Customize, Social, BattlePass, Profile, Inventory |
+| `UILB` · `BPI_Touchable` | `BlueprintFunctionLibrary` / `Interface` | Hàm tiện ích UI & giao diện cảm ứng dùng chung toàn bộ widget |
+| `WE_BaseTouchButton` (19 `WE_*`) · `WE_Notification` | `UBaseTouchButton` / `UUIElementNoti` | Nút cảm ứng đa điểm và toast thông báo |
+| `WB_Minimap` · `WB_MinimapEntry` · `WF_*` | `Minimap` / `UOpponentInfoWidget` | Minimap đường đua (`WB_*`), radar AI (`WF_StateAir`, `WF_CarPosition`, `WF_CarStatus`, `WF_LineAI`) |
+| `WBP_GlobalSkill` · `WBP_PerfHUD` | `UGlobalComboSkillWidget` / `UserWidget` | HUD combo NOS & hiển thị FPS/hiệu năng tại client |

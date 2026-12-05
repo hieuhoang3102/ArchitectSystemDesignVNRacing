@@ -3,6 +3,10 @@
 
 model {
   extend vnr.offlineMode.inMatch.setting {
+    ui = component 'WF_Setting & WBP_CarSettings' {
+      technology 'WidgetBlueprint · UMG'
+      description 'WF_Setting, WBP_CarSettings, WBP_CarSetting, WF_Toggle_Camera — giao diện cài đặt điều khiển, đồ hoạ & âm lượng.'
+    }
     settingSub = component 'UCarSettingSubsystem' {
       technology 'GameInstanceSubsystem · ISettingDataProvider'
       description 'Quản lý âm lượng, điều khiển, camera, đồ hoạ, ngôn ngữ, AutoUpdateGraphic (benchmark) & CheckGraphicSettings.'
@@ -11,7 +15,7 @@ model {
       technology 'BlueprintFunctionLibrary · CVars'
       description 'Khoá trần đồ hoạ & FPS qua r.Game.Cap.MaxProfile (1..3) và r.Game.Cap.Allow60 (0/1).'
     }
-    gfxActor = component 'AGraphicsSettingsActor' {
+    gfxActor = component 'BP_GraphicSetting (AGraphicsSettingsActor)' {
       technology 'AActor · Console Commands'
       description 'Áp dụng t.MaxFPS, sg.TextureQuality, r.BloomQuality, r.MotionBlurQuality, sg.GlobalIllumination/Shadow/AAQuality.'
     }
@@ -21,7 +25,8 @@ model {
     }
   }
 
-  user -> vnr.offlineMode.inMatch.setting.settingSub 'Chỉnh điều khiển, đồ hoạ, âm lượng, ngôn ngữ, AutoUpdateGraphic'
+  user -> vnr.offlineMode.inMatch.setting.ui 'Chỉnh điều khiển, đồ hoạ, âm lượng, ngôn ngữ, AutoUpdateGraphic'
+  vnr.offlineMode.inMatch.setting.ui -> vnr.offlineMode.inMatch.setting.settingSub 'Cập nhật & lưu cài đặt'
   vnr.offlineMode.inMatch.setting.settingSub -> vnr.offlineMode.inMatch.setting.tierPolicy 'Kiểm tra / clamp profile & FPS theo thiết bị'
   vnr.offlineMode.inMatch.setting.settingSub -> vnr.offlineMode.inMatch.setting.gfxActor 'Gửi lệnh console đồ hoạ'
   vnr.offlineMode.inMatch.setting.settingSub -> vnr.offlineMode.inMatch.setting.devSave 'Lưu / tải slot GameSettings'
@@ -32,6 +37,7 @@ views {
     title 'C3 · In-Match / Setting System & Graphic Tier Policy'
     include
       user,
+      vnr.offlineMode.inMatch.setting.ui,
       vnr.offlineMode.inMatch.setting.settingSub,
       vnr.offlineMode.inMatch.setting.tierPolicy,
       vnr.offlineMode.inMatch.setting.gfxActor,

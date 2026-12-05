@@ -1,6 +1,6 @@
 # VNRacing · System Architecture
 
-Tài liệu kiến trúc tổng thể hệ thống **VNRacing (`PrototypeRacing`)** theo mô hình C4, phủ 100% source code UE 5.6 (Client, Dedicated Server, Editor), Plugins, Tools LiveOps và Nakama 3.39 + PostgreSQL 16:
+Tài liệu kiến trúc tổng thể hệ thống **VNRacing (`PrototypeRacing`)** theo mô hình C4, phủ 100% source code UE 5.6 (Client, Dedicated Server, Editor), Blueprints & UI Blueprints chính (`WBP_*`/`BP_*` và hệ thống Audio Pure-BP đối chiếu qua `UnrealMCPython`), Plugins, Tools LiveOps và Nakama 3.39 + PostgreSQL 16:
 
 - **C1 → C3 tổng thể & drill-down tính năng:** [LikeC4](https://likec4.dev) (`routing: "ortho"`), model đặt trong `likec4/vnracing/` (`spec.c4`, `system.c4`, `features/*.c4`) gồm **9 nhóm miền tổng**.
 - **ERD tổng thể:** `src/content/docs/erd.md` (các bảng gốc Nakama, 8 bảng SQL `qm_*` và toàn bộ Storage collections).

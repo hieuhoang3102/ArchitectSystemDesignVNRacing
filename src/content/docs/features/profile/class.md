@@ -96,3 +96,12 @@ classDiagram
     UNakamaServiceSubsystem --> player_rank : RPC prototype_get_player_rank / top_rp
     UNakamaServiceSubsystem --> main_profile : UpdateAccount / update_rp_result
 ```
+
+## Blueprint & UI Blueprint chính
+
+| Asset | Lớp cha C++ | Vai trò |
+|---|---|---|
+| `WBP_UI_Profile` | `UUserWidget` | Màn hình hồ sơ người chơi, chỉ số RP và cosmetic |
+| `WBP_UI542_Profile_Generals` | `UUserWidget` | Cụm thông tin tổng quan (`_Avatar`, `_Name`, `_UpVip`) |
+| `WBP_Avatar_Profile` · `WBP_TitleDisplay` | `UUserWidget` | Chọn Avatar / Frame và hiển thị danh hiệu (Title) |
+| `BP_CarViewportStudio` | `AActor` | Studio render preview xe trưng bày trong hồ sơ |

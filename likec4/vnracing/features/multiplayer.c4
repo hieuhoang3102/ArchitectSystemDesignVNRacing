@@ -9,9 +9,9 @@ model {
       technology 'C++ · Lobby / Match / Multiplayer UI'
       description 'Quản lý Private Lobby, Quick Match, ClientTravel vào Dedicated Server và Predict.'
 
-      mpUi = component 'Multiplayer UI & Showroom' {
-        technology 'UMultiplayerHub / Lobby / QuickMatchWidget · AQMShowroomDirector'
-        description 'Giao diện Lobby/QuickMatch, mời bạn bè và dựng xe đối thủ trong showroom.'
+      mpUi = component 'Multiplayer UI & Showroom (WBP_*)' {
+        technology 'WF_MatchMaking_Multiplayer · WBP_LobbyMatch · WBP_QuickMatch · GM_MultiplayerLobby'
+        description 'WBP_Multiplayer_Lobby, WBP_SelectTrack_Multiplayer, WBP_InviteFriendMultiplayer, WBP_PlayerDisconnect & AQMShowroomDirector.'
       }
       lobbySvc = component 'ULobbyServiceSubsystem' {
         technology 'GameInstanceSubsystem · C++'

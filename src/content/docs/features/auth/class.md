@@ -171,3 +171,11 @@ classDiagram
     account_management ..> session_lock : requireSessionOwner
     session_lifecycle ..> session_lock : EventSessionStart / End
 ```
+
+## Blueprint & UI Blueprint chính
+
+| Asset | Lớp cha / Nguồn | Vai trò |
+|---|---|---|
+| `WBP_Login` (`Auth` / `Login` / `ProfileAndLogin`) | `UUserWidget` | Màn hình đăng nhập Guest / Email / Google / Apple / Facebook |
+| `WBP_UI_Profile_Link_UnLink` | `UUserWidget` | Liên kết hoặc gỡ liên kết nhà cung cấp tài khoản mạng xã hội |
+| `WBP_LogOut` | `UUserWidget` | Xác nhận đăng xuất và thu hồi `Session Lock` |

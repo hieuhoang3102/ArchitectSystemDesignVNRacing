@@ -15,9 +15,9 @@ model {
       technology 'Unreal Engine 5 · C++ / Blueprint · Android'
       description 'UI Inbox và các subsystem gọi RPC, nhận notification realtime.'
 
-      ui = component 'UI Inbox / Gift tab' {
-        technology 'UMG / Blueprint'
-        description 'Danh sách thư, chi tiết, nút Claim / Claim All / Xoá. Tên widget chưa kiểm chứng.'
+      ui = component 'WBP_Social_Inbox (Inbox UI)' {
+        technology 'WidgetBlueprint · UMG'
+        description 'WBP_Social_Inbox, WBP_Inbox_Item, WBP_ItemShow_Inbox & WBP_ShowItemInBox — danh sách thư, Claim / Claim All / Xoá.'
       }
       inboxSvc = component 'UInboxServiceSubsystem' {
         technology 'GameInstanceSubsystem · C++'

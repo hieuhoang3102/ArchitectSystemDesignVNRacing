@@ -211,9 +211,9 @@ model {
       }
     }
 
-    // 8. Visual
-    visual = domain '8. Visual' {
-      description 'Phản xạ vật liệu môi trường, tối ưu hiển thị theo khoảng cách (Significance) và HUD/Minimap.'
+    // 8. Visual & Audio
+    visual = domain '8. Visual & Audio' {
+      description 'Phản xạ vật liệu môi trường, tối ưu hiển thị theo khoảng cách (Significance), HUD/Minimap và hệ thống Audio (Pure BP).'
 
       themeVisual = module 'Theme & Reflection' {
         description 'ULevelReflectionSystem, ATransitHeplerActor, UWorkshopTransitHelperSubsystem — cubemap, AO mask và PostProcessVolume.'
@@ -222,7 +222,10 @@ model {
         description 'ULiteSignificanceManager, UPerformanceMonitorSubsystem — tắt tick/Niagara theo khoảng cách và theo dõi FPS.'
       }
       hudMinimap = module 'UI & Minimap' {
-        description 'Plugins/Minimap, Plugins/NiagaraUIRenderer, OpponentinfoWidget, UIElement, UCityCinematicPlaybackLibrary. Bấm để xem chi tiết.'
+        description 'Plugins/Minimap, Plugins/NiagaraUIRenderer, WBP_UI512_MainScreen, UILB, WE_* UI Kit, UCityCinematicPlaybackLibrary.'
+      }
+      audioBp = module 'Audio System (BP)' {
+        description 'Hệ thống âm thanh thuần Blueprint (/Game/Audio): Bp_Racing_Music_Manager, BP_PhysicAudio, BP_GarageMusic, B_AudioSaveGame.'
       }
     }
 
@@ -285,6 +288,7 @@ model {
 
   vnr.visual -> vnr.equipment.customize 'Áp dụng reflection, post-process & vật liệu xe'
   vnr.visual -> vnr.offlineMode.inMatch 'Hiển thị minimap, chỉ dẫn đối thủ & tối ưu significance'
+  vnr.visual.audioBp -> vnr.offlineMode.inMatch 'Phát nhạc đua theo lap/checkpoint, SFX vật lý xe & loa trường đua'
 
   admin -> vnr.qaTools.editorLiveOps 'Vận hành DailyRewardDashboard & công cụ Editor'
   vnr.qaTools.debugSystem -> vnr.offlineMode.inMatch 'Thử nghiệm vật lý, xe & debug panel'
@@ -363,7 +367,7 @@ views {
       vnr.onlineMode, vnr.onlineMode.multiplayer,
         vnr.onlineMode.multiplayer.privateLobby, vnr.onlineMode.multiplayer.quickMatch,
         vnr.onlineMode.multiplayer.dedicatedServer, vnr.onlineMode.multiplayer.predict,
-      vnr.visual, vnr.visual.themeVisual, vnr.visual.psoPerf, vnr.visual.hudMinimap,
+      vnr.visual, vnr.visual.themeVisual, vnr.visual.psoPerf, vnr.visual.hudMinimap, vnr.visual.audioBp,
       vnr.qaTools, vnr.qaTools.debugSystem, vnr.qaTools.trackTest, vnr.qaTools.editorLiveOps
     autoLayout LeftRight
   }
@@ -430,8 +434,8 @@ views {
   }
 
   view c3Visual of vnr.visual {
-    title 'C3 · 8. Visual'
-    include vnr.visual.themeVisual, vnr.visual.psoPerf, vnr.visual.hudMinimap, vnr.equipment.customize, vnr.offlineMode.inMatch
+    title 'C3 · 8. Visual & Audio'
+    include vnr.visual.themeVisual, vnr.visual.psoPerf, vnr.visual.hudMinimap, vnr.visual.audioBp, vnr.equipment.customize, vnr.offlineMode.inMatch
     autoLayout LeftRight
   }
 

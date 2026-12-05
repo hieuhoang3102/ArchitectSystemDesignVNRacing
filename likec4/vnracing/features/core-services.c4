@@ -8,9 +8,9 @@ model {
       technology 'C++ · GameInstance & Shared Libraries'
       description 'Khởi tạo DataTable sau CDN mount, Event Bus gameplay, chuẩn hoá input, sinh xe và RNG có kiểm soát.'
 
-      gi = component 'URacingCarGameInstance' {
-        technology 'UGameInstance'
-        description 'ResolveChunkedAssetReferences (soft->transient raw), InitializeGameplayDataTables (11 one-shot guards), báo BootFlowCoordinator.'
+      gi = component 'BP_VehicleGameInstance & UILB' {
+        technology 'URacingCarGameInstance · BlueprintFunctionLibrary · BPI_Touchable'
+        description 'ResolveChunkedAssetReferences, InitializeGameplayDataTables (11 guards), UILB & BPI_Touchable dùng chung.'
       }
       evtLogger = component 'UEventLoggerSubsystem' {
         technology 'GameInstanceSubsystem · Config=Game'
