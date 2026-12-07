@@ -19,7 +19,7 @@ model {
       }
       matchSvc = component 'UMatchServiceSubsystem' {
         technology 'GameInstanceSubsystem · C++'
-        description 'Join/LeaveQuickMatchRoom, JoinMatch, SendPredictRequest, ClientTravel khi nhận opcode 1, ReconcilePreRaceResume.'
+        description 'Join/LeaveQuickMatchRoom, JoinHandoffMatch, SendPredictRequest, ClientTravel khi nhận opcode 1, RestoreQuickMatchRoom.'
       }
       controller = other 'ARacingCarController' {
         technology 'C++'
@@ -50,7 +50,7 @@ model {
         description '11 RPC prototype_*_lobby (lưu ý prototype_start_lobby chưa register), notify 201..208.'
       }
       qmGo = component 'Quick Match Coordinator' {
-        technology 'qm_rooms.go · matchmaking_coordinator.go · range_tree.go'
+        technology 'qm_rooms.go · matchmaking_coordinator.go · matchmaking_range_tree.go'
         description 'Lease 15s (fence), RangeTree RP (300..1500), AI fill sau 10s, Outbox Relay 100ms, notify 220/222/1.'
       }
       brokerGo = component 'Handoff Broker & Match Results' {
@@ -84,7 +84,7 @@ model {
   vnr.onlineMode.multiplayer.client.matchSvc -> vnr.onlineMode.multiplayer.nakama.predictGo 'RPC prototype_predict / snapshot'
   vnr.onlineMode.multiplayer.nakama.predictGo -> vnr.onlineMode.multiplayer.client.matchSvc 'Realtime Notify 230'
 
-  vnr.onlineMode.multiplayer.client.matchSvc -> vnr.onlineMode.multiplayer.nakama.brokerGo 'JoinMatch prototype_edgegap_handoff'
+  vnr.onlineMode.multiplayer.client.matchSvc -> vnr.onlineMode.multiplayer.nakama.brokerGo 'JoinHandoffMatch prototype_edgegap_handoff'
   vnr.onlineMode.multiplayer.nakama.brokerGo -> vnr.onlineMode.multiplayer.client.matchSvc 'MatchData Opcode 1 (Ready) / 2 / 3 / 4'
   vnr.onlineMode.multiplayer.nakama.brokerGo -> edgegap 'POST /v2/deployments & GET /v1/status/{id}'
   edgegap -> vnr.onlineMode.multiplayer.ds.waitingGm 'Khởi chạy container với PR_* env vars'

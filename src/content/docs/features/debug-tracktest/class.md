@@ -30,7 +30,7 @@ classDiagram
     class UDebugGestureSubsystem {
         -int32 RequiredTouchCount
         -int32 RequiredGestureCount
-        +OnTouchDetected()
+        +ReportTouch()
     }
     class UDebugPanelWidget {
         +BP_OnRefreshFromRegistry()
@@ -60,7 +60,7 @@ classDiagram
         +ExportToGoogleSheets(ScriptURL, Results)
     }
     class ATrackTestGameMode {
-        +ETrackTestMode TestMode
+        +ETrackTestMode CurrentTestMode
         +StartBatchSimulation(Count)
     }
     class ATrackTestPlayerController {

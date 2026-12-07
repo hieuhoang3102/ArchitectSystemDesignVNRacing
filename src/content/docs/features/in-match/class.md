@@ -48,7 +48,7 @@ classDiagram
         +EndRace()
         +OnCheckpointPassed
         +OnLapCompleted
-        +OnRankingUpdated
+        +OnRankingUpdate
         +OnRaceEnded
     }
     class ASimulatePhysicsCar {
@@ -86,13 +86,13 @@ classDiagram
         +SetFreezeAiCar(bFreeze)
     }
     class UAIDecisionComponent {
-        +EAIDecisionState DecisionState
+        +GetCurrentDecisionState()
         +bool bShouldUseNOS
     }
     class UCarSettingSubsystem {
-        +GetVolumeConfig()
+        +GetVolumeConfigs()
         +GetPlayerControl()
-        +GetGraphicSetting()
+        +GetGraphicSettings()
     }
 
     ARacingCarGameMode --> ARaceGameState : AddCarIntoList
@@ -177,7 +177,7 @@ classDiagram
 |---|---|---|
 | `BP_RacingCarGameMode` · `BP_RacingCarController` · `BP_RaceTrackManager` · `BP_RaceCheckpoint` | `ARacingCarGameMode` / `Controller` / `TrackManager` / `Checkpoint` | Bộ Blueprint điều phối vòng đời trận đua & RPC |
 | `BP_SimulatePhysicsCar` (`_LuxA`, `_VF8`, `_MercedesBenz`) · `BP_CameraFollowCar` | `ASimulatePhysicsCarWithCustom` / `AFollowCarCamera` | Blueprint vật lý xe người chơi & camera rượt đuổi |
-| `BP_AI_SimulatePhysicsCar` · `BP_PIDSteering` | `ASimulatePhysicsCar` / `UPIDControl` | Xe AI và logic bám làn PID trên đường đua |
+| `BP_AI_SimulatePhysicsCar` · `BP_PIDSteering` | `ASimulatePhysicsCar` / `APIDControl` | Xe AI và logic bám làn PID trên đường đua |
 | `BP_RampZone` · `BP_HighPlatform` · `BP_Item_Nos` · `BP_ItemManager` | `ARampZone` / `ANosPickUpItem` | Ramp bay, cục NOS nhặt và bộ sinh item trên track |
 | 14 `BP_*` vật cản phá hủy (`BP_Vending_machine`, `BP_LH_GanhTauHu`, `BP_HTT_Barrier*`, `BP_CaVienChien`...) | `ADestructibleItem` | Đạo cụ tương tác va chạm vỡ trong màn VN Tour |
 | `WBP_UI529_Race_HUD` · `WBP_UI503_GameMode_VnTour_Selected` · `WBP_UI527_Play_Countdown` | `UPrototypeRacingUI` / `UUserWidget` | Giao diện chọn màn VN Tour, đếm ngược và HUD lái xe |

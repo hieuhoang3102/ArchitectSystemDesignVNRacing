@@ -18,7 +18,7 @@ classDiagram
     class UPerformanceMonitorSubsystem {
         +ToggleOnScreenDisplay()
         +ResetMinFPS()
-        +GetMetrics() FPerformanceMetrics
+        +GetCurrentMetrics() FPerformanceMetrics
     }
     class ULiteSignificanceManager {
         +float DistanceLimit

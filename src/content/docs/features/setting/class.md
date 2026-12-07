@@ -17,10 +17,10 @@ classDiagram
     direction LR
     class ISettingDataProvider {
         <<interface>>
-        +GetVolumeConfig()
+        +GetVolumeConfigs()
         +GetPlayerControl()
         +GetDisplaySettings()
-        +GetGraphicSetting()
+        +GetGraphicSettings()
         +GetLanguageSettings()
         +SaveSettings()
         +AutoUpdateGraphic()
@@ -62,7 +62,7 @@ classDiagram
         +FDisplaySettings DisplaySettings
         +FGraphicSetting GraphicSetting
         +FLanguageSettings LanguageSettings
-        +FRaceModeSensitivitySettings SensitivitySettings
+        +FRaceModeSensitivitySettings RaceModeSensitivitySettings
     }
     class UCarSettingsDeveloperSettings {
         +FString DefaultSaveSlotName

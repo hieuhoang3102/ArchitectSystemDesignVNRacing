@@ -69,7 +69,7 @@ classDiagram
         <<enumeration>>
     }
     class UNakamaServiceSubsystem {
-        +OnRealtimeReady
+        +RealtimeClientConnectionSuccess
         +OnLoggedOut
     }
     class UShopSubsystem {
@@ -331,7 +331,7 @@ classDiagram
         <<enumeration>>
     }
     class UNakamaServiceSubsystem {
-        +OnRealtimeReady
+        +RealtimeClientConnectionSuccess
         +OnLoggedOut
     }
     class USocialCenterSubsystem {

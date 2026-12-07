@@ -29,7 +29,7 @@ classDiagram
         +RequestClaimPremium()
     }
     class UBattlePassSubsystem {
-        -FBattlePassProgress Progress
+        -FBattlePassProgress CachedProgress
         +FetchBattlePassState()
         +ClaimReward(Level, Track)
         +ClaimAllRewards()

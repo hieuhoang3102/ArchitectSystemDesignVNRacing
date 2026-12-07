@@ -21,8 +21,8 @@ classDiagram
         +AuditShopItemDatabase()
     }
     class UMapIntegrationEditorSubsystem {
-        +UpdateMapsToCook()
-        +SaveDataTablesReport()
+        +AddMapToPackagingSettings()
+        +SaveDataTableAsset()
     }
     class UShopCategoryImporterSubsystem {
         +ValidateCsv()
@@ -35,29 +35,29 @@ classDiagram
         +ApplyImport()
     }
     class UAchievementToolEditorSubsystem {
-        +ImportCsv()
-        +ExportCsv()
-        +ExportNakamaJson()
+        +OpenAchievementTool()
+        +SpawnTab()
     }
     class UChunkDependencyGraphSubsystem {
         <<VNRAssetOrganizer>>
-        +AnalyzeChunks()
+        +AnalyzeDependencies()
         +GeneratePrimaryAssetLabels()
-        +ExportGraph()
+        +ExportInteractiveHtmlGraph()
     }
     class UGenerateChunkGraphCommandlet {
         <<-run=GenerateChunkGraph>>
     }
     class FBlueprintMergeEngine {
         <<BlueprintMerge>>
-        +Merge3WayBlueprint()
-        +ResolveP4()
+        +Analyze()
+        +Apply()
+        +GetReport()
     }
     class FMCPythonTcpServer {
         <<UnrealMCPython : 12029>>
         +HandlePing()
-        +HandleLiveCoding()
-        +HandlePythonCall()
+        +HandleLiveCodingCompile()
+        +ExecutePython()
     }
     class DailyRewardDashboard {
         <<Tools/DailyRewardDashboard/server.js>>

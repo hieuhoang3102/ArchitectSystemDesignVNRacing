@@ -18,7 +18,7 @@ sequenceDiagram
     participant GL as inbox_global.go
     participant ST as Nakama Storage
 
-    NK-->>IS: OnRealtimeReady
+    NK-->>IS: RealtimeClientConnectionSuccess
     IS->>NK: Bind NotificationReceived (401/402/403)
     IS->>RPC: inbox_summary
     RPC->>GL: syncGlobalMails(userId)

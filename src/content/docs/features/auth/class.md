@@ -32,8 +32,8 @@ classDiagram
         <<interface>>
         +GetProvider() ESocialAuthProvider
         +IsAvailable() bool
-        +SignIn(Options)
-        +ClearCachedCredentials()
+        +RequestToken(Callback)
+        +ClearCachedCredential()
         +CheckCredentialState()
     }
     class FGuestAuthProvider

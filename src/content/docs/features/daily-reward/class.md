@@ -70,9 +70,10 @@ classDiagram
     class DailyRewardDashboard {
         <<Tools/DailyRewardDashboard/server.js>>
         +validateCycleRules()
-        +pullCyclesFromNakama()
-        +publishCyclesToNakama()
-        +syncCatalogFromUasset()
+        +GET /api/cycle/pull
+        +POST /api/cycle/publish
+        +POST /api/catalog/sync
+        +mergeWithLocalCycles()
     }
     class PlayerDailyRewardProgress {
         +string CycleID

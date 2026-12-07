@@ -19,48 +19,47 @@ classDiagram
     direction LR
     class ULobbyServiceSubsystem {
         +CreateLobby()
-        +JoinLobbyByCode(Code)
-        +LeaveLobby()
-        +InviteFriendToLobby(UserId)
-        +SetReady(bReady)
+        +JoinLobbyById(LobbyId)
+        +LeaveOrCloseLobby()
+        +InviteFriend(UserId)
+        +SetLocalReady(bReady)
         +SelectTrack(TrackConfig)
         +TransferHost(UserId)
-        +KickMember(UserId)
+        +KickPlayer(UserId)
         +OnLobbySnapshotUpdated
         +OnLobbyMatchStarted
         +OnLobbyCountdown
     }
     class UMatchServiceSubsystem {
-        -EMatchmakingPhase Phase
         +JoinQuickMatchRoom()
         +LeaveQuickMatchRoom()
-        +JoinMatch(MatchId)
+        +JoinHandoffMatch(MatchId)
         +SendPredictRequest()
         +StartDedicatedServerHandoff()
         +JoinDedicatedServer(Url, Token)
-        +ReconcilePreRaceResume()
-        +OnQuickMatchRoomUpdated
+        +RestoreQuickMatchRoom()
+        +OnWaitingRoomRosterReceived
         +OnMatchReady
         +OnMatchCompleted
-        +OnPredictNotification
     }
     class UMultiplayerLobbyWidget {
-        +BindLobbySubsystem()
+        +BindLobbyService()
     }
     class UQuickMatchWidget {
-        +OnFindMatchClicked()
+        +StartQuickMatch()
     }
     class AQMShowroomDirector {
-        +SpawnShowroomCars()
+        +SpawnOrUpdateAtSeat()
+        +SyncSeats()
     }
     class AMultiplayerWaitingRoomGameMode {
         +BeginPlay()
         +PreLogin(Credentials)
         +PostLogin(NewPlayer)
-        +TransitionToTargetMap()
+        +TryStartTravelToTargetMap()
     }
     class FPlayerValidator {
-        +LoadConfigurationFromEnvironment()
+        +LoadExpectedAuthFromEnvironment()
         +LoadOrderedRosterFromEnvironment()
         +ValidateConnection(Credentials)
     }
@@ -114,8 +113,9 @@ classDiagram
         <<queue_state / range_tree>>
         +Join()
         +MergeStep(limit)
-        -dynamicRangeTree roomsByRP
-        -deadlines minHeap
+        -map rooms
+        -queueCandidateIndex index
+        -string[] mergeQueue
     }
     class handoffMatch {
         <<main.go>>

@@ -17,10 +17,10 @@ sequenceDiagram
     participant BROKER as main.go (handoffMatch)
 
     alt Luồng Private Lobby
-        Player->>CLI: CreateLobby / JoinLobbyByCode / InviteFriend
+        Player->>CLI: CreateLobby / JoinLobbyById / InviteFriend
         CLI->>NK: RPC prototype_create_lobby / join_lobby / invite_lobby
         NK->>DB: Ghi prototype_racing_lobbies + phát Notify 201..208
-        Player->>CLI: SetReady(true) + SelectTrack
+        Player->>CLI: SetLocalReady(true) + SelectTrack
         NK->>BROKER: tickPrivateLobbyCountdowns -> startHandoffMatch
     else Luồng Quick Match
         Player->>CLI: JoinQuickMatchRoom()
@@ -45,7 +45,7 @@ sequenceDiagram
     participant DS as Dedicated Server (WaitingRoom -> RaceGM)
     participant DB as PostgreSQL (Storage + Leaderboard)
 
-    CLI->>BROKER: JoinMatch(matchId)
+    CLI->>BROKER: JoinHandoffMatch(matchId)
     BROKER-->>CLI: MatchData Opcode 4 (Pre-deploy countdown)
     BROKER->>EG: POST /v2/deployments (PR_SERVER_JOIN_TOKEN, PR_PLAYER_ROSTER)
     loop Poll mỗi 5s
