@@ -265,7 +265,7 @@ model {
   vnr.economy.dailyReward -> vnr.dataAsset.inventory 'Cộng thưởng cash/coin/item khi claim/reclaim'
   vnr.economy.achievement -> vnr.infra.nakama 'Lưu tiến độ achievement & phát notify 401'
   vnr.economy.battlePass -> vnr.dataAsset.inventory 'Cộng thưởng tiền tệ & lưu tiến độ mùa giải'
-  vnr.economy.battlePass -> vnr.offlineMode.progression 'Nhận sự kiện hoàn thành chặng đua'
+  vnr.infra.nakama -> vnr.economy.battlePass 'UEventLoggerSubsystem.OnGameplayEventLogged(RaceCompleted)'
   vnr.economy.battlePass -> vnr.infra.nakama 'RPC prototype_battlepass_get_progress/claim/buy_premium/report_race_complete'
 
   vnr.equipment.customize -> vnr.dataAsset.inventory 'Đọc xe & vật phẩm đang sở hữu'
