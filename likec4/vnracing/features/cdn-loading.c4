@@ -64,7 +64,7 @@ views {
       vnr.rtClient.infra.cdn.journal,
       vnr.rtClient.infra.cdn.boot,
       vnr.rtClient.infra.loading.loadingSub
-    autoLayout LeftRight
+    autoLayout LeftRight 200 90
   }
 
   view c3Loading of vnr.rtClient.infra.loading {
@@ -75,6 +75,6 @@ views {
       vnr.rtClient.infra.loading.psoMgr,
       vnr.rtClient.infra.loading.psoSave,
       vnr.rtClient.infra.cdn.boot
-    autoLayout LeftRight
+    autoLayout LeftRight 200 90
   }
 }

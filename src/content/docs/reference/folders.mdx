@@ -1,0 +1,97 @@
+---
+title: "Bản đồ thư mục"
+description: "Thư mục nào trong PrototypeRacing làm gì: Source, Plugins (nội bộ & SDK), Server/Nakama, Tools, kèm link sang C3/C4."
+---
+
+import refMeta from '../../../data/reference/meta.json';
+
+export const n = (m) => refMeta.modules.find((x) => x.module === m)?.count ?? 0;
+
+Đường dẫn tính từ thư mục gốc `PrototypeRacing/`. Cột **Kiểu** là số UCLASS/USTRUCT/UINTERFACE/UENUM trong thư mục đó. Muốn xem chi tiết từng kiểu thì gõ tên thư mục vào bảng [Class · Struct · Interface · Enum](/reference/types/).
+
+## `Source/PrototypeRacing` — module game (Client + Dedicated Server)
+
+Header nằm trong `Public/<thư mục>/`, file `.cpp` nằm trong `Private/<thư mục>/`.
+
+| Thư mục | Kiểu | Làm gì | Xem |
+|---|---|---|---|
+| *(gốc `Public/`)* | {n('PrototypeRacing')} | Lớp lõi: `URacingCarGameInstance`, `ARacingCarGameMode`, `ARaceGameState`, `ARacingCarController`, `UVehicleFactory`, `UCustomizeCarSubsystem`, `UDebugCheatSubsystem`, `ARampZone` | [Core Services](/features/core-services/class/) · [In-Match](/features/in-match/class/) |
+| `BackendSubsystem/` | {n('PrototypeRacing/BackendSubsystem')} | Event bus (`UEventLoggerSubsystem`), GameAnalytics, `FControlledRandomness`, `MatchConfigSubsystem`. Thư mục con `Online/` chứa kết nối Nakama (`NakamaServiceSubsystem`, `ConnectionManagerSubsystem`, `LobbyServiceSubsystem`, `MatchServiceSubsystem`, `InventorySyncSubsystem`), `Inbox/` và `Social/` | [Core Services](/features/core-services/class/) · [Auth](/features/auth/class/) · [Inbox](/features/inbox/class/) · [Social](/features/social/class/) |
+| `AISystem/` | {n('PrototypeRacing/AISystem')} | `UAIManagerSubsystem`: quản lý AI racer | [In-Match](/features/in-match/class/) |
+| `BattlePass/` | {n('PrototypeRacing/BattlePass')} | `UBattlePassSubsystem`, kiểu dữ liệu và UI Battle Pass | [Battle Pass](/features/battlepass/class/) |
+| `CarCustomizationSystem/` | {n('PrototypeRacing/CarCustomizationSystem')} | Tuỳ biến xe (`CarCustomizationManager`, `CustomizableCar`), lưu cấu hình, interface `ICarDataProvider`, `LevelReflectionSystem` | [Customize](/features/customize/class/) |
+| `DebugSystem/` | {n('PrototypeRacing/DebugSystem')} | Debug panel, các `UDebugModule_*`, `CarProfileManager`, `DataExportManager`, preset | [Debug & TrackTest](/features/debug-tracktest/class/) |
+| `IAPSystem/` | {n('PrototypeRacing/IAPSystem')} | `UCommerceSubsystem` + provider (thật / mock) cho mua tiền thật | [Shop & IAP](/features/shop/class/) |
+| `InventorySystem/` | {n('PrototypeRacing/InventorySystem')} | `InventoryManager`, `ItemDatabase`, sắp xếp kho | [Inventory](/features/inventory/class/) |
+| `LoadingScreenSystem/` | {n('PrototypeRacing/LoadingScreenSystem')} | Màn hình loading (`LoadingScreenSubsystem`, `LoadingWidget`) | [CDN & Loading](/features/cdn-loading/class/) |
+| `Multiplayer/` | {n('PrototypeRacing/Multiplayer')} | `AMultiplayerWaitingRoomGameMode` (DS), showroom, `PlayerRaceLoadout`, `PlayerValidator`, contract kết nối | [Multiplayer](/features/multiplayer/class/) |
+| `ObjectPool/` | {n('PrototypeRacing/ObjectPool')} | `UActorObjectPoolSubsystem` + interface `IPoolObjectInterface` | [Visual](/features/visual/class/) |
+| `OpponentinfoWidget/` | {n('PrototypeRacing/OpponentinfoWidget')} | Hiển thị thông tin đối thủ trong trận | [Visual](/features/visual/class/) |
+| `PSO/` | {n('PrototypeRacing/PSO')} | PSO precache (`PSOEffectManager`, `RestLevelManager`) | [CDN, Loading & PSO](/features/cdn-loading/class/) |
+| `PerformanceMonitorSubsystem/` | {n('PrototypeRacing/PerformanceMonitorSubsystem')} | `LiteSignificance*` (tối ưu theo significance), `PerformanceMonitorSubsystem` | [Visual](/features/visual/class/) |
+| `ProgressionSystem/` | {n('PrototypeRacing/ProgressionSystem')} | Tiến trình VN Tour, achievement phía client, `IProgressionDataProvider`, save game | [In-Match & Progression](/features/in-match/class/) · [Achievement](/features/achievement/class/) |
+| `RaceMode/` | {n('PrototypeRacing/RaceMode')} | Checkpoint, `RaceComponent`, `RaceTrackManager` | [In-Match](/features/in-match/class/) |
+| `SaveLoadGame/` | {n('PrototypeRacing/SaveLoadGame')} | `PrototypeSaveGameBase`, quản lý phiên bản save | [Core Services](/features/core-services/class/) |
+| `SettingSystem/` | {n('PrototypeRacing/SettingSystem')} | `CarSettingSubsystem`, `GraphicTierPolicy`, `ISettingDataProvider` | [Setting](/features/setting/class/) |
+| `ShopSystem/` | {n('PrototypeRacing/ShopSystem')} | `UShopSubsystem`, `ShopCatalog`, giá, `Grant/`, `Payment/` | [Shop & IAP](/features/shop/class/) |
+| `SkillSystem/` | {n('PrototypeRacing/SkillSystem')} | Combo skill / NOS (`SkillComboComponent`, `NosPickUpItem`) | [In-Match](/features/in-match/class/) |
+| `ThemeSystem/` | {n('PrototypeRacing/ThemeSystem')} | `ThemeManagerSubsystem`: đổi theme | [Customize](/features/customize/class/) |
+| `Tool/` | {n('PrototypeRacing/Tool')} | `CollisionSplineTool` | [Debug & TrackTest](/features/debug-tracktest/class/) |
+| `TrackTestSystem/` | {n('PrototypeRacing/TrackTestSystem')} | Batch simulation, `MistakeDetector`, `TrackTestGameMode` | [Debug & TrackTest](/features/debug-tracktest/class/) |
+| `TutorialSystem/` | {n('PrototypeRacing/TutorialSystem')} | `TutorialManagerSubsystem`, widget tutorial, điều kiện kích hoạt | [Tutorial](/features/tutorial/class/) |
+| `UI/` | {n('PrototypeRacing/UI')} | Widget C++ cho Multiplayer và Shop | [Visual, Audio & UI](/features/visual/class/) |
+| `UIElement/` | {n('PrototypeRacing/UIElement')} | Phần tử UI dùng chung: `TouchRouter`, `BaseTouchButton`, combo skill widget, achievement UI | [Visual, Audio & UI](/features/visual/class/) |
+| `Validation/` | {n('PrototypeRacing/Validation')} | `UPrototypeInputValidator`: chống input bất thường | [Core Services](/features/core-services/class/) |
+| `WorkshopTransitHelper/` | {n('PrototypeRacing/WorkshopTransitHelper')} | Chuyển cảnh garage/workshop | [Customize](/features/customize/class/) |
+
+## `Source/PrototypeRacingEditor` — module chỉ chạy trong Editor
+
+| Thư mục | Kiểu | Làm gì | Xem |
+|---|---|---|---|
+| `Tool/` | {n('PrototypeRacingEditor/Tool')} | Import shop item/category, audit `ItemDatabase`, map integration, công cụ Achievement | [Editor & LiveOps](/features/editor-liveops/class/) |
+
+Các target build nằm trong `Source/*.Target.cs`: `PrototypeRacing` (game), `PrototypeRacingClient`, `PrototypeRacingServer` (Dedicated Server Linux), `PrototypeRacingEditor`. Xem [C2](/architecture/#c2--runtime-container).
+
+## `Plugins/` — plugin nội bộ
+
+| Plugin | Kiểu | Làm gì | Xem |
+|---|---|---|---|
+| `ChunkDownloaderCustom` | {n('ChunkDownloaderCustom')} | Tải chunk/pak từ CDN, `BootFlowCoordinator`, manifest | [CDN & Loading](/features/cdn-loading/class/) |
+| `SocialAuth` | {n('SocialAuth')} | Lấy token đăng nhập Google / Apple / Facebook / Play Games / Guest | [Auth](/features/auth/class/) |
+| `ClickStudioIAP` | {n('ClickStudioIAP')} | Mua tiền thật: Google Play Billing (Android), StoreKit 2 (iOS) | [Shop & IAP](/features/shop/class/) |
+| `SimpleCarPhysics` | {n('SimpleCarPhysics')} | Vật lý xe giả lập, camera theo xe, guide line, AI decision, suspension | [In-Match](/features/in-match/class/) |
+| `AsyncTickPhysics` | {n('AsyncTickPhysics')} | Hỗ trợ tick vật lý Chaos async | [In-Match](/features/in-match/class/) |
+| `Minimap` | {n('Minimap')} | `MinimapSubsystem`, widget, interface `IMinimapEntityInterface` | [Visual](/features/visual/class/) |
+| `NiagaraUIRenderer` | {n('NiagaraUIRenderer')} | Render Niagara trực tiếp trong UI widget | [Visual](/features/visual/class/) |
+| `MathHelper` | {n('MathHelper')} | Thư viện hàm toán dùng chung | |
+| `Vehicle_Rig_Module` | {n('Vehicle_Rig_Module')} | Module animation rig cho xe | |
+| `CustomBackdrop` | {n('CustomBackdrop')} | Plugin nội dung, không có header C++ | |
+| `VNRAssetOrganizer` | {n('VNRAssetOrganizer')} | Phân tích chunk/DLC, kiểm asset đặt đúng thư mục chunk (chỉ Editor) | [Editor & LiveOps](/features/editor-liveops/class/) |
+| `BlueprintMerge` | {n('BlueprintMerge')} | Merge 3 chiều Blueprint khi integrate Perforce (chỉ Editor) | [Editor & LiveOps](/features/editor-liveops/class/) |
+| `UnrealMCPython` | {n('UnrealMCPython')} | Cầu nối MCP cho Unreal Editor (Python, reflection, PIE) | [Editor & LiveOps](/features/editor-liveops/class/) |
+
+## `Plugins/` — SDK bên thứ ba
+
+| Plugin | Kiểu | Làm gì |
+|---|---|---|
+| `Nakama` | {n('Nakama')} | Nakama client SDK cho UE (REST + Realtime socket) |
+| `GA-SDK-UNREAL-v6.1.2-UE_5.6` | {n('GA-SDK-UNREAL-v6.1.2-UE_5.6')} | GameAnalytics SDK |
+| `EdgegapIntegrationKit` | {n('EdgegapIntegrationKit')} | Tích hợp Edgegap (đóng gói/triển khai Dedicated Server) |
+| `Monetiza63ff578473cbV7` | {n('Monetiza63ff578473cbV7')} | MonetizationGoodies: wrapper billing Android / StoreKit iOS |
+
+## `Server/Nakama` — backend
+
+| Thư mục / file | Làm gì | Xem |
+|---|---|---|
+| `go-runtime/` | Go plugin `backend.so`: mọi RPC, hook, match, worker, trang Console | [Nakama RPC & Storage](/reference/nakama/) · [C3 Nakama](/architecture/#c3--bên-trong-nakama-server) |
+| `modules/index.js` | JS runtime cũ (legacy), không được build vào image | [C3 Nakama](/architecture/#c3--bên-trong-nakama-server) |
+| `migrations/001_quick_match_coordinator.sql` | Bảng SQL riêng cho coordinator Quick Match | [Multiplayer](/features/multiplayer/erd/) |
+| `Dockerfile`, `docker-compose.yml`, `config/` | Build image Nakama 3.39 + PostgreSQL 16, cấu hình server | [Deployment](/architecture/#deployment--nơi-các-runtime-chạy) |
+| `tools/` | Script smoke test (achievement) | |
+| `LOCAL_DEVELOPMENT.md` | Hướng dẫn chạy Nakama ở máy local | |
+
+## `Tools/`
+
+| Thư mục | Làm gì | Xem |
+|---|---|---|
+| `DailyRewardDashboard/` | Web Node.js/Express (`server.js`) để validate & publish chu kỳ Daily Reward qua Console API `:7351`; `export_catalog_from_uasset.js` đọc catalog item | [Daily Reward](/features/daily-reward/class/) |

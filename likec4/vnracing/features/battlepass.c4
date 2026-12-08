@@ -61,6 +61,6 @@ views {
       vnr.rtNakama.goPlugin.economy.battlePass,
       vnr.rtNakama.goPlugin.economy.battlePass.*,
       vnr.rtPostgres.battlePassData
-    autoLayout LeftRight
+    autoLayout LeftRight 200 90
   }
 }

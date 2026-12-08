@@ -44,6 +44,6 @@ views {
       vnr.rtClient.offlineMode.tutorial.scriptWidget,
       vnr.rtClient.offlineMode.tutorial.tooltipWidget,
       vnr.rtClient.offlineMode.tutorial.saveCheat
-    autoLayout LeftRight
+    autoLayout LeftRight 200 90
   }
 }

@@ -263,14 +263,14 @@ views {
       user,
       admin,
       iap
-    autoLayout LeftRight
+    autoLayout LeftRight 200 90
   }
 
   view c3InboxClient of vnr.rtClient.interaction.social.inbox {
     title 'C3 · Inbox / Game Client (xám = subsystem của tính năng khác)'
     include *
     include vnr.rtNakama.goPlugin.interaction.social.inbox
-    autoLayout LeftRight
+    autoLayout LeftRight 200 90
   }
 
   view c3InboxApi of vnr.rtNakama.goPlugin.interaction.social.inbox.api {
@@ -292,7 +292,7 @@ views {
       vnr.rtNakama.goPlugin.interaction.social.inbox.api.adminRpc,
       vnr.rtNakama.goPlugin.interaction.social.inbox.api.debugRpc
     }
-    autoLayout LeftRight
+    autoLayout LeftRight 200 90
   }
 
   view c3InboxCore of vnr.rtNakama.goPlugin.interaction.social.inbox.core {
@@ -304,7 +304,7 @@ views {
       vnr.rtClient.interaction.social.inbox,
       vnr.rtPostgres.inboxData
     exclude vnr.rtNakama.goPlugin.interaction.social.inbox.api -> vnr.rtPostgres.inboxData
-    autoLayout TopBottom
+    autoLayout TopBottom 200 90
   }
 
   view c3InboxDeps of vnr.rtNakama.goPlugin.interaction.social.inbox.deps {
@@ -324,6 +324,6 @@ views {
       vnr.rtNakama.goPlugin.interaction.social.inbox.deps.wallet,
       vnr.rtNakama.goPlugin.interaction.social.inbox.deps.catalog
     }
-    autoLayout LeftRight
+    autoLayout LeftRight 200 90
   }
 }

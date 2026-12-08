@@ -83,7 +83,7 @@ views {
       vnr.rtNakama.goPlugin.interaction.social.addFriend,
       vnr.rtNakama.goPlugin.interaction.social.addFriend.*,
       vnr.rtPostgres.addFriendData
-    autoLayout LeftRight
+    autoLayout LeftRight 200 90
   }
 
   view c3MatchHistory of vnr.rtClient.interaction.social.matchHistory {
@@ -95,6 +95,6 @@ views {
       vnr.rtNakama.goPlugin.interaction.social.matchHistory,
       vnr.rtNakama.goPlugin.interaction.social.matchHistory.*,
       vnr.rtPostgres.matchHistoryData
-    autoLayout LeftRight
+    autoLayout LeftRight 200 90
   }
 }

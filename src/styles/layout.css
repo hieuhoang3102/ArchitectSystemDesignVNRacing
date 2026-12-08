@@ -45,3 +45,21 @@
   width: 100%;
   overflow-x: auto;
 }
+
+/* Reference: bảng tra có ô lọc (src/components/RefTable.tsx) */
+.ref-table { margin-top: 1rem; }
+.ref-controls { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.ref-controls input { flex: 1 1 18rem; }
+.ref-controls input, .ref-controls select, .ref-table button {
+  padding: 0.45rem 0.6rem; border: 1px solid var(--sl-color-gray-5); border-radius: 0.4rem;
+  background: var(--sl-color-black); color: var(--sl-color-white); font: inherit; font-size: var(--sl-text-sm);
+}
+.ref-controls select { max-width: 16rem; }
+.ref-table button { margin-top: 0.75rem; cursor: pointer; }
+.ref-count { font-size: var(--sl-text-sm); color: var(--sl-color-gray-3); margin: 0.5rem 0; }
+.ref-scroll { overflow-x: auto; }
+.ref-table table { width: 100%; border-collapse: collapse; font-size: var(--sl-text-sm); }
+.ref-table th, .ref-table td { text-align: left; vertical-align: top; padding: 0.4rem 0.5rem; border-bottom: 1px solid var(--sl-color-gray-6); }
+.ref-table th { position: sticky; top: 0; background: var(--sl-color-gray-6); }
+.ref-table code { font-size: 0.85em; overflow-wrap: anywhere; }
+.ref-sub { font-size: 0.8em; color: var(--sl-color-gray-3); }

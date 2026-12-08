@@ -110,11 +110,11 @@ Handler nghiệp vụ bên trong Go plugin chia theo **cùng 9 nhóm miền** v�
   viewId="c3"
   project="vnracing"
   base={base}
-  label="C3 Game Client — 9 nhóm miền bọc module và vùng tính năng nhỏ"
+  label="C3 Game Client — 9 nhóm miền (bấm từng nhóm để xem module & tính năng)"
   nodeLinks={links}
 />
 
-Bên trong Game Client, code chia thành **9 nhóm miền** (bấm vào từng nhóm hoặc tính năng để xem chi tiết):
+Bên trong Game Client, code chia thành **9 nhóm miền** (bấm vào từng nhóm để xem module và tính năng bên trong):
 
 1. **1. Hạ tầng:** `CDN` (`ChunkDownloaderCustom`), `Loading & PSO`, `Login & Session` (`SocialAuth` + `session_lock.go`), `Profile` (`player_profile/rank.go`) và `Core Services & Nakama` (`URacingCarGameInstance`, `UEventLoggerSubsystem`, `UPrototypeInputValidator`, `FControlledRandomness`, `UVehicleFactory`, `legacy_compat.go`).
 2. **2. Dữ liệu & Tài sản trong game:** `Inventory & Wallet` (`load_snapshot`, `inventory_*`, `users.wallet`).

@@ -1,0 +1,1706 @@
+{
+ "rpcs": [
+  {
+   "name": "inbox_admin_broadcast",
+   "handler": "rpcInboxAdminBroadcast",
+   "file": "Server/Nakama/go-runtime/inbox_admin.go",
+   "line": 25,
+   "callers": [
+    "admin"
+   ],
+   "refs": [],
+   "debug": false
+  },
+  {
+   "name": "inbox_admin_get_config",
+   "handler": "rpcInboxAdminGetConfig",
+   "file": "Server/Nakama/go-runtime/inbox_admin.go",
+   "line": 29,
+   "callers": [
+    "admin"
+   ],
+   "refs": [],
+   "debug": false
+  },
+  {
+   "name": "inbox_admin_get_user_inbox",
+   "handler": "rpcInboxAdminGetUserInbox",
+   "file": "Server/Nakama/go-runtime/inbox_admin.go",
+   "line": 28,
+   "callers": [
+    "admin"
+   ],
+   "refs": [],
+   "debug": false
+  },
+  {
+   "name": "inbox_admin_list_global",
+   "handler": "rpcInboxAdminListGlobal",
+   "file": "Server/Nakama/go-runtime/inbox_admin.go",
+   "line": 27,
+   "callers": [
+    "admin"
+   ],
+   "refs": [],
+   "debug": false
+  },
+  {
+   "name": "inbox_admin_revoke",
+   "handler": "rpcInboxAdminRevoke",
+   "file": "Server/Nakama/go-runtime/inbox_admin.go",
+   "line": 26,
+   "callers": [
+    "admin"
+   ],
+   "refs": [],
+   "debug": false
+  },
+  {
+   "name": "inbox_admin_send",
+   "handler": "rpcInboxAdminSend",
+   "file": "Server/Nakama/go-runtime/inbox_admin.go",
+   "line": 24,
+   "callers": [
+    "admin"
+   ],
+   "refs": [],
+   "debug": false
+  },
+  {
+   "name": "inbox_admin_set_config",
+   "handler": "rpcInboxAdminSetConfig",
+   "file": "Server/Nakama/go-runtime/inbox_admin.go",
+   "line": 30,
+   "callers": [
+    "admin"
+   ],
+   "refs": [],
+   "debug": false
+  },
+  {
+   "name": "inbox_claim",
+   "handler": "rpcInboxClaim",
+   "file": "Server/Nakama/go-runtime/inbox_rpc.go",
+   "line": 24,
+   "callers": [
+    "client"
+   ],
+   "refs": [
+    "Source/PrototypeRacing/Private/BackendSubsystem/Online/Inbox/InboxServiceSubsystem.cpp"
+   ],
+   "debug": false
+  },
+  {
+   "name": "inbox_claim_all",
+   "handler": "rpcInboxClaimAll",
+   "file": "Server/Nakama/go-runtime/inbox_rpc.go",
+   "line": 25,
+   "callers": [
+    "client"
+   ],
+   "refs": [
+    "Source/PrototypeRacing/Private/BackendSubsystem/Online/Inbox/InboxServiceSubsystem.cpp"
+   ],
+   "debug": false
+  },
+  {
+   "name": "inbox_delete",
+   "handler": "rpcInboxDelete",
+   "file": "Server/Nakama/go-runtime/inbox_rpc.go",
+   "line": 26,
+   "callers": [
+    "client"
+   ],
+   "refs": [
+    "Source/PrototypeRacing/Private/BackendSubsystem/Online/Inbox/InboxServiceSubsystem.cpp"
+   ],
+   "debug": false
+  },
+  {
+   "name": "inbox_delete_read",
+   "handler": "rpcInboxDeleteRead",
+   "file": "Server/Nakama/go-runtime/inbox_rpc.go",
+   "line": 27,
+   "callers": [
+    "client"
+   ],
+   "refs": [
+    "Source/PrototypeRacing/Private/BackendSubsystem/Online/Inbox/InboxServiceSubsystem.cpp"
+   ],
+   "debug": false
+  },
+  {
+   "name": "inbox_list",
+   "handler": "rpcInboxList",
+   "file": "Server/Nakama/go-runtime/inbox_rpc.go",
+   "line": 21,
+   "callers": [
+    "client"
+   ],
+   "refs": [
+    "Source/PrototypeRacing/Private/BackendSubsystem/Online/Inbox/InboxServiceSubsystem.cpp"
+   ],
+   "debug": false
+  },
+  {
+   "name": "inbox_read",
+   "handler": "rpcInboxRead",
+   "file": "Server/Nakama/go-runtime/inbox_rpc.go",
+   "line": 23,
+   "callers": [
+    "client"
+   ],
+   "refs": [
+    "Source/PrototypeRacing/Private/BackendSubsystem/Online/Inbox/InboxServiceSubsystem.cpp"
+   ],
+   "debug": false
+  },
+  {
+   "name": "inbox_summary",
+   "handler": "rpcInboxSummary",
+   "file": "Server/Nakama/go-runtime/inbox_rpc.go",
+   "line": 22,
+   "callers": [
+    "client"
+   ],
+   "refs": [
+    "Source/PrototypeRacing/Private/BackendSubsystem/Online/Inbox/InboxServiceSubsystem.cpp"
+   ],
+   "debug": false
+  },
+  {
+   "name": "inventory_consume",
+   "handler": "rpcInventoryConsume",
+   "file": "Server/Nakama/go-runtime/main.go",
+   "line": 2519,
+   "callers": [],
+   "refs": [],
+   "debug": false
+  },
+  {
+   "name": "inventory_get",
+   "handler": "rpcInventoryGet",
+   "file": "Server/Nakama/go-runtime/main.go",
+   "line": 2522,
+   "callers": [
+    "client"
+   ],
+   "refs": [
+    "Source/PrototypeRacing/Private/BackendSubsystem/Online/InventorySyncSubsystem.cpp",
+    "Source/PrototypeRacing/Private/ShopSystem/ShopSubsystem.cpp"
+   ],
+   "debug": false
+  },
+  {
+   "name": "inventory_set_equipped",
+   "handler": "rpcInventorySetEquipped",
+   "file": "Server/Nakama/go-runtime/main.go",
+   "line": 2513,
+   "callers": [
+    "client"
+   ],
+   "refs": [
+    "Source/PrototypeRacing/Private/BackendSubsystem/Online/InventorySyncSubsystem.cpp"
+   ],
+   "debug": false
+  },
+  {
+   "name": "inventory_set_favorite",
+   "handler": "rpcInventorySetFavorite",
+   "file": "Server/Nakama/go-runtime/main.go",
+   "line": 2516,
+   "callers": [],
+   "refs": [],
+   "debug": false
+  },
+  {
+   "name": "load_snapshot",
+   "handler": "rpcLoadSnapshot",
+   "file": "Server/Nakama/go-runtime/main.go",
+   "line": 2510,
+   "callers": [
+    "client"
+   ],
+   "refs": [
+    "Source/PrototypeRacing/Private/BackendSubsystem/SnapshotAdapterSubsystem.cpp"
+   ],
+   "debug": false
+  },
+  {
+   "name": "prototype_account_delete",
+   "handler": "rpcAccountDelete",
+   "file": "Server/Nakama/go-runtime/account_management.go",
+   "line": 29,
+   "callers": [
+    "client"
+   ],
+   "refs": [
+    "Source/PrototypeRacing/Private/BackendSubsystem/Online/NakamaServiceSubsystem.cpp"
+   ],
+   "debug": false
+  },
+  {
+   "name": "prototype_account_unlink",
+   "handler": "rpcAccountUnlink",
+   "file": "Server/Nakama/go-runtime/account_management.go",
+   "line": 32,
+   "callers": [
+    "client"
+   ],
+   "refs": [
+    "Source/PrototypeRacing/Private/BackendSubsystem/Online/NakamaServiceSubsystem.cpp"
+   ],
+   "debug": false
+  },
+  {
+   "name": "prototype_achievement_claim",
+   "handler": "rpcAchievementClaim",
+   "file": "Server/Nakama/go-runtime/achievement.go",
+   "line": 427,
+   "callers": [
+    "client"
+   ],
+   "refs": [
+    "Source/PrototypeRacing/Private/BackendSubsystem/Progression/AchievementOnlineSubsystem.cpp"
+   ],
+   "debug": false
+  },
+  {
+   "name": "prototype_achievement_debug",
+   "handler": "rpcAchievementDebug",
+   "file": "Server/Nakama/go-runtime/achievement.go",
+   "line": 436,
+   "callers": [
+    "client"
+   ],
+   "refs": [
+    "Source/PrototypeRacing/Private/BackendSubsystem/Progression/AchievementOnlineSubsystem.cpp"
+   ],
+   "debug": true
+  },
+  {
+   "name": "prototype_achievement_get",
+   "handler": "rpcAchievementGet",
+   "file": "Server/Nakama/go-runtime/achievement.go",
+   "line": 425,
+   "callers": [
+    "client"
+   ],
+   "refs": [
+    "Source/PrototypeRacing/Private/BackendSubsystem/Progression/AchievementOnlineSubsystem.cpp"
+   ],
+   "debug": false
+  },
+  {
+   "name": "prototype_achievement_report",
+   "handler": "rpcAchievementReport",
+   "file": "Server/Nakama/go-runtime/achievement.go",
+   "line": 426,
+   "callers": [
+    "client"
+   ],
+   "refs": [
+    "Source/PrototypeRacing/Private/BackendSubsystem/Progression/AchievementOnlineSubsystem.cpp"
+   ],
+   "debug": false
+  },
+  {
+   "name": "prototype_battlepass_buy_premium",
+   "handler": "rpcBuyBattlePassPremium",
+   "file": "Server/Nakama/go-runtime/main.go",
+   "line": 640,
+   "callers": [
+    "client"
+   ],
+   "refs": [
+    "Source/PrototypeRacing/Private/BattlePass/BattlePassSubsystem.cpp"
+   ],
+   "debug": false
+  },
+  {
+   "name": "prototype_battlepass_cheat_add_xp",
+   "handler": "rpcCheatAddBattlePassXP",
+   "file": "Server/Nakama/go-runtime/main.go",
+   "line": 634,
+   "callers": [
+    "client"
+   ],
+   "refs": [
+    "Source/PrototypeRacing/Private/BattlePass/BattlePassSubsystem.cpp"
+   ],
+   "debug": false
+  },
+  {
+   "name": "prototype_battlepass_cheat_reset",
+   "handler": "rpcCheatResetBattlePassProgress",
+   "file": "Server/Nakama/go-runtime/main.go",
+   "line": 637,
+   "callers": [
+    "client"
+   ],
+   "refs": [
+    "Source/PrototypeRacing/Private/BattlePass/BattlePassSubsystem.cpp"
+   ],
+   "debug": false
+  },
+  {
+   "name": "prototype_battlepass_claim_all",
+   "handler": "rpcClaimAllBattlePassRewards",
+   "file": "Server/Nakama/go-runtime/main.go",
+   "line": 631,
+   "callers": [
+    "client"
+   ],
+   "refs": [
+    "Source/PrototypeRacing/Private/BattlePass/BattlePassSubsystem.cpp"
+   ],
+   "debug": false
+  },
+  {
+   "name": "prototype_battlepass_claim_reward",
+   "handler": "rpcClaimBattlePassReward",
+   "file": "Server/Nakama/go-runtime/main.go",
+   "line": 628,
+   "callers": [
+    "client"
+   ],
+   "refs": [
+    "Source/PrototypeRacing/Private/BattlePass/BattlePassSubsystem.cpp"
+   ],
+   "debug": false
+  },
+  {
+   "name": "prototype_battlepass_get_progress",
+   "handler": "rpcGetBattlePassProgress",
+   "file": "Server/Nakama/go-runtime/main.go",
+   "line": 625,
+   "callers": [
+    "client"
+   ],
+   "refs": [
+    "Source/PrototypeRacing/Private/BattlePass/BattlePassSubsystem.cpp"
+   ],
+   "debug": false
+  },
+  {
+   "name": "prototype_battlepass_report_race_complete",
+   "handler": "rpcReportBattlePassRaceComplete",
+   "file": "Server/Nakama/go-runtime/main.go",
+   "line": 622,
+   "callers": [
+    "client"
+   ],
+   "refs": [
+    "Source/PrototypeRacing/Private/BattlePass/BattlePassSubsystem.cpp"
+   ],
+   "debug": false
+  },
+  {
+   "name": "prototype_claim_daily_reward",
+   "handler": "rpcClaimDailyReward",
+   "file": "Server/Nakama/go-runtime/daily_reward.go",
+   "line": 657,
+   "callers": [
+    "client"
+   ],
+   "refs": [
+    "Source/PrototypeRacing/Private/BackendSubsystem/Progression/DailyRewardSubsystem.cpp"
+   ],
+   "debug": false
+  },
+  {
+   "name": "prototype_close_lobby",
+   "handler": "rpcCloseLobby",
+   "file": "Server/Nakama/go-runtime/lobby.go",
+   "line": 104,
+   "callers": [
+    "client"
+   ],
+   "refs": [
+    "Source/PrototypeRacing/Private/BackendSubsystem/Online/LobbyServiceSubsystem.cpp"
+   ],
+   "debug": false
+  },
+  {
+   "name": "prototype_create_lobby",
+   "handler": "rpcCreateLobby",
+   "file": "Server/Nakama/go-runtime/lobby.go",
+   "line": 101,
+   "callers": [
+    "client"
+   ],
+   "refs": [
+    "Source/PrototypeRacing/Private/BackendSubsystem/Online/LobbyServiceSubsystem.cpp"
+   ],
+   "debug": false
+  },
+  {
+   "name": "prototype_debug_daily_reward",
+   "handler": "rpcDebugDailyReward",
+   "file": "Server/Nakama/go-runtime/daily_reward.go",
+   "line": 663,
+   "callers": [
+    "client"
+   ],
+   "refs": [
+    "Source/PrototypeRacing/Private/BackendSubsystem/Progression/DailyRewardSubsystem.cpp"
+   ],
+   "debug": true
+  },
+  {
+   "name": "prototype_debug_inbox_broadcast",
+   "handler": "rpcDebugInboxBroadcast",
+   "file": "Server/Nakama/go-runtime/inbox_debug.go",
+   "line": 34,
+   "callers": [
+    "client"
+   ],
+   "refs": [
+    "Source/PrototypeRacing/Private/DebugSystem/Modules/DebugModule_Inbox.cpp"
+   ],
+   "debug": true
+  },
+  {
+   "name": "prototype_debug_inbox_clear",
+   "handler": "rpcDebugInboxClear",
+   "file": "Server/Nakama/go-runtime/inbox_debug.go",
+   "line": 38,
+   "callers": [
+    "client"
+   ],
+   "refs": [
+    "Source/PrototypeRacing/Private/DebugSystem/Modules/DebugModule_Inbox.cpp"
+   ],
+   "debug": true
+  },
+  {
+   "name": "prototype_debug_inbox_expire",
+   "handler": "rpcDebugInboxExpire",
+   "file": "Server/Nakama/go-runtime/inbox_debug.go",
+   "line": 36,
+   "callers": [
+    "client"
+   ],
+   "refs": [
+    "Source/PrototypeRacing/Private/DebugSystem/Modules/DebugModule_Inbox.cpp"
+   ],
+   "debug": true
+  },
+  {
+   "name": "prototype_debug_inbox_friend_gift",
+   "handler": "rpcDebugInboxFriendGift",
+   "file": "Server/Nakama/go-runtime/inbox_debug.go",
+   "line": 32,
+   "callers": [
+    "client"
+   ],
+   "refs": [
+    "Source/PrototypeRacing/Private/DebugSystem/Modules/DebugModule_Inbox.cpp"
+   ],
+   "debug": true
+  },
+  {
+   "name": "prototype_debug_inbox_get_config",
+   "handler": "rpcDebugInboxGetConfig",
+   "file": "Server/Nakama/go-runtime/inbox_debug.go",
+   "line": 39,
+   "callers": [],
+   "refs": [],
+   "debug": true
+  },
+  {
+   "name": "prototype_debug_inbox_list_friends",
+   "handler": "rpcDebugInboxListFriends",
+   "file": "Server/Nakama/go-runtime/inbox_debug.go",
+   "line": 33,
+   "callers": [
+    "client"
+   ],
+   "refs": [
+    "Source/PrototypeRacing/Private/DebugSystem/Modules/DebugModule_Inbox.cpp"
+   ],
+   "debug": true
+  },
+  {
+   "name": "prototype_debug_inbox_reset_claim",
+   "handler": "rpcDebugInboxResetClaim",
+   "file": "Server/Nakama/go-runtime/inbox_debug.go",
+   "line": 37,
+   "callers": [],
+   "refs": [],
+   "debug": true
+  },
+  {
+   "name": "prototype_debug_inbox_revoke_broadcast",
+   "handler": "rpcDebugInboxRevokeBroadcast",
+   "file": "Server/Nakama/go-runtime/inbox_debug.go",
+   "line": 35,
+   "callers": [
+    "client"
+   ],
+   "refs": [
+    "Source/PrototypeRacing/Private/DebugSystem/Modules/DebugModule_Inbox.cpp"
+   ],
+   "debug": true
+  },
+  {
+   "name": "prototype_debug_inbox_send_self",
+   "handler": "rpcDebugInboxSendSelf",
+   "file": "Server/Nakama/go-runtime/inbox_debug.go",
+   "line": 31,
+   "callers": [
+    "client"
+   ],
+   "refs": [
+    "Source/PrototypeRacing/Private/DebugSystem/Modules/DebugModule_Inbox.cpp"
+   ],
+   "debug": true
+  },
+  {
+   "name": "prototype_debug_inbox_set_config",
+   "handler": "rpcDebugInboxSetConfig",
+   "file": "Server/Nakama/go-runtime/inbox_debug.go",
+   "line": 40,
+   "callers": [],
+   "refs": [],
+   "debug": true
+  },
+  {
+   "name": "prototype_debug_social_list_outgoing",
+   "handler": "rpcDebugListOutgoingRequests",
+   "file": "Server/Nakama/go-runtime/social_debug.go",
+   "line": 32,
+   "callers": [
+    "client"
+   ],
+   "refs": [
+    "Source/PrototypeRacing/Private/DebugSystem/Modules/DebugModule_PendingFriend.cpp"
+   ],
+   "debug": true
+  },
+  {
+   "name": "prototype_debug_social_respond_outgoing",
+   "handler": "rpcDebugRespondOutgoingRequest",
+   "file": "Server/Nakama/go-runtime/social_debug.go",
+   "line": 33,
+   "callers": [
+    "client"
+   ],
+   "refs": [
+    "Source/PrototypeRacing/Private/DebugSystem/Modules/DebugModule_PendingFriend.cpp"
+   ],
+   "debug": true
+  },
+  {
+   "name": "prototype_get_active_skin",
+   "handler": "rpcGetActiveSkin",
+   "file": "Server/Nakama/go-runtime/player_skin.go",
+   "line": 46,
+   "callers": [
+    "client"
+   ],
+   "refs": [
+    "Source/PrototypeRacing/Private/BackendSubsystem/Online/NakamaServiceSubsystem.cpp"
+   ],
+   "debug": false
+  },
+  {
+   "name": "prototype_get_car_rating",
+   "handler": "rpcGetCarRating",
+   "file": "Server/Nakama/go-runtime/player_skin.go",
+   "line": 49,
+   "callers": [
+    "client"
+   ],
+   "refs": [
+    "Source/PrototypeRacing/Private/BackendSubsystem/Online/NakamaServiceSubsystem.cpp"
+   ],
+   "debug": false
+  },
+  {
+   "name": "prototype_get_daily_reward_info",
+   "handler": "rpcGetDailyRewardInfo",
+   "file": "Server/Nakama/go-runtime/daily_reward.go",
+   "line": 654,
+   "callers": [
+    "client",
+    "dashboard"
+   ],
+   "refs": [
+    "Source/PrototypeRacing/Private/BackendSubsystem/Progression/DailyRewardSubsystem.cpp",
+    "Tools/DailyRewardDashboard/server.js"
+   ],
+   "debug": false
+  },
+  {
+   "name": "prototype_get_lobby",
+   "handler": "rpcGetLobby",
+   "file": "Server/Nakama/go-runtime/lobby.go",
+   "line": 106,
+   "callers": [
+    "client"
+   ],
+   "refs": [
+    "Source/PrototypeRacing/Private/BackendSubsystem/Online/LobbyServiceSubsystem.cpp"
+   ],
+   "debug": false
+  },
+  {
+   "name": "prototype_get_player_rank",
+   "handler": "rpcGetPlayerRank",
+   "file": "Server/Nakama/go-runtime/player_rank.go",
+   "line": 20,
+   "callers": [
+    "client"
+   ],
+   "refs": [
+    "Source/PrototypeRacing/Private/BackendSubsystem/Online/NakamaServiceSubsystem.cpp"
+   ],
+   "debug": false
+  },
+  {
+   "name": "prototype_get_profile_cosmetics",
+   "handler": "rpcGetProfileCosmetics",
+   "file": "Server/Nakama/go-runtime/player_profile.go",
+   "line": 34,
+   "callers": [
+    "client"
+   ],
+   "refs": [
+    "Source/PrototypeRacing/Private/BackendSubsystem/Online/NakamaServiceSubsystem.cpp"
+   ],
+   "debug": false
+  },
+  {
+   "name": "prototype_get_racepoint_profile",
+   "handler": "rpcGetMultiplayerProfile",
+   "file": "Server/Nakama/go-runtime/main.go",
+   "line": 477,
+   "callers": [
+    "client"
+   ],
+   "refs": [
+    "Source/PrototypeRacing/Private/BackendSubsystem/Online/NakamaServiceSubsystem.cpp"
+   ],
+   "debug": false
+  },
+  {
+   "name": "prototype_get_rivals",
+   "handler": "rpcGetRivals",
+   "file": "Server/Nakama/go-runtime/main.go",
+   "line": 498,
+   "callers": [
+    "client"
+   ],
+   "refs": [
+    "Source/PrototypeRacing/Private/BackendSubsystem/Online/NakamaServiceSubsystem.cpp"
+   ],
+   "debug": false
+  },
+  {
+   "name": "prototype_get_top_rp_players",
+   "handler": "rpcGetTopRpPlayers",
+   "file": "Server/Nakama/go-runtime/player_rank.go",
+   "line": 23,
+   "callers": [
+    "client"
+   ],
+   "refs": [
+    "Source/PrototypeRacing/Private/BackendSubsystem/Online/NakamaServiceSubsystem.cpp"
+   ],
+   "debug": false
+  },
+  {
+   "name": "prototype_get_waiting_roster",
+   "handler": "rpcGetWaitingRoomRoster",
+   "file": "Server/Nakama/go-runtime/main.go",
+   "line": 480,
+   "callers": [
+    "client"
+   ],
+   "refs": [
+    "Source/PrototypeRacing/Private/BackendSubsystem/Online/MatchServiceSubsystem.cpp"
+   ],
+   "debug": false
+  },
+  {
+   "name": "prototype_invite_lobby",
+   "handler": "rpcInviteLobby",
+   "file": "Server/Nakama/go-runtime/lobby.go",
+   "line": 105,
+   "callers": [
+    "client"
+   ],
+   "refs": [
+    "Source/PrototypeRacing/Private/BackendSubsystem/Online/LobbyServiceSubsystem.cpp"
+   ],
+   "debug": false
+  },
+  {
+   "name": "prototype_join_lobby",
+   "handler": "rpcJoinLobby",
+   "file": "Server/Nakama/go-runtime/lobby.go",
+   "line": 102,
+   "callers": [
+    "client"
+   ],
+   "refs": [
+    "Source/PrototypeRacing/Private/BackendSubsystem/Online/LobbyServiceSubsystem.cpp"
+   ],
+   "debug": false
+  },
+  {
+   "name": "prototype_kick_lobby",
+   "handler": "rpcKickLobby",
+   "file": "Server/Nakama/go-runtime/lobby.go",
+   "line": 111,
+   "callers": [
+    "client"
+   ],
+   "refs": [
+    "Source/PrototypeRacing/Private/BackendSubsystem/Online/LobbyServiceSubsystem.cpp"
+   ],
+   "debug": false
+  },
+  {
+   "name": "prototype_leave_lobby",
+   "handler": "rpcLeaveLobby",
+   "file": "Server/Nakama/go-runtime/lobby.go",
+   "line": 103,
+   "callers": [
+    "client"
+   ],
+   "refs": [
+    "Source/PrototypeRacing/Private/BackendSubsystem/Online/LobbyServiceSubsystem.cpp"
+   ],
+   "debug": false
+  },
+  {
+   "name": "prototype_match_report_results",
+   "handler": "rpcMatchReportResults",
+   "file": "Server/Nakama/go-runtime/main.go",
+   "line": 489,
+   "callers": [],
+   "refs": [],
+   "debug": false
+  },
+  {
+   "name": "prototype_match_started",
+   "handler": "rpcMatchStarted",
+   "file": "Server/Nakama/go-runtime/main.go",
+   "line": 486,
+   "callers": [
+    "client"
+   ],
+   "refs": [
+    "Source/PrototypeRacing/Private/BackendSubsystem/Online/LobbyServiceSubsystem.cpp",
+    "Source/PrototypeRacing/Private/BackendSubsystem/Online/MatchServiceSubsystem.cpp"
+   ],
+   "debug": false
+  },
+  {
+   "name": "prototype_predict",
+   "handler": "rpcPredict",
+   "file": "Server/Nakama/go-runtime/main.go",
+   "line": 492,
+   "callers": [
+    "client"
+   ],
+   "refs": [
+    "Source/PrototypeRacing/Private/BackendSubsystem/Online/MatchServiceSubsystem.cpp"
+   ],
+   "debug": false
+  },
+  {
+   "name": "prototype_predict_snapshot",
+   "handler": "rpcPredictSnapshot",
+   "file": "Server/Nakama/go-runtime/main.go",
+   "line": 495,
+   "callers": [],
+   "refs": [],
+   "debug": false
+  },
+  {
+   "name": "prototype_qm_join",
+   "handler": "rpcQuickMatchJoin",
+   "file": "Server/Nakama/go-runtime/qm_rooms.go",
+   "line": 228,
+   "callers": [
+    "client"
+   ],
+   "refs": [
+    "Source/PrototypeRacing/Private/BackendSubsystem/Online/MatchServiceSubsystem.cpp"
+   ],
+   "debug": false
+  },
+  {
+   "name": "prototype_qm_leave",
+   "handler": "rpcQuickMatchLeave",
+   "file": "Server/Nakama/go-runtime/qm_rooms.go",
+   "line": 231,
+   "callers": [
+    "client"
+   ],
+   "refs": [
+    "Source/PrototypeRacing/Private/BackendSubsystem/Online/MatchServiceSubsystem.cpp"
+   ],
+   "debug": false
+  },
+  {
+   "name": "prototype_reclaim_daily_reward",
+   "handler": "rpcReclaimDailyReward",
+   "file": "Server/Nakama/go-runtime/daily_reward.go",
+   "line": 660,
+   "callers": [
+    "client"
+   ],
+   "refs": [
+    "Source/PrototypeRacing/Private/BackendSubsystem/Progression/DailyRewardSubsystem.cpp"
+   ],
+   "debug": false
+  },
+  {
+   "name": "prototype_resume_pre_race",
+   "handler": "rpcResumePreRace",
+   "file": "Server/Nakama/go-runtime/session_lifecycle.go",
+   "line": 34,
+   "callers": [],
+   "refs": [],
+   "debug": false
+  },
+  {
+   "name": "prototype_select_track_lobby",
+   "handler": "rpcLobbySelectTrack",
+   "file": "Server/Nakama/go-runtime/lobby.go",
+   "line": 110,
+   "callers": [
+    "client"
+   ],
+   "refs": [
+    "Source/PrototypeRacing/Private/BackendSubsystem/Online/LobbyServiceSubsystem.cpp"
+   ],
+   "debug": false
+  },
+  {
+   "name": "prototype_server_get_match_skins",
+   "handler": "rpcServerGetMatchSkins",
+   "file": "Server/Nakama/go-runtime/player_skin.go",
+   "line": 52,
+   "callers": [],
+   "refs": [],
+   "debug": false
+  },
+  {
+   "name": "prototype_session_acquire",
+   "handler": "rpcSessionAcquire",
+   "file": "Server/Nakama/go-runtime/session_lock.go",
+   "line": 57,
+   "callers": [
+    "client"
+   ],
+   "refs": [
+    "Source/PrototypeRacing/Private/BackendSubsystem/Online/NakamaServiceSubsystem.cpp"
+   ],
+   "debug": false
+  },
+  {
+   "name": "prototype_session_release",
+   "handler": "rpcSessionRelease",
+   "file": "Server/Nakama/go-runtime/session_lock.go",
+   "line": 60,
+   "callers": [
+    "client"
+   ],
+   "refs": [
+    "Source/PrototypeRacing/Private/BackendSubsystem/Online/NakamaServiceSubsystem.cpp"
+   ],
+   "debug": false
+  },
+  {
+   "name": "prototype_set_active_skin",
+   "handler": "rpcSetActiveSkin",
+   "file": "Server/Nakama/go-runtime/player_skin.go",
+   "line": 43,
+   "callers": [
+    "client"
+   ],
+   "refs": [
+    "Source/PrototypeRacing/Private/BackendSubsystem/Online/NakamaServiceSubsystem.cpp"
+   ],
+   "debug": false
+  },
+  {
+   "name": "prototype_set_lobby_ai_fill",
+   "handler": "rpcSetLobbyAIFill",
+   "file": "Server/Nakama/go-runtime/lobby.go",
+   "line": 108,
+   "callers": [
+    "client"
+   ],
+   "refs": [
+    "Source/PrototypeRacing/Private/BackendSubsystem/Online/LobbyServiceSubsystem.cpp"
+   ],
+   "debug": false
+  },
+  {
+   "name": "prototype_set_ready_lobby",
+   "handler": "rpcSetReadyLobby",
+   "file": "Server/Nakama/go-runtime/lobby.go",
+   "line": 107,
+   "callers": [
+    "client"
+   ],
+   "refs": [
+    "Source/PrototypeRacing/Private/BackendSubsystem/Online/LobbyServiceSubsystem.cpp"
+   ],
+   "debug": false
+  },
+  {
+   "name": "prototype_social_get_favourites",
+   "handler": "rpcGetFavourites",
+   "file": "Server/Nakama/go-runtime/social_favourites.go",
+   "line": 42,
+   "callers": [
+    "client"
+   ],
+   "refs": [
+    "Source/PrototypeRacing/Private/BackendSubsystem/Online/Social/FriendServiceSubsystem.cpp"
+   ],
+   "debug": false
+  },
+  {
+   "name": "prototype_social_get_player_code",
+   "handler": "rpcGetPlayerCode",
+   "file": "Server/Nakama/go-runtime/social_player_code.go",
+   "line": 51,
+   "callers": [
+    "client"
+   ],
+   "refs": [
+    "Source/PrototypeRacing/Private/BackendSubsystem/Online/NakamaServiceSubsystem.cpp",
+    "Source/PrototypeRacing/Private/BackendSubsystem/Online/Social/FriendServiceSubsystem.cpp"
+   ],
+   "debug": false
+  },
+  {
+   "name": "prototype_social_get_seen_requests",
+   "handler": "rpcGetSeenRequests",
+   "file": "Server/Nakama/go-runtime/social_seen.go",
+   "line": 33,
+   "callers": [
+    "client"
+   ],
+   "refs": [
+    "Source/PrototypeRacing/Private/BackendSubsystem/Online/Social/FriendServiceSubsystem.cpp"
+   ],
+   "debug": false
+  },
+  {
+   "name": "prototype_social_mark_requests_seen",
+   "handler": "rpcMarkRequestsSeen",
+   "file": "Server/Nakama/go-runtime/social_seen.go",
+   "line": 34,
+   "callers": [
+    "client"
+   ],
+   "refs": [
+    "Source/PrototypeRacing/Private/BackendSubsystem/Online/Social/FriendServiceSubsystem.cpp"
+   ],
+   "debug": false
+  },
+  {
+   "name": "prototype_social_respond_friend_request",
+   "handler": "rpcRespondFriendRequest",
+   "file": "Server/Nakama/go-runtime/social_friends.go",
+   "line": 65,
+   "callers": [
+    "client"
+   ],
+   "refs": [
+    "Source/PrototypeRacing/Private/BackendSubsystem/Online/Social/FriendServiceSubsystem.cpp"
+   ],
+   "debug": false
+  },
+  {
+   "name": "prototype_social_search_user",
+   "handler": "rpcSearchUser",
+   "file": "Server/Nakama/go-runtime/social_friends.go",
+   "line": 63,
+   "callers": [
+    "client"
+   ],
+   "refs": [
+    "Source/PrototypeRacing/Private/BackendSubsystem/Online/Social/FriendServiceSubsystem.cpp"
+   ],
+   "debug": false
+  },
+  {
+   "name": "prototype_social_send_friend_request",
+   "handler": "rpcSendFriendRequest",
+   "file": "Server/Nakama/go-runtime/social_friends.go",
+   "line": 64,
+   "callers": [
+    "client"
+   ],
+   "refs": [
+    "Source/PrototypeRacing/Private/BackendSubsystem/Online/Social/FriendServiceSubsystem.cpp"
+   ],
+   "debug": false
+  },
+  {
+   "name": "prototype_social_set_block",
+   "handler": "rpcSetBlock",
+   "file": "Server/Nakama/go-runtime/social_block.go",
+   "line": 44,
+   "callers": [
+    "client"
+   ],
+   "refs": [
+    "Source/PrototypeRacing/Private/BackendSubsystem/Online/Social/FriendServiceSubsystem.cpp"
+   ],
+   "debug": false
+  },
+  {
+   "name": "prototype_social_set_favourite",
+   "handler": "rpcSetFavourite",
+   "file": "Server/Nakama/go-runtime/social_favourites.go",
+   "line": 43,
+   "callers": [
+    "client"
+   ],
+   "refs": [
+    "Source/PrototypeRacing/Private/BackendSubsystem/Online/Social/FriendServiceSubsystem.cpp"
+   ],
+   "debug": false
+  },
+  {
+   "name": "prototype_social_unfriend",
+   "handler": "rpcUnfriend",
+   "file": "Server/Nakama/go-runtime/social_block.go",
+   "line": 43,
+   "callers": [
+    "client"
+   ],
+   "refs": [
+    "Source/PrototypeRacing/Private/BackendSubsystem/Online/Social/FriendServiceSubsystem.cpp"
+   ],
+   "debug": false
+  },
+  {
+   "name": "prototype_transfer_host_lobby",
+   "handler": "rpcTransferHostLobby",
+   "file": "Server/Nakama/go-runtime/lobby.go",
+   "line": 109,
+   "callers": [
+    "client"
+   ],
+   "refs": [
+    "Source/PrototypeRacing/Private/BackendSubsystem/Online/LobbyServiceSubsystem.cpp"
+   ],
+   "debug": false
+  },
+  {
+   "name": "prototype_update_map_pool",
+   "handler": "rpcUpdateMapPool",
+   "file": "Server/Nakama/go-runtime/main.go",
+   "line": 474,
+   "callers": [],
+   "refs": [],
+   "debug": false
+  },
+  {
+   "name": "prototype_update_profile_cosmetics",
+   "handler": "rpcUpdateProfileCosmetics",
+   "file": "Server/Nakama/go-runtime/player_profile.go",
+   "line": 31,
+   "callers": [
+    "client"
+   ],
+   "refs": [
+    "Source/PrototypeRacing/Private/BackendSubsystem/Online/NakamaServiceSubsystem.cpp"
+   ],
+   "debug": false
+  },
+  {
+   "name": "prototype_update_rp_result",
+   "handler": "rpcUpdateMMRResult",
+   "file": "Server/Nakama/go-runtime/main.go",
+   "line": 483,
+   "callers": [
+    "client"
+   ],
+   "refs": [
+    "Source/PrototypeRacing/Private/BackendSubsystem/Online/NakamaServiceSubsystem.cpp"
+   ],
+   "debug": false
+  },
+  {
+   "name": "shop_get_active_overrides",
+   "handler": "rpcGetShopOverrides",
+   "file": "Server/Nakama/go-runtime/main.go",
+   "line": 2540,
+   "callers": [
+    "client"
+   ],
+   "refs": [
+    "Source/PrototypeRacing/Private/ShopSystem/ShopSubsystem.cpp"
+   ],
+   "debug": false
+  },
+  {
+   "name": "shop_gift",
+   "handler": "rpcShopGift",
+   "file": "Server/Nakama/go-runtime/main.go",
+   "line": 2534,
+   "callers": [
+    "client"
+   ],
+   "refs": [
+    "Source/PrototypeRacing/Private/ShopSystem/ShopSubsystem.cpp"
+   ],
+   "debug": false
+  },
+  {
+   "name": "shop_gift_check",
+   "handler": "rpcShopGiftCheck",
+   "file": "Server/Nakama/go-runtime/main.go",
+   "line": 2537,
+   "callers": [
+    "client"
+   ],
+   "refs": [
+    "Source/PrototypeRacing/Private/ShopSystem/ShopSubsystem.cpp"
+   ],
+   "debug": false
+  },
+  {
+   "name": "shop_purchase_cash",
+   "handler": "rpcShopPurchaseCash",
+   "file": "Server/Nakama/go-runtime/main.go",
+   "line": 2525,
+   "callers": [
+    "client"
+   ],
+   "refs": [
+    "Source/PrototypeRacing/Private/ShopSystem/ShopSubsystem.cpp",
+    "Source/PrototypeRacing/Private/ThemeSystem/ThemeManagerSubsystem.cpp"
+   ],
+   "debug": false
+  },
+  {
+   "name": "shop_purchase_clicks",
+   "handler": "rpcShopPurchaseClicks",
+   "file": "Server/Nakama/go-runtime/main.go",
+   "line": 2528,
+   "callers": [
+    "client"
+   ],
+   "refs": [
+    "Source/PrototypeRacing/Private/ShopSystem/ShopSubsystem.cpp"
+   ],
+   "debug": false
+  },
+  {
+   "name": "shop_reload_catalog",
+   "handler": "rpcShopReloadCatalog",
+   "file": "Server/Nakama/go-runtime/main.go",
+   "line": 2546,
+   "callers": [],
+   "refs": [],
+   "debug": false
+  },
+  {
+   "name": "shop_set_active_overrides",
+   "handler": "rpcSetShopOverrides",
+   "file": "Server/Nakama/go-runtime/main.go",
+   "line": 2543,
+   "callers": [],
+   "refs": [],
+   "debug": false
+  },
+  {
+   "name": "shop_validate_iap",
+   "handler": "rpcShopValidateIAP",
+   "file": "Server/Nakama/go-runtime/main.go",
+   "line": 2531,
+   "callers": [
+    "client"
+   ],
+   "refs": [
+    "Source/PrototypeRacing/Private/ShopSystem/ShopSubsystem.cpp"
+   ],
+   "debug": false
+  }
+ ],
+ "hooks": [
+  {
+   "kind": "RegisterBeforeAuthenticateDevice",
+   "target": "beforeAuthenticateDevice",
+   "file": "Server/Nakama/go-runtime/auth_hooks.go",
+   "line": 31
+  },
+  {
+   "kind": "RegisterAfterAuthenticateDevice",
+   "target": "afterAuthenticateDevice",
+   "file": "Server/Nakama/go-runtime/auth_hooks.go",
+   "line": 32
+  },
+  {
+   "kind": "RegisterBeforeAuthenticateEmail",
+   "target": "beforeAuthenticateEmail",
+   "file": "Server/Nakama/go-runtime/auth_hooks.go",
+   "line": 33
+  },
+  {
+   "kind": "RegisterAfterAuthenticateEmail",
+   "target": "afterAuthenticateEmail",
+   "file": "Server/Nakama/go-runtime/auth_hooks.go",
+   "line": 34
+  },
+  {
+   "kind": "RegisterBeforeAuthenticateGoogle",
+   "target": "beforeAuthenticateGoogle",
+   "file": "Server/Nakama/go-runtime/auth_hooks.go",
+   "line": 35
+  },
+  {
+   "kind": "RegisterBeforeAuthenticateApple",
+   "target": "beforeAuthenticateApple",
+   "file": "Server/Nakama/go-runtime/auth_hooks.go",
+   "line": 36
+  },
+  {
+   "kind": "RegisterBeforeAuthenticateFacebook",
+   "target": "beforeAuthenticateFacebook",
+   "file": "Server/Nakama/go-runtime/auth_hooks.go",
+   "line": 37
+  },
+  {
+   "kind": "RegisterBeforeAuthenticateCustom",
+   "target": "beforeAuthenticateCustom",
+   "file": "Server/Nakama/go-runtime/auth_hooks.go",
+   "line": 38
+  },
+  {
+   "kind": "RegisterMatch",
+   "target": "brokerMatchModuleName",
+   "file": "Server/Nakama/go-runtime/main.go",
+   "line": 501,
+   "value": "prototype_edgegap_handoff"
+  },
+  {
+   "kind": "RegisterBeforeUpdateAccount",
+   "target": "beforeUpdateAccount",
+   "file": "Server/Nakama/go-runtime/main.go",
+   "line": 587
+  },
+  {
+   "kind": "RegisterEventSessionStart",
+   "target": "(hàm inline)",
+   "file": "Server/Nakama/go-runtime/session_lifecycle.go",
+   "line": 37
+  },
+  {
+   "kind": "RegisterEventSessionEnd",
+   "target": "(hàm inline)",
+   "file": "Server/Nakama/go-runtime/session_lifecycle.go",
+   "line": 47
+  },
+  {
+   "kind": "RegisterEventSessionStart",
+   "target": "eventSessionLockStart",
+   "file": "Server/Nakama/go-runtime/session_lock.go",
+   "line": 63
+  },
+  {
+   "kind": "RegisterEventSessionEnd",
+   "target": "eventSessionLockEnd",
+   "file": "Server/Nakama/go-runtime/session_lock.go",
+   "line": 66
+  }
+ ],
+ "storage": [
+  {
+   "constant": "achievementCollection",
+   "value": "prototype_racing_achievements",
+   "file": "Server/Nakama/go-runtime/achievement.go",
+   "line": 37
+  },
+  {
+   "constant": "battlePassConfigCollection",
+   "value": "vnracing_battlepass_config",
+   "file": "Server/Nakama/go-runtime/battlepass.go",
+   "line": 14
+  },
+  {
+   "constant": "battlePassProgressCollection",
+   "value": "vnracing_battlepass_progress",
+   "file": "Server/Nakama/go-runtime/battlepass.go",
+   "line": 18
+  },
+  {
+   "constant": "dailyRewardConfigCollection",
+   "value": "daily_reward_config",
+   "file": "Server/Nakama/go-runtime/daily_reward.go",
+   "line": 15
+  },
+  {
+   "constant": "dailyRewardProgressCollection",
+   "value": "daily_reward_progress",
+   "file": "Server/Nakama/go-runtime/daily_reward.go",
+   "line": 17
+  },
+  {
+   "constant": "inboxAdminTemplatesCollection",
+   "value": "inbox_admin_templates",
+   "file": "Server/Nakama/go-runtime/inbox_console_store.go",
+   "line": 21
+  },
+  {
+   "constant": "inboxAdminAuditCollection",
+   "value": "inbox_admin_audit",
+   "file": "Server/Nakama/go-runtime/inbox_console_store.go",
+   "line": 22
+  },
+  {
+   "constant": "InboxGlobalCollection",
+   "value": "inbox_global",
+   "file": "Server/Nakama/go-runtime/inbox_global.go",
+   "line": 25
+  },
+  {
+   "constant": "InboxCollection",
+   "value": "inbox",
+   "file": "Server/Nakama/go-runtime/inbox_types.go",
+   "line": 15
+  },
+  {
+   "constant": "InboxMetaCollection",
+   "value": "inbox_meta",
+   "file": "Server/Nakama/go-runtime/inbox_types.go",
+   "line": 16
+  },
+  {
+   "constant": "InboxConfigCollection",
+   "value": "inbox_config",
+   "file": "Server/Nakama/go-runtime/inbox_types.go",
+   "line": 18
+  },
+  {
+   "constant": "InventoryCollection",
+   "value": "inventory",
+   "file": "Server/Nakama/go-runtime/inventory.go",
+   "line": 15
+  },
+  {
+   "constant": "lobbyCollection",
+   "value": "prototype_racing_lobbies",
+   "file": "Server/Nakama/go-runtime/lobby.go",
+   "line": 27
+  },
+  {
+   "constant": "profileCollection",
+   "value": "prototype_racing_multiplayer",
+   "file": "Server/Nakama/go-runtime/main.go",
+   "line": 27
+  },
+  {
+   "constant": "matchCollection",
+   "value": "prototype_racing_matches",
+   "file": "Server/Nakama/go-runtime/main.go",
+   "line": 71
+  },
+  {
+   "constant": "raceHistoryCollection",
+   "value": "prototype_racing_race_history",
+   "file": "Server/Nakama/go-runtime/main.go",
+   "line": 72
+  },
+  {
+   "constant": "loadoutCollection",
+   "value": "prototype_racing_loadout",
+   "file": "Server/Nakama/go-runtime/player_skin.go",
+   "line": 14
+  },
+  {
+   "constant": "sessionLockCollection",
+   "value": "pr_session_lock",
+   "file": "Server/Nakama/go-runtime/session_lock.go",
+   "line": 24
+  },
+  {
+   "constant": "PurchasesCollection",
+   "value": "purchases",
+   "file": "Server/Nakama/go-runtime/shop.go",
+   "line": 17
+  },
+  {
+   "constant": "ShopStorageCollection",
+   "value": "configuration",
+   "file": "Server/Nakama/go-runtime/shop_overrides.go",
+   "line": 35
+  },
+  {
+   "constant": "socialCollection",
+   "value": "prototype_racing_social",
+   "file": "Server/Nakama/go-runtime/social_player_code.go",
+   "line": 22
+  }
+ ],
+ "notify": [
+  {
+   "constant": "achievementNotifyUnlocked",
+   "code": 401,
+   "file": "Server/Nakama/go-runtime/achievement.go",
+   "line": 42,
+   "note": ""
+  },
+  {
+   "constant": "inboxNotifyNew",
+   "code": 402,
+   "file": "Server/Nakama/go-runtime/inbox_types.go",
+   "line": 22,
+   "note": ""
+  },
+  {
+   "constant": "inboxNotifyChanged",
+   "code": 403,
+   "file": "Server/Nakama/go-runtime/inbox_types.go",
+   "line": 23,
+   "note": ""
+  },
+  {
+   "constant": "lobbyNotifyInvite",
+   "code": 201,
+   "file": "Server/Nakama/go-runtime/lobby.go",
+   "line": 33,
+   "note": ""
+  },
+  {
+   "constant": "lobbyNotifyRoster",
+   "code": 202,
+   "file": "Server/Nakama/go-runtime/lobby.go",
+   "line": 34,
+   "note": ""
+  },
+  {
+   "constant": "lobbyNotifyClosed",
+   "code": 203,
+   "file": "Server/Nakama/go-runtime/lobby.go",
+   "line": 35,
+   "note": ""
+  },
+  {
+   "constant": "lobbyNotifyMatchStarted",
+   "code": 204,
+   "file": "Server/Nakama/go-runtime/lobby.go",
+   "line": 36,
+   "note": ""
+  },
+  {
+   "constant": "lobbyNotifyHostChanged",
+   "code": 205,
+   "file": "Server/Nakama/go-runtime/lobby.go",
+   "line": 37,
+   "note": ""
+  },
+  {
+   "constant": "lobbyNotifyTrackChanged",
+   "code": 206,
+   "file": "Server/Nakama/go-runtime/lobby.go",
+   "line": 38,
+   "note": ""
+  },
+  {
+   "constant": "lobbyNotifyKicked",
+   "code": 207,
+   "file": "Server/Nakama/go-runtime/lobby.go",
+   "line": 39,
+   "note": ""
+  },
+  {
+   "constant": "lobbyNotifyCountdownStarted",
+   "code": 208,
+   "file": "Server/Nakama/go-runtime/lobby.go",
+   "line": 43,
+   "note": ""
+  },
+  {
+   "constant": "rosterNotifyCode",
+   "code": 220,
+   "file": "Server/Nakama/go-runtime/main.go",
+   "line": 42,
+   "note": ""
+  },
+  {
+   "constant": "countdownNotifyCode",
+   "code": 222,
+   "file": "Server/Nakama/go-runtime/main.go",
+   "line": 43,
+   "note": ""
+  },
+  {
+   "constant": "predictNotifyCode",
+   "code": 230,
+   "file": "Server/Nakama/go-runtime/main.go",
+   "line": 44,
+   "note": ""
+  },
+  {
+   "constant": "socialNotifyFriendRequest",
+   "code": 301,
+   "file": "Server/Nakama/go-runtime/social_friends.go",
+   "line": 25,
+   "note": ""
+  },
+  {
+   "constant": "socialNotifyFriendAccepted",
+   "code": 302,
+   "file": "Server/Nakama/go-runtime/social_friends.go",
+   "line": 26,
+   "note": ""
+  },
+  {
+   "constant": "socialNotifyFriendRemoved",
+   "code": 303,
+   "file": "Server/Nakama/go-runtime/social_friends.go",
+   "line": 27,
+   "note": "reserved"
+  }
+ ],
+ "consoleRoutes": [
+  {
+   "method": "GET",
+   "path": "/inbox-admin",
+   "handler": "api.servePage",
+   "file": "Server/Nakama/go-runtime/inbox_console.go",
+   "line": 86
+  },
+  {
+   "method": "GET",
+   "path": "/v2/console/hiro/inbox/me",
+   "handler": "api.handleMe",
+   "file": "Server/Nakama/go-runtime/inbox_console.go",
+   "line": 92
+  },
+  {
+   "method": "GET",
+   "path": "/v2/console/hiro/inbox/overview",
+   "handler": "api.handleOverview",
+   "file": "Server/Nakama/go-runtime/inbox_console.go",
+   "line": 93
+  },
+  {
+   "method": "GET",
+   "path": "/v2/console/hiro/inbox/catalog",
+   "handler": "api.handleCatalog",
+   "file": "Server/Nakama/go-runtime/inbox_console.go",
+   "line": 94
+  },
+  {
+   "method": "GET",
+   "path": "/v2/console/hiro/inbox/players/search",
+   "handler": "api.handlePlayerSearch",
+   "file": "Server/Nakama/go-runtime/inbox_console.go",
+   "line": 95
+  },
+  {
+   "method": "GET",
+   "path": "/v2/console/hiro/inbox/players/inbox",
+   "handler": "api.handlePlayerInbox",
+   "file": "Server/Nakama/go-runtime/inbox_console.go",
+   "line": 96
+  },
+  {
+   "method": "POST",
+   "path": "/v2/console/hiro/inbox/players/mail",
+   "handler": "api.handlePlayerMailAction",
+   "file": "Server/Nakama/go-runtime/inbox_console.go",
+   "line": 97
+  },
+  {
+   "method": "POST",
+   "path": "/v2/console/hiro/inbox/send/preview",
+   "handler": "api.handleSendPreview",
+   "file": "Server/Nakama/go-runtime/inbox_console.go",
+   "line": 98
+  },
+  {
+   "method": "POST",
+   "path": "/v2/console/hiro/inbox/send",
+   "handler": "api.handleSend",
+   "file": "Server/Nakama/go-runtime/inbox_console.go",
+   "line": 99
+  },
+  {
+   "method": "GET",
+   "path": "/v2/console/hiro/inbox/broadcasts",
+   "handler": "api.handleBroadcastList",
+   "file": "Server/Nakama/go-runtime/inbox_console.go",
+   "line": 100
+  },
+  {
+   "method": "POST",
+   "path": "/v2/console/hiro/inbox/broadcasts/create",
+   "handler": "api.handleBroadcastCreate",
+   "file": "Server/Nakama/go-runtime/inbox_console.go",
+   "line": 101
+  },
+  {
+   "method": "POST",
+   "path": "/v2/console/hiro/inbox/broadcasts/revoke",
+   "handler": "api.handleBroadcastRevoke",
+   "file": "Server/Nakama/go-runtime/inbox_console.go",
+   "line": 102
+  },
+  {
+   "method": "POST",
+   "path": "/v2/console/hiro/inbox/broadcasts/end",
+   "handler": "api.handleBroadcastEnd",
+   "file": "Server/Nakama/go-runtime/inbox_console.go",
+   "line": 103
+  },
+  {
+   "method": "GET",
+   "path": "/v2/console/hiro/inbox/templates",
+   "handler": "api.handleTemplateList",
+   "file": "Server/Nakama/go-runtime/inbox_console.go",
+   "line": 104
+  },
+  {
+   "method": "POST",
+   "path": "/v2/console/hiro/inbox/templates/save",
+   "handler": "api.handleTemplateSave",
+   "file": "Server/Nakama/go-runtime/inbox_console.go",
+   "line": 105
+  },
+  {
+   "method": "POST",
+   "path": "/v2/console/hiro/inbox/templates/delete",
+   "handler": "api.handleTemplateDelete",
+   "file": "Server/Nakama/go-runtime/inbox_console.go",
+   "line": 106
+  },
+  {
+   "method": "GET",
+   "path": "/v2/console/hiro/inbox/audit",
+   "handler": "api.handleAuditList",
+   "file": "Server/Nakama/go-runtime/inbox_console.go",
+   "line": 107
+  },
+  {
+   "method": "GET",
+   "path": "/v2/console/hiro/inbox/config",
+   "handler": "api.handleConfigGet",
+   "file": "Server/Nakama/go-runtime/inbox_console.go",
+   "line": 108
+  },
+  {
+   "method": "POST",
+   "path": "/v2/console/hiro/inbox/config",
+   "handler": "api.handleConfigSet",
+   "file": "Server/Nakama/go-runtime/inbox_console.go",
+   "line": 109
+  }
+ ]
+}

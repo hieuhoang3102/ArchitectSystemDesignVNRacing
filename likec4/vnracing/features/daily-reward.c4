@@ -63,6 +63,6 @@ views {
       vnr.rtNakama.goPlugin.economy.dailyReward,
       vnr.rtNakama.goPlugin.economy.dailyReward.*,
       vnr.rtPostgres.dailyRewardData
-    autoLayout LeftRight
+    autoLayout LeftRight 200 90
   }
 }

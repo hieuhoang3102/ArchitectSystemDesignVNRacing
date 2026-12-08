@@ -67,6 +67,6 @@ views {
       vnr.rtNakama.goPlugin.infra.profile,
       vnr.rtNakama.goPlugin.infra.profile.*,
       vnr.rtPostgres.profileData
-    autoLayout LeftRight
+    autoLayout LeftRight 200 90
   }
 }

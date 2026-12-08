@@ -21,7 +21,6 @@ const sourceBaseUrl = process.env.SOURCE_BASE_URL || '';
 const sidebar = [
   { label: 'Tổng quan', slug: 'index' },
   { label: 'C1 · C2 · C3 — Kiến trúc hệ thống', slug: 'architecture' },
-  { label: 'ERD — Dữ liệu tổng thể', slug: 'erd' },
   {
     label: 'C4 · Tính năng (Features)',
     items: [
@@ -169,6 +168,17 @@ const sidebar = [
           { label: 'Sequence Diagram', slug: 'features/editor-liveops/sequence' },
         ],
       },
+    ],
+  },
+  { label: 'ERD — Dữ liệu tổng thể', slug: 'erd' },
+  {
+    label: 'Reference — Tra cứu',
+    items: [
+      { label: 'Tổng quan', slug: 'reference' },
+      { label: 'Class · Struct · Interface · Enum', slug: 'reference/types' },
+      { label: 'Nakama RPC & Storage', slug: 'reference/nakama' },
+      { label: 'Bản đồ thư mục', slug: 'reference/folders' },
+      { label: 'Thuật ngữ', slug: 'reference/glossary' },
     ],
   },
 ];

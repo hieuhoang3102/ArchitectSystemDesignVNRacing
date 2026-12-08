@@ -43,6 +43,6 @@ views {
       vnr.rtClient.offlineMode.inMatch.setting.tierPolicy,
       vnr.rtClient.offlineMode.inMatch.setting.gfxActor,
       vnr.rtClient.offlineMode.inMatch.setting.devSave
-    autoLayout LeftRight
+    autoLayout LeftRight 200 90
   }
 }

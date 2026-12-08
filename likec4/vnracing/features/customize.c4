@@ -74,6 +74,6 @@ views {
       vnr.rtNakama.goPlugin.equipment.customize,
       vnr.rtNakama.goPlugin.equipment.customize.*,
       vnr.rtPostgres.customizeData
-    autoLayout LeftRight
+    autoLayout LeftRight 200 90
   }
 }

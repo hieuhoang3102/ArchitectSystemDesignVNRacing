@@ -1,0 +1,38 @@
+---
+title: "Reference — tra cứu nhanh"
+description: "Điểm vào tra cứu cho người mới: class/struct/interface/enum, Nakama RPC & storage, bản đồ thư mục và thuật ngữ, sinh từ code hiện tại."
+---
+
+import { CardGrid, LinkCard } from '@astrojs/starlight/components';
+import refMeta from '../../../data/reference/meta.json';
+
+export const c = refMeta.counts;
+export const when = new Date(refMeta.generatedAt).toLocaleDateString('vi-VN');
+
+Mọi số liệu và tên ở đây được sinh tự động từ code `PrototypeRacing` bằng `scripts/gen-reference.mjs`, lần gần nhất vào ngày **{when}**{refMeta.changelist ? <> (Perforce changelist <code>{refMeta.changelist}</code>)</> : ''}. Script tự kiểm: mỗi tên đều được đối chiếu lại với đúng file và dòng trong code.
+
+<CardGrid>
+  <LinkCard title={`Class · Struct · Interface · Enum (${c.types})`} href="/reference/types/" description={`${c.byKind.class} class, ${c.byKind.struct} struct, ${c.byKind.interface} interface, ${c.byKind.enum} enum. Lọc theo tên, loại, module; link sang Class Diagram.`} />
+  <LinkCard title={`Nakama RPC & Storage (${c.rpcs} RPC)`} href="/reference/nakama/" description={`${c.hooks} hook/event/match, ${c.consoleRoutes} route Console, ${c.storage} storage collection, ${c.notify} mã notify.`} />
+  <LinkCard title="Bản đồ thư mục" href="/reference/folders/" description="Thư mục nào trong Source, Plugins, Server/Nakama, Tools làm gì, dẫn sang C3/C4." />
+  <LinkCard title="Thuật ngữ" href="/reference/glossary/" description="DS, handoff, PSO, chunk, http_key, session lock, lease… giải thích ngắn kèm link." />
+</CardGrid>
+
+## Tìm nhanh
+
+- **Biết tên class:** mở [bảng kiểu](/reference/types/) rồi gõ tên. Hoặc dùng ô **Tìm kiếm** (`Ctrl K`) trên đầu trang, ô này tìm cả tên class trong Reference lẫn trong các Class Diagram.
+- **Biết tên RPC / collection:** mở [Nakama RPC & Storage](/reference/nakama/).
+- **Chỉ biết tính năng:** xem [Kiến trúc](/architecture/), bấm vào tính năng trên sơ đồ C3, hoặc vào nhóm *C4 · Tính năng* ở thanh bên.
+- **Gặp từ lạ:** xem [Thuật ngữ](/reference/glossary/).
+
+## Phân bố theo nguồn
+
+| Nguồn | Số kiểu |
+|---|---|
+| Dự án (`Source/`) | {c.bySource.project} |
+| Plugin nội bộ | {c.bySource['plugin-internal']} |
+| SDK bên thứ ba | {c.bySource.sdk} |
+
+:::note[Cập nhật]
+Khi code thay đổi, chạy lại `node scripts/gen-reference.mjs` (mặc định đọc `D:/WS_VNRACING_EID61_DEV/PrototypeRacing`, có thể truyền đường dẫn khác làm tham số), rồi build lại site. Script dừng với lỗi nếu số kiểu không khớp với số macro trong code.
+:::

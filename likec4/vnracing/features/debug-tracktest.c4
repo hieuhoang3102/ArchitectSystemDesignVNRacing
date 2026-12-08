@@ -68,7 +68,7 @@ views {
       vnr.rtClient.qaTools.debugSystem.carPreset,
       vnr.rtClient.qaTools.debugSystem.driveDebug,
       vnr.rtClient.qaTools.debugSystem.collectorExport
-    autoLayout LeftRight
+    autoLayout LeftRight 200 90
   }
 
   view c3TrackTest of vnr.rtClient.qaTools.trackTest {
@@ -80,6 +80,6 @@ views {
       vnr.rtClient.qaTools.trackTest.mistakeDet,
       vnr.rtClient.qaTools.trackTest.splineTool,
       vnr.rtClient.qaTools.debugSystem.collectorExport
-    autoLayout LeftRight
+    autoLayout LeftRight 200 90
   }
 }

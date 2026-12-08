@@ -79,7 +79,7 @@ views {
       vnr.rtClient.visual.psoPerf.sigMgr,
       vnr.rtClient.visual.psoPerf.poolSub,
       vnr.rtClient.visual.psoPerf.artPlugins
-    autoLayout LeftRight
+    autoLayout LeftRight 200 90
   }
 
   view c3HudMinimap of vnr.rtClient.visual.hudMinimap {
@@ -91,7 +91,7 @@ views {
       vnr.rtClient.visual.hudMinimap.minimap,
       vnr.rtClient.visual.hudMinimap.opponentHud,
       vnr.rtClient.visual.hudMinimap.cinematicReg
-    autoLayout LeftRight
+    autoLayout LeftRight 200 90
   }
 
   view c3AudioBp of vnr.rtClient.visual.audioBp {
@@ -102,6 +102,6 @@ views {
       vnr.rtClient.visual.audioBp.physicAudio,
       vnr.rtClient.visual.audioBp.audioEnv,
       vnr.rtClient.offlineMode.inMatch
-    autoLayout LeftRight
+    autoLayout LeftRight 200 90
   }
 }

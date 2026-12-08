@@ -125,7 +125,7 @@ views {
       vnr.rtClient.offlineMode.inMatch.support,
       vnr.rtClient.offlineMode.inMatch.support.*,
       vnr.rtClient.offlineMode.progression
-    autoLayout LeftRight
+    autoLayout LeftRight 200 90
   }
 
   view c3Progression of vnr.rtClient.offlineMode.progression {
@@ -140,6 +140,6 @@ views {
       vnr.rtClient.offlineMode.progression.raceSession,
       vnr.rtClient.offlineMode.progression.gaClient,
       vnr.rtClient.offlineMode.inMatch
-    autoLayout LeftRight
+    autoLayout LeftRight 200 90
   }
 }

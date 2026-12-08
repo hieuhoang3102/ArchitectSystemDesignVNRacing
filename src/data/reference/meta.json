@@ -1,0 +1,245 @@
+{
+ "generatedAt": "2026-12-08T13:44:30.771Z",
+ "changelist": 12979,
+ "counts": {
+  "types": 988,
+  "byKind": {
+   "class": 367,
+   "enum": 213,
+   "struct": 401,
+   "interface": 7
+  },
+  "bySource": {
+   "plugin-internal": 154,
+   "project": 593,
+   "sdk": 241
+  },
+  "rpcs": 99,
+  "hooks": 14,
+  "storage": 21,
+  "notify": 17,
+  "consoleRoutes": 19
+ },
+ "modules": [
+  {
+   "module": "Nakama",
+   "count": 174,
+   "source": "sdk"
+  },
+  {
+   "module": "PrototypeRacing/BackendSubsystem",
+   "count": 138,
+   "source": "project"
+  },
+  {
+   "module": "SimpleCarPhysics",
+   "count": 81,
+   "source": "plugin-internal"
+  },
+  {
+   "module": "PrototypeRacing/ProgressionSystem",
+   "count": 72,
+   "source": "project"
+  },
+  {
+   "module": "PrototypeRacing/CarCustomizationSystem",
+   "count": 60,
+   "source": "project"
+  },
+  {
+   "module": "Monetiza63ff578473cbV7",
+   "count": 53,
+   "source": "sdk"
+  },
+  {
+   "module": "PrototypeRacing",
+   "count": 48,
+   "source": "project"
+  },
+  {
+   "module": "PrototypeRacing/DebugSystem",
+   "count": 46,
+   "source": "project"
+  },
+  {
+   "module": "PrototypeRacing/TrackTestSystem",
+   "count": 22,
+   "source": "project"
+  },
+  {
+   "module": "PrototypeRacingEditor/Tool",
+   "count": 22,
+   "source": "project"
+  },
+  {
+   "module": "PrototypeRacing/ShopSystem",
+   "count": 22,
+   "source": "project"
+  },
+  {
+   "module": "ChunkDownloaderCustom",
+   "count": 19,
+   "source": "plugin-internal"
+  },
+  {
+   "module": "PrototypeRacing/SettingSystem",
+   "count": 18,
+   "source": "project"
+  },
+  {
+   "module": "PrototypeRacing/RaceMode",
+   "count": 17,
+   "source": "project"
+  },
+  {
+   "module": "PrototypeRacing/TutorialSystem",
+   "count": 16,
+   "source": "project"
+  },
+  {
+   "module": "PrototypeRacing/UIElement",
+   "count": 15,
+   "source": "project"
+  },
+  {
+   "module": "PrototypeRacing/UI",
+   "count": 13,
+   "source": "project"
+  },
+  {
+   "module": "PrototypeRacing/BattlePass",
+   "count": 12,
+   "source": "project"
+  },
+  {
+   "module": "ClickStudioIAP",
+   "count": 12,
+   "source": "plugin-internal"
+  },
+  {
+   "module": "GA-SDK-UNREAL-v6.1.2-UE_5.6",
+   "count": 12,
+   "source": "sdk"
+  },
+  {
+   "module": "PrototypeRacing/InventorySystem",
+   "count": 10,
+   "source": "project"
+  },
+  {
+   "module": "PrototypeRacing/SkillSystem",
+   "count": 9,
+   "source": "project"
+  },
+  {
+   "module": "VNRAssetOrganizer",
+   "count": 9,
+   "source": "plugin-internal"
+  },
+  {
+   "module": "PrototypeRacing/IAPSystem",
+   "count": 8,
+   "source": "project"
+  },
+  {
+   "module": "SocialAuth",
+   "count": 8,
+   "source": "plugin-internal"
+  },
+  {
+   "module": "UnrealMCPython",
+   "count": 8,
+   "source": "plugin-internal"
+  },
+  {
+   "module": "PrototypeRacing/LoadingScreenSystem",
+   "count": 7,
+   "source": "project"
+  },
+  {
+   "module": "PrototypeRacing/PerformanceMonitorSubsystem",
+   "count": 6,
+   "source": "project"
+  },
+  {
+   "module": "Minimap",
+   "count": 6,
+   "source": "plugin-internal"
+  },
+  {
+   "module": "PrototypeRacing/ThemeSystem",
+   "count": 6,
+   "source": "project"
+  },
+  {
+   "module": "PrototypeRacing/Multiplayer",
+   "count": 5,
+   "source": "project"
+  },
+  {
+   "module": "BlueprintMerge",
+   "count": 4,
+   "source": "plugin-internal"
+  },
+  {
+   "module": "PrototypeRacing/OpponentinfoWidget",
+   "count": 4,
+   "source": "project"
+  },
+  {
+   "module": "PrototypeRacing/Validation",
+   "count": 4,
+   "source": "project"
+  },
+  {
+   "module": "AsyncTickPhysics",
+   "count": 3,
+   "source": "plugin-internal"
+  },
+  {
+   "module": "NiagaraUIRenderer",
+   "count": 3,
+   "source": "plugin-internal"
+  },
+  {
+   "module": "PrototypeRacing/PSO",
+   "count": 3,
+   "source": "project"
+  },
+  {
+   "module": "PrototypeRacing/ObjectPool",
+   "count": 3,
+   "source": "project"
+  },
+  {
+   "module": "PrototypeRacing/Tool",
+   "count": 2,
+   "source": "project"
+  },
+  {
+   "module": "PrototypeRacing/WorkshopTransitHelper",
+   "count": 2,
+   "source": "project"
+  },
+  {
+   "module": "PrototypeRacing/AISystem",
+   "count": 2,
+   "source": "project"
+  },
+  {
+   "module": "EdgegapIntegrationKit",
+   "count": 2,
+   "source": "sdk"
+  },
+  {
+   "module": "MathHelper",
+   "count": 1,
+   "source": "plugin-internal"
+  },
+  {
+   "module": "PrototypeRacing/SaveLoadGame",
+   "count": 1,
+   "source": "project"
+  }
+ ]
+}

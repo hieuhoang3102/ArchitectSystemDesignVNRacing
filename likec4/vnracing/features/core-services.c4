@@ -59,6 +59,6 @@ views {
       vnr.rtNakama.goPlugin.infra.nakama,
       vnr.rtNakama.goPlugin.infra.nakama.*,
       vnr.rtPostgres.nakamaData
-    autoLayout LeftRight
+    autoLayout LeftRight 200 90
   }
 }

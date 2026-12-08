@@ -548,10 +548,22 @@ views {
   view c1 {
     title 'C1 · Bối cảnh hệ thống VNRacing'
     include user, admin, dev, vnr, devTools, iap, cdnExt, socialAuthExt, edgegap, analyticsExt
-    rank same { user, admin, dev }
+    include
+      user -> vnr with { title 'Chơi game: đua offline/online, mua sắm, kết bạn' technology 'App mobile' },
+      admin -> vnr with { title 'Vận hành LiveOps: Inbox, Daily Reward' technology 'Nakama Console · Dashboard' },
+      devTools -> vnr with { title 'Build Client & Dedicated Server' technology 'UAT BuildCookRun' },
+      vnr -> cdnExt with { title 'Tải manifest & chunk/pak' technology 'HTTPS' },
+      vnr -> socialAuthExt with { title 'Đăng nhập & xác minh token' technology 'SDK · HTTPS' },
+      vnr -> iap with { title 'Thanh toán & xác minh hoá đơn' technology 'Billing · HTTPS' },
+      vnr -> analyticsExt with { title 'Gửi sự kiện chơi' technology 'GameAnalytics SDK' },
+      vnr -> edgegap with { title 'Xin cấp Dedicated Server' technology 'HTTPS API' },
+      edgegap -> vnr with { title 'Khởi chạy DS cho từng trận' technology 'Container' }
+    exclude vnr -> devTools, admin -> devTools
+    rank source { user, admin, dev }
     rank sink { iap, cdnExt, socialAuthExt, edgegap, analyticsExt }
-    autoLayout TopBottom 120 100
+    autoLayout TopBottom 200 90
   }
+
 
   view iapProviders of iap {
     title 'IAP Providers · bên trong'
@@ -573,36 +585,49 @@ views {
         vnr.rtPostgres,
         vnr.rtDashboard
     }
-    include iap, cdnExt, socialAuthExt, edgegap, analyticsExt
-    rank same { user, admin }
-    rank sink { iap, cdnExt, socialAuthExt, edgegap, analyticsExt }
-    autoLayout TopBottom 120 110
+    include cdnExt, socialAuthExt, iap, analyticsExt, edgegap
+    // Gộp nhiều quan hệ cùng cặp thành 1 nhãn rõ nghĩa (thay cho "[...]").
+    include
+      admin -> vnr.rtNakama with { title 'Gửi thư, broadcast, xem user' technology 'Nakama Console · :7351' },
+      admin -> vnr.rtDashboard with { title 'Publish chu kỳ Daily Reward' technology 'Trình duyệt · :3000' },
+      vnr.rtClient -> vnr.rtNakama with { title 'Đăng nhập, RPC, storage, match' technology 'HTTP + WebSocket · :7350' },
+      vnr.rtNakama -> vnr.rtClient with { title 'Notify, match state' technology 'Realtime socket' },
+      vnr.rtDs -> vnr.rtNakama with { title 'Lấy skin người chơi' technology 'HTTP RPC S2S · http_key' },
+      vnr.rtDashboard -> vnr.rtNakama with { title 'Đọc/ghi daily_reward_config' technology 'Console API · :7351' },
+      vnr.rtNakama -> vnr.rtPostgres with { title 'Lưu users, wallet, storage' technology 'SQL' },
+      vnr.rtNakama -> iap with { title 'Xác minh hoá đơn Google Play' technology 'HTTPS' },
+      vnr.rtNakama -> edgegap with { title 'Cấp phát Dedicated Server' technology 'HTTPS · API v2' }
+    exclude vnr.rtDashboard -> devTools
+    rank source { user, admin }
+    rank sink { cdnExt, socialAuthExt, iap, analyticsExt, edgegap }
+    autoLayout LeftRight 200 90
   }
+
 
   // C3 của Nakama: Nakama Core, Console, các kiểu runtime trong Go plugin + JS legacy.
   view c3Nakama of vnr.rtNakama {
     title 'C3 · Nakama Server — core, console & các runtime trong Go plugin'
     include
-      vnr.rtNakama.nkCore,
+      admin, vnr.rtDashboard, vnr.rtClient, vnr.rtDs,
       vnr.rtNakama.nkConsole,
+      vnr.rtNakama.nkCore,
       vnr.rtNakama.goPlugin,
-      vnr.rtNakama.goPlugin.goRpc,
-      vnr.rtNakama.goPlugin.goHooks,
-      vnr.rtNakama.goPlugin.goEvents,
-      vnr.rtNakama.goPlugin.goMatch,
-      vnr.rtNakama.goPlugin.goWorkers,
-      vnr.rtNakama.goPlugin.goConsoleHttp,
+      vnr.rtNakama.goPlugin.goRpc, vnr.rtNakama.goPlugin.goHooks, vnr.rtNakama.goPlugin.goEvents, vnr.rtNakama.goPlugin.goMatch, vnr.rtNakama.goPlugin.goWorkers, vnr.rtNakama.goPlugin.goConsoleHttp,
       vnr.rtNakama.jsRuntime,
-      vnr.rtClient,
-      vnr.rtDs,
-      vnr.rtDashboard,
-      admin,
-      vnr.rtPostgres,
-      edgegap,
-      socialAuthExt,
-      iap.googlePlay
-    autoLayout LeftRight
+      vnr.rtPostgres, edgegap, socialAuthExt, iap.googlePlay
+    // Chỉ giữ mũi tên chạm vào Nakama; bỏ chiều ngược Go plugin → Core (nk.* API) cho đỡ rối.
+    exclude
+      vnr.rtClient <-> vnr.rtDs,
+      edgegap -> vnr.rtDs,
+      vnr.rtClient -> socialAuthExt,
+      admin -> vnr.rtDashboard,
+      vnr.rtNakama.goPlugin.* -> vnr.rtNakama.nkCore
+    rank source { admin, vnr.rtDashboard, vnr.rtClient, vnr.rtDs }
+    rank same { vnr.rtNakama.nkConsole, vnr.rtNakama.nkCore }
+    rank sink { vnr.rtPostgres, edgegap, socialAuthExt, iap.googlePlay, vnr.rtNakama.jsRuntime }
+    autoLayout TopBottom 200 170
   }
+
 
   // C3 nghiệp vụ trong Go plugin: handler theo 9 nhóm miền (cùng cách chia với Game Client).
   view c3NakamaDomains of vnr.rtNakama.goPlugin {
@@ -617,76 +642,94 @@ views {
       vnr.rtNakama.goPlugin.onlineMode.*,
       vnr.rtPostgres,
       edgegap
-    autoLayout LeftRight
+    rank source { vnr.rtNakama.goPlugin.goRpc, vnr.rtNakama.goPlugin.goHooks, vnr.rtNakama.goPlugin.goEvents, vnr.rtNakama.goPlugin.goMatch, vnr.rtNakama.goPlugin.goWorkers, vnr.rtNakama.goPlugin.goConsoleHttp }
+    rank sink { vnr.rtPostgres, edgegap }
+    autoLayout LeftRight 200 90
   }
 
   // C3 của Dedicated Server.
   view c3Ds of vnr.rtDs {
     title 'C3 · UE5 Dedicated Server'
     include *
-    autoLayout LeftRight
+    autoLayout LeftRight 200 90
   }
 
   // C3 của Game Client = 9 nhóm miền bọc Module và tính năng. Bấm vào tính năng để xem chi tiết.
   view c3 of vnr.rtClient {
-    title 'C3 · UE5 Game Client — 9 nhóm miền & tính năng (bấm từng tính năng để xem chi tiết)'
+    title 'C3 · UE5 Game Client — 9 nhóm miền (bấm từng nhóm để xem module & tính năng bên trong)'
     include
-      vnr.rtClient.infra, vnr.rtClient.infra.cdn, vnr.rtClient.infra.loading, vnr.rtClient.infra.login, vnr.rtClient.infra.profile, vnr.rtClient.infra.nakama,
-      vnr.rtClient.dataAsset, vnr.rtClient.dataAsset.inventory,
-      vnr.rtClient.economy, vnr.rtClient.economy.shop, vnr.rtClient.economy.dailyReward, vnr.rtClient.economy.achievement, vnr.rtClient.economy.battlePass,
-      vnr.rtClient.equipment, vnr.rtClient.equipment.customize,
-        vnr.rtClient.equipment.customize.carSelection, vnr.rtClient.equipment.customize.customizeVisual,
-        vnr.rtClient.equipment.customize.customizePerformance, vnr.rtClient.equipment.customize.themeChange,
-        vnr.rtClient.equipment.customize.customizePaint, vnr.rtClient.equipment.customize.customizeAccessories,
-      vnr.rtClient.interaction, vnr.rtClient.interaction.social,
-        vnr.rtClient.interaction.social.addFriend, vnr.rtClient.interaction.social.inbox, vnr.rtClient.interaction.social.matchHistory,
-      vnr.rtClient.offlineMode, vnr.rtClient.offlineMode.inMatch,
-        vnr.rtClient.offlineMode.inMatch.drift, vnr.rtClient.offlineMode.inMatch.nos,
-        vnr.rtClient.offlineMode.inMatch.ramp, vnr.rtClient.offlineMode.inMatch.collision,
-        vnr.rtClient.offlineMode.inMatch.setting, vnr.rtClient.offlineMode.inMatch.ai,
-        vnr.rtClient.offlineMode.vnTour, vnr.rtClient.offlineMode.progression, vnr.rtClient.offlineMode.tutorial,
-      vnr.rtClient.onlineMode, vnr.rtClient.onlineMode.multiplayer,
-        vnr.rtClient.onlineMode.multiplayer.privateLobby, vnr.rtClient.onlineMode.multiplayer.quickMatch,
-        vnr.rtClient.onlineMode.multiplayer.dedicatedServer, vnr.rtClient.onlineMode.multiplayer.predict,
-      vnr.rtClient.visual, vnr.rtClient.visual.themeVisual, vnr.rtClient.visual.psoPerf, vnr.rtClient.visual.hudMinimap, vnr.rtClient.visual.audioBp,
-      vnr.rtClient.qaTools, vnr.rtClient.qaTools.debugSystem, vnr.rtClient.qaTools.trackTest,
-      user, vnr.rtNakama, vnr.rtDs, cdnExt, socialAuthExt, iap, analyticsExt
-    autoLayout LeftRight
+      vnr.rtClient.infra, vnr.rtClient.dataAsset, vnr.rtClient.economy,
+      vnr.rtClient.equipment, vnr.rtClient.interaction, vnr.rtClient.offlineMode,
+      vnr.rtClient.onlineMode, vnr.rtClient.visual, vnr.rtClient.qaTools,
+      cdnExt, socialAuthExt, iap, analyticsExt
+    include
+      vnr.rtClient.infra -> cdnExt with { title 'Tải manifest & chunk/pak' technology 'HTTPS' },
+      vnr.rtClient.infra -> socialAuthExt with { title 'Lấy token Google / Apple / Facebook' },
+      vnr.rtClient.economy -> iap with { title 'Checkout tiền thật' },
+      vnr.rtClient.economy -> vnr.rtClient.dataAsset with { title 'Cộng item & trừ ví' },
+      vnr.rtClient.offlineMode -> analyticsExt with { title 'Sự kiện đua & độ khó' },
+      vnr.rtClient.visual -> vnr.rtClient.offlineMode with { title 'HUD, minimap, hiệu ứng trong trận' },
+      vnr.rtClient.qaTools -> vnr.rtClient.offlineMode with { title 'Debug & test track' },
+      vnr.rtClient.infra -> vnr.rtClient.economy with { title 'Phát sự kiện RaceCompleted' technology 'EventLogger' }
+    rank source { vnr.rtClient.qaTools, vnr.rtClient.visual, vnr.rtClient.onlineMode }
+    rank sink { cdnExt, socialAuthExt, iap, analyticsExt }
+    autoLayout LeftRight 200 90
   }
+
 
   // Bản đồ chức năng xuyên runtime: module client ↔ handler server ↔ storage.
   view c3Functional of vnr {
-    title 'Bản đồ chức năng xuyên runtime (Client ↔ Nakama Go plugin ↔ PostgreSQL)'
+    title 'Bản đồ chức năng xuyên runtime: nhóm miền Client ↔ handler cùng miền trong Go plugin ↔ PostgreSQL'
     include
-      vnr.rtClient,
-      vnr.rtClient.*,
-      vnr.rtNakama,
-      vnr.rtNakama.goPlugin,
-      vnr.rtNakama.goPlugin.infra,
-      vnr.rtNakama.goPlugin.dataAsset,
-      vnr.rtNakama.goPlugin.economy,
-      vnr.rtNakama.goPlugin.equipment,
-      vnr.rtNakama.goPlugin.interaction,
-      vnr.rtNakama.goPlugin.onlineMode,
-      vnr.rtDs,
-      vnr.rtPostgres,
-      edgegap
-    exclude vnr.rtClient.* -> vnr.rtClient.*
-    autoLayout LeftRight
+      vnr.rtClient.infra, vnr.rtNakama.goPlugin.infra,
+      vnr.rtClient.dataAsset, vnr.rtNakama.goPlugin.dataAsset,
+      vnr.rtClient.economy, vnr.rtNakama.goPlugin.economy,
+      vnr.rtClient.equipment, vnr.rtNakama.goPlugin.equipment,
+      vnr.rtClient.interaction, vnr.rtNakama.goPlugin.interaction,
+      vnr.rtClient.onlineMode, vnr.rtNakama.goPlugin.onlineMode,
+      vnr.rtPostgres, edgegap
+    include
+      vnr.rtClient.infra -> vnr.rtNakama.goPlugin.infra with { title 'Đăng nhập, session lock, hồ sơ & rank' technology 'RPC · :7350' },
+      vnr.rtClient.dataAsset -> vnr.rtNakama.goPlugin.dataAsset with { title 'load_snapshot, inventory, wallet' technology 'RPC · :7350' },
+      vnr.rtClient.economy -> vnr.rtNakama.goPlugin.economy with { title 'Shop, IAP, Daily Reward, Achievement, Battle Pass' technology 'RPC · :7350' },
+      vnr.rtClient.equipment -> vnr.rtNakama.goPlugin.equipment with { title 'active_skin & car rating' technology 'RPC · :7350' },
+      vnr.rtClient.interaction -> vnr.rtNakama.goPlugin.interaction with { title 'Bạn bè, Inbox, Rivals' technology 'RPC · :7350' },
+      vnr.rtClient.onlineMode -> vnr.rtNakama.goPlugin.onlineMode with { title 'Lobby, Quick Match, Predict, handoff' technology 'RPC · :7350' },
+      vnr.rtNakama.goPlugin.infra -> vnr.rtPostgres with { title 'Storage' },
+      vnr.rtNakama.goPlugin.dataAsset -> vnr.rtPostgres with { title 'Storage' },
+      vnr.rtNakama.goPlugin.economy -> vnr.rtPostgres with { title 'Storage' },
+      vnr.rtNakama.goPlugin.equipment -> vnr.rtPostgres with { title 'Storage' },
+      vnr.rtNakama.goPlugin.interaction -> vnr.rtPostgres with { title 'Storage' },
+      vnr.rtNakama.goPlugin.onlineMode -> vnr.rtPostgres with { title 'Storage' },
+      vnr.rtNakama.goPlugin.onlineMode -> edgegap with { title 'Cấp phát Dedicated Server' technology 'HTTPS · Edgegap API' }
+    // Chỉ xem chiều gọi Client → Server; bỏ quan hệ nội bộ Client và chiều notify ngược lại.
+    exclude vnr.rtClient.* -> vnr.rtClient.*, vnr.rtNakama.** -> vnr.rtClient.**, vnr.rtNakama.goPlugin.* -> vnr.rtNakama.goPlugin.*
+    rank source { vnr.rtClient.infra, vnr.rtClient.dataAsset, vnr.rtClient.economy, vnr.rtClient.equipment, vnr.rtClient.interaction, vnr.rtClient.onlineMode }
+    rank sink { vnr.rtPostgres, edgegap }
+    autoLayout LeftRight 340 60
   }
+
 
   // Công cụ phát triển: không chạy ở production, chỉ sinh ra bản build.
   view devToolsView of devTools {
     title 'Dev Tools · UE5 Editor & Tools'
     include *, dev, vnr.rtClient, vnr.rtDs, cdnExt
-    autoLayout LeftRight
+    exclude admin, vnr.rtClient <-> vnr.rtDs
+    rank source { dev }
+    autoLayout LeftRight 200 90
   }
 
   // Deployment: nơi các runtime chạy thực tế.
   deployment view deployProd {
     title 'Deployment · Production'
     include prod.**
-    autoLayout TopBottom
+    include
+      prod.playerDevice.client -> prod.dockerHost.nakama with { title 'RPC, socket realtime' technology 'HTTPS/WSS · :7350' },
+      prod.playerDevice.client -> prod.edgegapCloud.ds with { title 'Đua online (ClientTravel)' technology 'UE NetDriver · UDP' },
+      prod.edgegapCloud.ds -> prod.dockerHost.nakama with { title 'Báo kết quả, lấy skin' technology 'HTTP RPC S2S' },
+      prod.opsHost.dashboard -> prod.dockerHost.nakama with { title 'Pull/publish Daily Reward' technology 'HTTP · :7351' },
+      prod.dockerHost.nakama -> prod.dockerHost.postgres with { title 'Đọc/ghi dữ liệu' technology 'SQL' }
+    autoLayout TopBottom 200 170
   }
 
   // Dynamic: luồng Quick Match → handoff sang Dedicated Server.
@@ -701,26 +744,26 @@ views {
     vnr.rtNakama.goPlugin.goMatch -> vnr.rtClient 'Gửi IP:port + join token'
     vnr.rtClient -> vnr.rtDs 'ClientTravel kèm join token'
     vnr.rtDs -> vnr.rtNakama.goPlugin.goRpc 'Lấy skin người chơi (http_key)'
-    autoLayout LeftRight
+    autoLayout TopBottom 200 170
   }
 
   // View C3 theo từng nhóm miền khi bấm drill-down từ C2
   view c3Infra of vnr.rtClient.infra {
     title 'C3 · 1. Hạ tầng (bấm CDN / Login / Profile để xem chi tiết)'
     include vnr.rtClient.infra.cdn, vnr.rtClient.infra.loading, vnr.rtClient.infra.login, vnr.rtClient.infra.profile, vnr.rtClient.infra.nakama, cdnExt, socialAuthExt
-    autoLayout LeftRight
+    autoLayout LeftRight 200 90
   }
 
   view c3DataAsset of vnr.rtClient.dataAsset {
     title 'C3 · 2. Dữ liệu & Tài sản (bấm Inventory & Wallet để xem chi tiết)'
     include vnr.rtClient.dataAsset.inventory, vnr.rtClient.infra.nakama
-    autoLayout LeftRight
+    autoLayout LeftRight 200 90
   }
 
   view c3Economy of vnr.rtClient.economy {
     title 'C3 · 3. Kinh tế (bấm Shop / Daily Reward / Achievement / Battle Pass để xem chi tiết)'
     include vnr.rtClient.economy.shop, vnr.rtClient.economy.dailyReward, vnr.rtClient.economy.achievement, vnr.rtClient.economy.battlePass, vnr.rtClient.dataAsset.inventory, iap
-    autoLayout LeftRight
+    autoLayout LeftRight 200 90
   }
 
   view c3Equipment of vnr.rtClient.equipment {
@@ -731,7 +774,7 @@ views {
       vnr.rtClient.equipment.customize.customizePerformance, vnr.rtClient.equipment.customize.themeChange,
       vnr.rtClient.equipment.customize.customizePaint, vnr.rtClient.equipment.customize.customizeAccessories,
       vnr.rtClient.dataAsset.inventory, vnr.rtClient.economy.shop, vnr.rtClient.infra.nakama
-    autoLayout LeftRight
+    autoLayout LeftRight 200 90
   }
 
   view c3Interaction of vnr.rtClient.interaction {
@@ -740,7 +783,7 @@ views {
       vnr.rtClient.interaction.social,
       vnr.rtClient.interaction.social.addFriend, vnr.rtClient.interaction.social.inbox, vnr.rtClient.interaction.social.matchHistory,
       vnr.rtClient.infra.nakama, vnr.rtClient.onlineMode.multiplayer
-    autoLayout LeftRight
+    autoLayout LeftRight 200 90
   }
 
   view c3OfflineMode of vnr.rtClient.offlineMode {
@@ -752,7 +795,7 @@ views {
       vnr.rtClient.offlineMode.inMatch.setting, vnr.rtClient.offlineMode.inMatch.ai,
       vnr.rtClient.offlineMode.vnTour, vnr.rtClient.offlineMode.progression, vnr.rtClient.offlineMode.tutorial,
       vnr.rtClient.dataAsset.inventory, vnr.rtClient.economy.achievement, analyticsExt
-    autoLayout LeftRight
+    autoLayout LeftRight 200 90
   }
 
   view c3OnlineMode of vnr.rtClient.onlineMode {
@@ -762,13 +805,13 @@ views {
       vnr.rtClient.onlineMode.multiplayer.privateLobby, vnr.rtClient.onlineMode.multiplayer.quickMatch,
       vnr.rtClient.onlineMode.multiplayer.dedicatedServer, vnr.rtClient.onlineMode.multiplayer.predict,
       vnr.rtClient.offlineMode.inMatch, vnr.rtClient.equipment.customize, vnr.rtClient.infra.nakama, edgegap
-    autoLayout LeftRight
+    autoLayout LeftRight 200 90
   }
 
   view c3Visual of vnr.rtClient.visual {
     title 'C3 · 8. Visual & Audio'
     include vnr.rtClient.visual.themeVisual, vnr.rtClient.visual.psoPerf, vnr.rtClient.visual.hudMinimap, vnr.rtClient.visual.audioBp, vnr.rtClient.equipment.customize, vnr.rtClient.offlineMode.inMatch
-    autoLayout LeftRight
+    autoLayout LeftRight 200 90
   }
 
   view c3QaTools of vnr.rtClient.qaTools {
@@ -776,7 +819,7 @@ views {
     include
       vnr.rtClient.qaTools.debugSystem, vnr.rtClient.qaTools.trackTest,
       vnr.rtClient.offlineMode.inMatch, vnr.rtClient.economy.dailyReward, vnr.rtClient.economy.shop, vnr.rtClient.economy.achievement, vnr.rtClient.infra.cdn
-    autoLayout LeftRight
+    autoLayout LeftRight 200 90
   }
 }
 

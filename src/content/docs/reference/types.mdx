@@ -1,0 +1,38 @@
+---
+title: "Class · Struct · Interface · Enum"
+description: "Tra nhanh mọi UCLASS, USTRUCT, UINTERFACE, UENUM trong Source/ và Plugins/ của PrototypeRacing: kế thừa, module, file và tính năng C4."
+---
+
+import RefTable from '../../../components/RefTable.tsx';
+import typeRows from '../../../data/reference/types.json';
+import refMeta from '../../../data/reference/meta.json';
+
+export const base = import.meta.env.BASE_URL;
+export const kinds = [['class', 'Class (UCLASS)'], ['struct', 'Struct (USTRUCT)'], ['interface', 'Interface (UINTERFACE)'], ['enum', 'Enum (UENUM)']];
+
+Bảng gồm **{refMeta.counts.types} kiểu** có macro reflection của Unreal, quét từ `Source/` và toàn bộ `Plugins/` (kể cả SDK bên thứ ba). Gõ để lọc ngay; lọc thêm theo loại, nguồn hoặc module. Cột **Tính năng (C4)** dẫn sang Class Diagram của tính năng có nhắc tới kiểu đó.
+
+:::tip[Đọc bảng]
+- **Interface:** dòng ghi cả cặp `UFoo · IFoo`. `UFoo` là kiểu reflection, còn class C++ implement thì kế thừa `IFoo`.
+- **Kế thừa:** dòng đầu là class cha, các dòng `I*` bên dưới là interface mà class implement.
+- **File:** đường dẫn tính từ thư mục gốc `PrototypeRacing/`.
+- Chỉ liệt kê kiểu có macro reflection. Class C++ thuần không có trong bảng.
+:::
+
+<RefTable client:load dataset="types" base={base} />
+
+<details>
+<summary>Danh sách đầy đủ theo loại (dùng cho ô Tìm kiếm của site)</summary>
+
+{kinds.map(([k, title]) => (
+  <section key={k}>
+    <h3>{title}</h3>
+    <ul>
+      {typeRows.filter((t) => t.kind === k).map((t) => (
+        <li key={t.file + t.line}><strong>{t.name}</strong>{t.native ? ` / ${t.native.name}` : ''}{t.parent ? ` : ${t.parent}` : ''} — <code>{t.file}</code></li>
+      ))}
+    </ul>
+  </section>
+))}
+
+</details>

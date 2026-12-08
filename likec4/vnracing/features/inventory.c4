@@ -73,6 +73,6 @@ views {
       vnr.rtNakama.goPlugin.dataAsset.inventory,
       vnr.rtNakama.goPlugin.dataAsset.inventory.*,
       vnr.rtPostgres.inventoryData
-    autoLayout LeftRight
+    autoLayout LeftRight 200 90
   }
 }

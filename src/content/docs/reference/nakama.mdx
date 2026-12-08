@@ -1,0 +1,84 @@
+---
+title: "Nakama RPC & Storage"
+description: "Mọi RPC, hook, event, match, route Console và storage collection của Go runtime Nakama (backend.so), kèm bên gọi và file Go."
+---
+
+import RefTable from '../../../components/RefTable.tsx';
+import nk from '../../../data/reference/rpc.json';
+
+export const base = import.meta.env.BASE_URL;
+
+Dữ liệu lấy từ `Server/Nakama/go-runtime/*.go` (bỏ file test). Go plugin `backend.so` đăng ký tất cả trong `InitModule`, xem [C3 · Nakama](/architecture/#c3--bên-trong-nakama-server).
+
+## RPC
+
+**{nk.rpcs.length}** mục.
+
+**Bên gọi** được suy ra bằng cách tìm tên RPC dạng chuỗi trong code C++ (`Source/`) và `Tools/DailyRewardDashboard`. Client gọi bằng session. Dedicated Server và Admin gọi S2S bằng `http_key`. RPC có nhãn *debug* dùng cho công cụ debug: có cái chỉ đăng ký khi bật biến môi trường, ví dụ `ACHIEVEMENT_DEBUG`.
+
+<RefTable client:load dataset="rpcs" base={base} />
+
+## Hook, Event & Match
+
+**{nk.hooks.length}** mục.
+
+<table>
+  <thead><tr><th>Đăng ký</th><th>Handler / tên</th><th>File</th></tr></thead>
+  <tbody>
+    {nk.hooks.map((h) => (
+      <tr key={h.file + h.line}><td><code>{h.kind}</code></td><td><code>{h.value || h.target}</code></td><td><code>{h.file}:{h.line}</code></td></tr>
+    ))}
+  </tbody>
+</table>
+
+## Route Nakama Console
+
+**{nk.consoleRoutes.length}** mục.
+
+Trang Inbox Admin được đăng ký bằng `RegisterConsoleHttp`, chạy trong Nakama Console (`:7351`).
+
+<table>
+  <thead><tr><th>Method</th><th>Path</th><th>Handler</th><th>File</th></tr></thead>
+  <tbody>
+    {nk.consoleRoutes.map((r) => (
+      <tr key={r.file + r.line + r.path}><td>{r.method}</td><td><code>{r.path}</code></td><td><code>{r.handler}</code></td><td><code>{r.file}:{r.line}</code></td></tr>
+    ))}
+  </tbody>
+</table>
+
+## Storage collection
+
+**{nk.storage.length}** mục.
+
+Collection là tên nhóm dữ liệu trong Nakama Storage (bảng `storage` của PostgreSQL).
+
+<table>
+  <thead><tr><th>Collection</th><th>Hằng Go</th><th>File</th></tr></thead>
+  <tbody>
+    {nk.storage.map((s) => (
+      <tr key={s.file + s.line}><td><code>{s.value}</code></td><td><code>{s.constant}</code></td><td><code>{s.file}:{s.line}</code></td></tr>
+    ))}
+  </tbody>
+</table>
+
+## Mã notify
+
+**{nk.notify.length}** mục.
+
+Mã `code` của Nakama Notification mà server gửi xuống client.
+
+<table>
+  <thead><tr><th>Code</th><th>Hằng Go</th><th>File</th></tr></thead>
+  <tbody>
+    {[...nk.notify].sort((a, b) => a.code - b.code).map((n) => (
+      <tr key={n.file + n.line}><td><strong>{n.code}</strong>{n.note ? ` (${n.note})` : ''}</td><td><code>{n.constant}</code></td><td><code>{n.file}:{n.line}</code></td></tr>
+    ))}
+  </tbody>
+</table>
+
+<details>
+<summary>Tất cả tên RPC (dùng cho ô Tìm kiếm của site)</summary>
+
+<ul>{nk.rpcs.map((r) => <li key={r.name}><code>{r.name}</code> → <code>{r.handler}</code> ({r.file.split('/').pop()})</li>)}</ul>
+
+</details>

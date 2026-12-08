@@ -59,6 +59,6 @@ views {
       devTools.editor.editorPlugins,
       devTools.editor.editorPlugins.*,
       vnr.rtDashboard
-    autoLayout LeftRight
+    autoLayout LeftRight 200 90
   }
 }

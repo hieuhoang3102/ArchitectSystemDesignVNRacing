@@ -88,6 +88,6 @@ views {
       vnr.rtNakama.goPlugin.economy.shop,
       vnr.rtNakama.goPlugin.economy.shop.*,
       vnr.rtPostgres.shopData
-    autoLayout LeftRight
+    autoLayout LeftRight 200 90
   }
 }

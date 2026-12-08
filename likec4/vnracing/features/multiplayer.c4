@@ -103,6 +103,9 @@ views {
       vnr.rtNakama.goPlugin.onlineMode.multiplayer,
       vnr.rtNakama.goPlugin.onlineMode.multiplayer.*,
       vnr.rtPostgres.multiplayerData
-    autoLayout LeftRight
+    // Chiều notify ngược Server → Client xem ở view Dynamic dsHandoff; ở đây chỉ giữ chiều gọi để luồng đi một hướng.
+    exclude vnr.rtNakama.** -> vnr.rtClient.**
+    rank source { user }
+    autoLayout LeftRight 200 90
   }
 }

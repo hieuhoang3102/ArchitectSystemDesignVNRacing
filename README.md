@@ -32,3 +32,13 @@ npm run validate
 
 Push lên `main` thì GitHub Actions tự build và deploy lên GitHub Pages
 (Settings → Pages → Source: GitHub Actions).
+
+## Reference (tra cứu class / RPC)
+
+Trang `/reference/` đọc dữ liệu từ `src/data/reference/*.json`, sinh từ code bằng:
+
+```bash
+node scripts/gen-reference.mjs [CODE_ROOT]   # mặc định D:/WS_VNRACING_EID61_DEV/PrototypeRacing
+```
+
+Script chỉ đọc code, tự kiểm tên/file/dòng và dừng với lỗi nếu số kiểu lệch với số macro. Chạy lại khi code đổi rồi commit JSON.
