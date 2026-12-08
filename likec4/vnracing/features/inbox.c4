@@ -9,128 +9,119 @@
 
 model {
 
-  extend vnr.interaction.social.inbox {
+  extend vnr.rtClient.interaction.social.inbox {
+    ui = component 'WBP_Social_Inbox (Inbox UI)' {
+      technology 'WidgetBlueprint · UMG'
+      description 'WBP_Social_Inbox, WBP_Inbox_Item, WBP_ItemShow_Inbox & WBP_ShowItemInBox — danh sách thư, Claim / Claim All / Xoá.'
+    }
+    inboxSvc = component 'UInboxServiceSubsystem' {
+      technology 'GameInstanceSubsystem · C++'
+      description 'Cache mail + summary, gọi RPC inbox_*, nghe notification 401/402/403, map lỗi sang EInboxError, đồng bộ kho sau claim.'
+    }
+    debugMod = component 'DebugModule_Inbox' {
+      technology 'DebugSystem · C++'
+      description 'Gọi RPC prototype_debug_inbox_* để gửi thư thử, quà từ bạn, chỉnh hạn.'
+    }
+    nakamaSvc = other 'UNakamaServiceSubsystem' {
+      technology 'C++'
+      description 'Nakama client, session, realtime socket, OnLoggedOut.'
+    }
+    socialCenter = other 'USocialCenterSubsystem' {
+      technology 'C++'
+      description 'Badge tab Gift, toast MailReceived.'
+    }
+    shopSub = other 'UShopSubsystem' {
+      technology 'C++'
+      description 'shop_gift_check, shop_gift, shop_validate_iap, RefreshServerInventory.'
+    }
+    snapshot = other 'USnapshotAdapterSubsystem' {
+      technology 'C++'
+      description 'LoadSnapshot sau khi claim.'
+    }
+  }
 
-    client = mobile 'Game Client' {
-      technology 'Unreal Engine 5 · C++ / Blueprint · Android'
-      description 'UI Inbox và các subsystem gọi RPC, nhận notification realtime.'
+  extend vnr.rtNakama.goPlugin.interaction.social.inbox {
+    api = layer 'Cổng vào (RPC / HTTP)' {
+      description 'Inbox RPC · Shop / Shop Gift · Admin Console API · Admin RPC · Debug RPC. Bấm để xem chi tiết.'
 
-      ui = component 'WBP_Social_Inbox (Inbox UI)' {
-        technology 'WidgetBlueprint · UMG'
-        description 'WBP_Social_Inbox, WBP_Inbox_Item, WBP_ItemShow_Inbox & WBP_ShowItemInBox — danh sách thư, Claim / Claim All / Xoá.'
+      rpc = component 'Inbox RPC' {
+        technology 'inbox_rpc.go'
+        description 'inbox_list, inbox_summary, inbox_read, inbox_claim, inbox_claim_all, inbox_delete, inbox_delete_read.'
       }
-      inboxSvc = component 'UInboxServiceSubsystem' {
-        technology 'GameInstanceSubsystem · C++'
-        description 'Cache mail + summary, gọi RPC inbox_*, nghe notification 401/402/403, map lỗi sang EInboxError, đồng bộ kho sau claim.'
+      shop = other 'Shop / Shop Gift' {
+        technology 'shop.go · shop_gift.go · iap_google.go'
+        description 'shop_gift_check, shop_gift, shop_validate_iap, resolveGiftRecipient.'
       }
-      debugMod = component 'DebugModule_Inbox' {
-        technology 'DebugSystem · C++'
-        description 'Gọi RPC prototype_debug_inbox_* để gửi thư thử, quà từ bạn, chỉnh hạn.'
+      console = component 'Admin Console API' {
+        technology 'inbox_console*.go'
+        description 'HTTP /v2/console/hiro/inbox/*: resolve người nhận, template, audit, thống kê.'
       }
-      nakamaSvc = other 'UNakamaServiceSubsystem' {
-        technology 'C++'
-        description 'Nakama client, session, realtime socket, OnLoggedOut.'
+      adminRpc = component 'Admin RPC' {
+        technology 'inbox_admin.go'
+        description 'inbox_admin_send / broadcast / revoke / get_user_inbox / config. Chỉ server-to-server (http_key).'
       }
-      socialCenter = other 'USocialCenterSubsystem' {
-        technology 'C++'
-        description 'Badge tab Gift, toast MailReceived.'
-      }
-      shopSub = other 'UShopSubsystem' {
-        technology 'C++'
-        description 'shop_gift_check, shop_gift, shop_validate_iap, RefreshServerInventory.'
-      }
-      snapshot = other 'USnapshotAdapterSubsystem' {
-        technology 'C++'
-        description 'LoadSnapshot sau khi claim.'
+      debugRpc = component 'Debug RPC' {
+        technology 'inbox_debug.go'
+        description 'prototype_debug_inbox_*: send_self, friend_gift, broadcast, expire, clear, config...'
       }
     }
+    core = layer 'Lõi Inbox' {
+      description 'Mail Sender · Broadcast · Claim Engine · Mail Store · Inbox Config · Compensation. Bấm để xem chi tiết.'
 
-    nakama = container 'Nakama Server' {
-      technology 'Nakama 3.39 + Go runtime plugin'
-      description 'RPC inbox_*, inbox_admin_*, debug inbox, shop_gift, shop_validate_iap; realtime notification.'
-
-      api = layer 'Cổng vào (RPC / HTTP)' {
-        description 'Inbox RPC · Shop / Shop Gift · Admin Console API · Admin RPC · Debug RPC. Bấm để xem chi tiết.'
-
-        rpc = component 'Inbox RPC' {
-          technology 'inbox_rpc.go'
-          description 'inbox_list, inbox_summary, inbox_read, inbox_claim, inbox_claim_all, inbox_delete, inbox_delete_read.'
-        }
-        shop = other 'Shop / Shop Gift' {
-          technology 'shop.go · shop_gift.go · iap_google.go'
-          description 'shop_gift_check, shop_gift, shop_validate_iap, resolveGiftRecipient.'
-        }
-        console = component 'Admin Console API' {
-          technology 'inbox_console*.go'
-          description 'HTTP /v2/console/hiro/inbox/*: resolve người nhận, template, audit, thống kê.'
-        }
-        adminRpc = component 'Admin RPC' {
-          technology 'inbox_admin.go'
-          description 'inbox_admin_send / broadcast / revoke / get_user_inbox / config. Chỉ server-to-server (http_key).'
-        }
-        debugRpc = component 'Debug RPC' {
-          technology 'inbox_debug.go'
-          description 'prototype_debug_inbox_*: send_self, friend_gift, broadcast, expire, clear, config...'
-        }
+      send = component 'Mail Sender' {
+        technology 'inbox_send.go'
+        description 'buildMail, SendMail, sendGiftMailAtomic, lọc từ cấm, notify 401/402/403.'
       }
-
-      core = layer 'Lõi Inbox' {
-        description 'Mail Sender · Broadcast · Claim Engine · Mail Store · Inbox Config · Compensation. Bấm để xem chi tiết.'
-
-        send = component 'Mail Sender' {
-          technology 'inbox_send.go'
-          description 'buildMail, SendMail, sendGiftMailAtomic, lọc từ cấm, notify 401/402/403.'
-        }
-        broadcast = component 'Broadcast' {
-          technology 'inbox_global.go'
-          description 'GlobalMail, syncGlobalMails (phát lazy khi người chơi mở Inbox), revoke, inbox_meta.'
-        }
-        claim = component 'Claim Engine' {
-          technology 'inbox_claim.go'
-          description 'claimMails + claimPlanner: MultiUpdate mail + inventory + wallet trong một lần ghi, retry 3 lần.'
-        }
-        store = component 'Mail Store' {
-          technology 'inbox_store.go'
-          description 'Đọc / list mail, xoá mail hết hạn, summary, đếm mail.'
-        }
-        config = component 'Inbox Config' {
-          technology 'inbox_config.go'
-          description 'Hạn theo loại thư, maxMails (chỉ chặn Gift), expiringSoon, cache 60s.'
-        }
-        comp = component 'Compensation' {
-          technology 'inbox_compensation.go'
-          description 'duplicateCashFor theo rarity / giá Shop, isPackItem.'
-        }
+      broadcast = component 'Broadcast' {
+        technology 'inbox_global.go'
+        description 'GlobalMail, syncGlobalMails (phát lazy khi người chơi mở Inbox), revoke, inbox_meta.'
       }
-
-      deps = layer 'Tính năng khác Inbox dùng' {
-        description 'Social Friends · Inventory + Shop Grant · Wallet · Catalog. Không thuộc Inbox, chỉ được gọi tới.'
-
-        social = other 'Social Friends' {
-          technology 'social_friends.go'
-          description 'Quan hệ bạn bè, isBlockedEitherWay.'
-        }
-        inventory = other 'Inventory + Shop Grant' {
-          technology 'inventory.go · shop_grant.go'
-          description 'loadPlayerInventory, addItemToInventory, currencyForItem.'
-        }
-        wallet = other 'Wallet' {
-          technology 'wallet.go'
-          description 'GetWallet, cash / coin.'
-        }
-        catalog = other 'Catalog' {
-          technology 'catalog.go'
-          description 'GetItemDef, GetShopItemDef.'
-        }
+      claim = component 'Claim Engine' {
+        technology 'inbox_claim.go'
+        description 'claimMails + claimPlanner: MultiUpdate mail + inventory + wallet trong một lần ghi, retry 3 lần.'
+      }
+      store = component 'Mail Store' {
+        technology 'inbox_store.go'
+        description 'Đọc / list mail, xoá mail hết hạn, summary, đếm mail.'
+      }
+      config = component 'Inbox Config' {
+        technology 'inbox_config.go'
+        description 'Hạn theo loại thư, maxMails (chỉ chặn Gift), expiringSoon, cache 60s.'
+      }
+      comp = component 'Compensation' {
+        technology 'inbox_compensation.go'
+        description 'duplicateCashFor theo rarity / giá Shop, isPackItem.'
       }
     }
+    deps = layer 'Tính năng khác Inbox dùng' {
+      description 'Social Friends · Inventory + Shop Grant · Wallet · Catalog. Không thuộc Inbox, chỉ được gọi tới.'
 
-    adminUi = webapp 'Inbox Admin Console' {
+      social = other 'Social Friends' {
+        technology 'social_friends.go'
+        description 'Quan hệ bạn bè, isBlockedEitherWay.'
+      }
+      inventory = other 'Inventory + Shop Grant' {
+        technology 'inventory.go · shop_grant.go'
+        description 'loadPlayerInventory, addItemToInventory, currencyForItem.'
+      }
+      wallet = other 'Wallet' {
+        technology 'wallet.go'
+        description 'GetWallet, cash / coin.'
+      }
+      catalog = other 'Catalog' {
+        technology 'catalog.go'
+        description 'GetItemDef, GetShopItemDef.'
+      }
+    }
+  }
+  extend vnr.rtNakama.nkConsole {
+    inboxAdminUi = webapp 'Inbox Admin Console' {
       technology 'HTML/JS nhúng go:embed · cổng 7351'
       description 'Trang /inbox-admin: soạn thư, chọn người nhận, broadcast, template, audit.'
     }
-
-    db = datastore 'PostgreSQL 16' {
+  }
+  extend vnr.rtPostgres {
+    inboxData = datastore 'Storage · inbox' {
       technology 'Nakama DB · postgres:16.8-alpine'
       description 'Storage: inbox, inbox_meta, inbox_global, inbox_config, inbox_admin_templates, inbox_admin_audit, inventory, purchases; users.wallet; user_edge.'
     }
@@ -138,85 +129,85 @@ model {
 
   // ------------------------------------------------------- Người dùng
 
-  user -> vnr.interaction.social.inbox.client.ui 'Mở Inbox, claim, xoá thư; tặng quà qua Shop' {
+  user -> vnr.rtClient.interaction.social.inbox.ui 'Mở Inbox, claim, xoá thư; tặng quà qua Shop' {
     technology 'Touch UI'
   }
-  admin -> vnr.interaction.social.inbox.adminUi 'Đăng nhập Console, gửi thư / broadcast' {
+  admin -> vnr.rtNakama.nkConsole.inboxAdminUi 'Đăng nhập Console, gửi thư / broadcast' {
     technology 'Browser'
   }
-  admin -> vnr.interaction.social.inbox.nakama.api.adminRpc 'Script ops gọi inbox_admin_*' {
+  admin -> vnr.rtNakama.goPlugin.interaction.social.inbox.api.adminRpc 'Script ops gọi inbox_admin_*' {
     technology 'HTTPS 7350 · http_key'
   }
 
   // ------------------------------------------------------- Client nội bộ
 
-  vnr.interaction.social.inbox.client.ui -> vnr.interaction.social.inbox.client.inboxSvc 'RefreshInbox, MarkRead, Claim, ClaimAll, Delete'
-  vnr.interaction.social.inbox.client.ui -> vnr.interaction.social.inbox.client.shopSub 'Mở popup tặng quà'
-  vnr.interaction.social.inbox.client.inboxSvc -> vnr.interaction.social.inbox.client.nakamaSvc 'Lấy client, session, realtime'
-  vnr.interaction.social.inbox.client.socialCenter -> vnr.interaction.social.inbox.client.inboxSvc 'Nghe OnSummaryChanged, OnGiftReceived'
-  vnr.interaction.social.inbox.client.inboxSvc -> vnr.interaction.social.inbox.client.shopSub 'RefreshServerInventory sau claim'
-  vnr.interaction.social.inbox.client.inboxSvc -> vnr.interaction.social.inbox.client.snapshot 'LoadSnapshot sau claim'
-  vnr.interaction.social.inbox.client.debugMod -> vnr.interaction.social.inbox.client.inboxSvc 'Nghe OnInboxUpdated, OnActionFailed'
+  vnr.rtClient.interaction.social.inbox.ui -> vnr.rtClient.interaction.social.inbox.inboxSvc 'RefreshInbox, MarkRead, Claim, ClaimAll, Delete'
+  vnr.rtClient.interaction.social.inbox.ui -> vnr.rtClient.interaction.social.inbox.shopSub 'Mở popup tặng quà'
+  vnr.rtClient.interaction.social.inbox.inboxSvc -> vnr.rtClient.interaction.social.inbox.nakamaSvc 'Lấy client, session, realtime'
+  vnr.rtClient.interaction.social.inbox.socialCenter -> vnr.rtClient.interaction.social.inbox.inboxSvc 'Nghe OnSummaryChanged, OnGiftReceived'
+  vnr.rtClient.interaction.social.inbox.inboxSvc -> vnr.rtClient.interaction.social.inbox.shopSub 'RefreshServerInventory sau claim'
+  vnr.rtClient.interaction.social.inbox.inboxSvc -> vnr.rtClient.interaction.social.inbox.snapshot 'LoadSnapshot sau claim'
+  vnr.rtClient.interaction.social.inbox.debugMod -> vnr.rtClient.interaction.social.inbox.inboxSvc 'Nghe OnInboxUpdated, OnActionFailed'
 
   // ------------------------------------------------------- Client -> Server
 
-  vnr.interaction.social.inbox.client.inboxSvc -> vnr.interaction.social.inbox.nakama.api.rpc 'RPC inbox_*' {
+  vnr.rtClient.interaction.social.inbox.inboxSvc -> vnr.rtNakama.goPlugin.interaction.social.inbox.api.rpc 'RPC inbox_*' {
     technology 'HTTPS 7350'
   }
-  vnr.interaction.social.inbox.client.shopSub -> vnr.interaction.social.inbox.nakama.api.shop 'RPC shop_gift_check, shop_gift, shop_validate_iap' {
+  vnr.rtClient.interaction.social.inbox.shopSub -> vnr.rtNakama.goPlugin.interaction.social.inbox.api.shop 'RPC shop_gift_check, shop_gift, shop_validate_iap' {
     technology 'HTTPS 7350'
   }
-  vnr.interaction.social.inbox.client.debugMod -> vnr.interaction.social.inbox.nakama.api.debugRpc 'RPC prototype_debug_inbox_*' {
+  vnr.rtClient.interaction.social.inbox.debugMod -> vnr.rtNakama.goPlugin.interaction.social.inbox.api.debugRpc 'RPC prototype_debug_inbox_*' {
     technology 'HTTPS 7350'
   }
-  vnr.interaction.social.inbox.nakama.core.send -> vnr.interaction.social.inbox.client.nakamaSvc 'Notification 401 quà, 402 thư mới, 403 thay đổi' {
+  vnr.rtNakama.goPlugin.interaction.social.inbox.core.send -> vnr.rtClient.interaction.social.inbox.nakamaSvc 'Notification 401 quà, 402 thư mới, 403 thay đổi' {
     technology 'Realtime socket'
   }
-  vnr.interaction.social.inbox.adminUi -> vnr.interaction.social.inbox.nakama.api.console 'REST /v2/console/hiro/inbox/*' {
+  vnr.rtNakama.nkConsole.inboxAdminUi -> vnr.rtNakama.goPlugin.interaction.social.inbox.api.console 'REST /v2/console/hiro/inbox/*' {
     technology 'HTTPS 7351 · console auth'
   }
 
   // ------------------------------------------------------- Server nội bộ
   // Cổng vào -> lõi
 
-  vnr.interaction.social.inbox.nakama.api.rpc -> vnr.interaction.social.inbox.nakama.core.broadcast 'syncGlobalMails'
-  vnr.interaction.social.inbox.nakama.api.rpc -> vnr.interaction.social.inbox.nakama.core.store 'list / summary / read / delete'
-  vnr.interaction.social.inbox.nakama.api.rpc -> vnr.interaction.social.inbox.nakama.core.claim 'claimMails'
-  vnr.interaction.social.inbox.nakama.api.shop -> vnr.interaction.social.inbox.nakama.core.send 'sendGiftMailAtomic(WithCurrency)'
-  vnr.interaction.social.inbox.nakama.api.shop -> vnr.interaction.social.inbox.nakama.core.store 'hasPendingGiftFor, countInboxMails'
-  vnr.interaction.social.inbox.nakama.api.console -> vnr.interaction.social.inbox.nakama.core.send 'sendMailBulk'
-  vnr.interaction.social.inbox.nakama.api.console -> vnr.interaction.social.inbox.nakama.core.broadcast 'Tạo / kết thúc broadcast'
-  vnr.interaction.social.inbox.nakama.api.adminRpc -> vnr.interaction.social.inbox.nakama.core.send 'SendMail'
-  vnr.interaction.social.inbox.nakama.api.adminRpc -> vnr.interaction.social.inbox.nakama.core.broadcast 'Broadcast / revoke'
-  vnr.interaction.social.inbox.nakama.api.debugRpc -> vnr.interaction.social.inbox.nakama.core.send 'SendMail, quà thử'
-  vnr.interaction.social.inbox.nakama.api.debugRpc -> vnr.interaction.social.inbox.nakama.core.broadcast 'Broadcast thử'
+  vnr.rtNakama.goPlugin.interaction.social.inbox.api.rpc -> vnr.rtNakama.goPlugin.interaction.social.inbox.core.broadcast 'syncGlobalMails'
+  vnr.rtNakama.goPlugin.interaction.social.inbox.api.rpc -> vnr.rtNakama.goPlugin.interaction.social.inbox.core.store 'list / summary / read / delete'
+  vnr.rtNakama.goPlugin.interaction.social.inbox.api.rpc -> vnr.rtNakama.goPlugin.interaction.social.inbox.core.claim 'claimMails'
+  vnr.rtNakama.goPlugin.interaction.social.inbox.api.shop -> vnr.rtNakama.goPlugin.interaction.social.inbox.core.send 'sendGiftMailAtomic(WithCurrency)'
+  vnr.rtNakama.goPlugin.interaction.social.inbox.api.shop -> vnr.rtNakama.goPlugin.interaction.social.inbox.core.store 'hasPendingGiftFor, countInboxMails'
+  vnr.rtNakama.goPlugin.interaction.social.inbox.api.console -> vnr.rtNakama.goPlugin.interaction.social.inbox.core.send 'sendMailBulk'
+  vnr.rtNakama.goPlugin.interaction.social.inbox.api.console -> vnr.rtNakama.goPlugin.interaction.social.inbox.core.broadcast 'Tạo / kết thúc broadcast'
+  vnr.rtNakama.goPlugin.interaction.social.inbox.api.adminRpc -> vnr.rtNakama.goPlugin.interaction.social.inbox.core.send 'SendMail'
+  vnr.rtNakama.goPlugin.interaction.social.inbox.api.adminRpc -> vnr.rtNakama.goPlugin.interaction.social.inbox.core.broadcast 'Broadcast / revoke'
+  vnr.rtNakama.goPlugin.interaction.social.inbox.api.debugRpc -> vnr.rtNakama.goPlugin.interaction.social.inbox.core.send 'SendMail, quà thử'
+  vnr.rtNakama.goPlugin.interaction.social.inbox.api.debugRpc -> vnr.rtNakama.goPlugin.interaction.social.inbox.core.broadcast 'Broadcast thử'
   // Console, Admin RPC, Debug RPC đều đọc / ghi cấu hình
-  vnr.interaction.social.inbox.nakama.api.console -> vnr.interaction.social.inbox.nakama.core.config 'Đọc / ghi cấu hình'
-  vnr.interaction.social.inbox.nakama.api.adminRpc -> vnr.interaction.social.inbox.nakama.core.config 'Đọc / ghi cấu hình'
-  vnr.interaction.social.inbox.nakama.api.debugRpc -> vnr.interaction.social.inbox.nakama.core.config 'Đọc / ghi cấu hình'
+  vnr.rtNakama.goPlugin.interaction.social.inbox.api.console -> vnr.rtNakama.goPlugin.interaction.social.inbox.core.config 'Đọc / ghi cấu hình'
+  vnr.rtNakama.goPlugin.interaction.social.inbox.api.adminRpc -> vnr.rtNakama.goPlugin.interaction.social.inbox.core.config 'Đọc / ghi cấu hình'
+  vnr.rtNakama.goPlugin.interaction.social.inbox.api.debugRpc -> vnr.rtNakama.goPlugin.interaction.social.inbox.core.config 'Đọc / ghi cấu hình'
 
   // Trong lõi
-  vnr.interaction.social.inbox.nakama.core.broadcast -> vnr.interaction.social.inbox.nakama.core.send 'SendMail idempotent (global_<gid>_<userId>)'
-  vnr.interaction.social.inbox.nakama.core.send -> vnr.interaction.social.inbox.nakama.core.config 'Hạn thư, maxMails'
-  vnr.interaction.social.inbox.nakama.core.send -> vnr.interaction.social.inbox.nakama.core.store 'countInboxMails'
-  vnr.interaction.social.inbox.nakama.core.claim -> vnr.interaction.social.inbox.nakama.core.store 'readMails / loadActiveMails'
-  vnr.interaction.social.inbox.nakama.core.claim -> vnr.interaction.social.inbox.nakama.core.comp 'Đồ trùng -> Cash'
-  vnr.interaction.social.inbox.nakama.core.claim -> vnr.interaction.social.inbox.nakama.core.send 'notifyInboxChanged (403)'
+  vnr.rtNakama.goPlugin.interaction.social.inbox.core.broadcast -> vnr.rtNakama.goPlugin.interaction.social.inbox.core.send 'SendMail idempotent (global_<gid>_<userId>)'
+  vnr.rtNakama.goPlugin.interaction.social.inbox.core.send -> vnr.rtNakama.goPlugin.interaction.social.inbox.core.config 'Hạn thư, maxMails'
+  vnr.rtNakama.goPlugin.interaction.social.inbox.core.send -> vnr.rtNakama.goPlugin.interaction.social.inbox.core.store 'countInboxMails'
+  vnr.rtNakama.goPlugin.interaction.social.inbox.core.claim -> vnr.rtNakama.goPlugin.interaction.social.inbox.core.store 'readMails / loadActiveMails'
+  vnr.rtNakama.goPlugin.interaction.social.inbox.core.claim -> vnr.rtNakama.goPlugin.interaction.social.inbox.core.comp 'Đồ trùng -> Cash'
+  vnr.rtNakama.goPlugin.interaction.social.inbox.core.claim -> vnr.rtNakama.goPlugin.interaction.social.inbox.core.send 'notifyInboxChanged (403)'
 
   // Lõi / Shop -> tính năng khác
-  vnr.interaction.social.inbox.nakama.api.shop -> vnr.interaction.social.inbox.nakama.deps.social 'resolveGiftRecipient: bạn bè, không bị chặn'
-  vnr.interaction.social.inbox.nakama.api.shop -> vnr.interaction.social.inbox.nakama.deps.catalog 'Giá, contents'
-  vnr.interaction.social.inbox.nakama.core.claim -> vnr.interaction.social.inbox.nakama.deps.inventory 'loadPlayerInventory, addItemToInventory'
-  vnr.interaction.social.inbox.nakama.core.claim -> vnr.interaction.social.inbox.nakama.deps.catalog 'Bundle -> contents'
-  vnr.interaction.social.inbox.nakama.core.claim -> vnr.interaction.social.inbox.nakama.deps.wallet 'Changeset cash / coin'
-  vnr.interaction.social.inbox.nakama.core.comp -> vnr.interaction.social.inbox.nakama.deps.catalog 'Rarity, giá Shop'
+  vnr.rtNakama.goPlugin.interaction.social.inbox.api.shop -> vnr.rtNakama.goPlugin.interaction.social.inbox.deps.social 'resolveGiftRecipient: bạn bè, không bị chặn'
+  vnr.rtNakama.goPlugin.interaction.social.inbox.api.shop -> vnr.rtNakama.goPlugin.interaction.social.inbox.deps.catalog 'Giá, contents'
+  vnr.rtNakama.goPlugin.interaction.social.inbox.core.claim -> vnr.rtNakama.goPlugin.interaction.social.inbox.deps.inventory 'loadPlayerInventory, addItemToInventory'
+  vnr.rtNakama.goPlugin.interaction.social.inbox.core.claim -> vnr.rtNakama.goPlugin.interaction.social.inbox.deps.catalog 'Bundle -> contents'
+  vnr.rtNakama.goPlugin.interaction.social.inbox.core.claim -> vnr.rtNakama.goPlugin.interaction.social.inbox.deps.wallet 'Changeset cash / coin'
+  vnr.rtNakama.goPlugin.interaction.social.inbox.core.comp -> vnr.rtNakama.goPlugin.interaction.social.inbox.deps.catalog 'Rarity, giá Shop'
 
   // ------------------------------------------------------- IAP
 
-  vnr.interaction.social.inbox.nakama.api.shop -> iap.googlePlay 'Validate purchase (quà IAP)' {
+  vnr.rtNakama.goPlugin.interaction.social.inbox.api.shop -> iap.googlePlay 'Validate purchase (quà IAP)' {
     technology 'HTTPS'
   }
-  vnr.interaction.social.inbox.nakama.api.shop -> iap.appStore 'Chưa làm (TODO trong shop.go)' {
+  vnr.rtNakama.goPlugin.interaction.social.inbox.api.shop -> iap.appStore 'Chưa làm (TODO trong shop.go)' {
     technology 'HTTPS'
     style {
       line dotted
@@ -226,31 +217,31 @@ model {
 
   // ------------------------------------------------------- Server -> DB
 
-  vnr.interaction.social.inbox.nakama.core.store -> vnr.interaction.social.inbox.db 'Storage collection inbox' {
+  vnr.rtNakama.goPlugin.interaction.social.inbox.core.store -> vnr.rtPostgres.inboxData 'Storage collection inbox' {
     technology 'SQL'
   }
-  vnr.interaction.social.inbox.nakama.core.send -> vnr.interaction.social.inbox.db 'Ghi mail; MultiUpdate mail + trừ ví người tặng' {
+  vnr.rtNakama.goPlugin.interaction.social.inbox.core.send -> vnr.rtPostgres.inboxData 'Ghi mail; MultiUpdate mail + trừ ví người tặng' {
     technology 'SQL'
   }
-  vnr.interaction.social.inbox.nakama.core.claim -> vnr.interaction.social.inbox.db 'MultiUpdate mail + inventory + wallet' {
+  vnr.rtNakama.goPlugin.interaction.social.inbox.core.claim -> vnr.rtPostgres.inboxData 'MultiUpdate mail + inventory + wallet' {
     technology 'SQL'
   }
-  vnr.interaction.social.inbox.nakama.core.broadcast -> vnr.interaction.social.inbox.db 'inbox_global, inbox_meta' {
+  vnr.rtNakama.goPlugin.interaction.social.inbox.core.broadcast -> vnr.rtPostgres.inboxData 'inbox_global, inbox_meta' {
     technology 'SQL'
   }
-  vnr.interaction.social.inbox.nakama.core.config -> vnr.interaction.social.inbox.db 'inbox_config' {
+  vnr.rtNakama.goPlugin.interaction.social.inbox.core.config -> vnr.rtPostgres.inboxData 'inbox_config' {
     technology 'SQL'
   }
-  vnr.interaction.social.inbox.nakama.api.console -> vnr.interaction.social.inbox.db 'SQL thống kê, templates, audit' {
+  vnr.rtNakama.goPlugin.interaction.social.inbox.api.console -> vnr.rtPostgres.inboxData 'SQL thống kê, templates, audit' {
     technology 'SQL'
   }
-  vnr.interaction.social.inbox.nakama.deps.social -> vnr.interaction.social.inbox.db 'user_edge' {
+  vnr.rtNakama.goPlugin.interaction.social.inbox.deps.social -> vnr.rtPostgres.inboxData 'user_edge' {
     technology 'SQL'
   }
-  vnr.interaction.social.inbox.nakama.deps.inventory -> vnr.interaction.social.inbox.db 'inventory' {
+  vnr.rtNakama.goPlugin.interaction.social.inbox.deps.inventory -> vnr.rtPostgres.inboxData 'inventory' {
     technology 'SQL'
   }
-  vnr.interaction.social.inbox.nakama.deps.wallet -> vnr.interaction.social.inbox.db 'users.wallet' {
+  vnr.rtNakama.goPlugin.interaction.social.inbox.deps.wallet -> vnr.rtPostgres.inboxData 'users.wallet' {
     technology 'SQL'
   }
 }
@@ -258,80 +249,80 @@ model {
 views {
 
   // Scoped view của Inbox: bấm vào node Inbox từ C3 tổng sẽ drill-down trực tiếp vào đây.
-  view c3Inbox of vnr.interaction.social.inbox {
+  view c3Inbox of vnr.rtClient.interaction.social.inbox {
     title 'C3 · Inbox (Game Client · Nakama Server · Admin Console · PostgreSQL)'
     include
-      vnr.interaction.social.inbox.client,
-      vnr.interaction.social.inbox.client.*,
-      vnr.interaction.social.inbox.nakama,
-      vnr.interaction.social.inbox.nakama.api,
-      vnr.interaction.social.inbox.nakama.core,
-      vnr.interaction.social.inbox.nakama.deps,
-      vnr.interaction.social.inbox.adminUi,
-      vnr.interaction.social.inbox.db,
+      vnr.rtClient.interaction.social.inbox,
+      vnr.rtClient.interaction.social.inbox.*,
+      vnr.rtNakama.goPlugin.interaction.social.inbox,
+      vnr.rtNakama.goPlugin.interaction.social.inbox.api,
+      vnr.rtNakama.goPlugin.interaction.social.inbox.core,
+      vnr.rtNakama.goPlugin.interaction.social.inbox.deps,
+      vnr.rtNakama.nkConsole.inboxAdminUi,
+      vnr.rtPostgres.inboxData,
       user,
       admin,
       iap
     autoLayout LeftRight
   }
 
-  view c3InboxClient of vnr.interaction.social.inbox.client {
+  view c3InboxClient of vnr.rtClient.interaction.social.inbox {
     title 'C3 · Inbox / Game Client (xám = subsystem của tính năng khác)'
     include *
-    include vnr.interaction.social.inbox.nakama
+    include vnr.rtNakama.goPlugin.interaction.social.inbox
     autoLayout LeftRight
   }
 
-  view c3InboxApi of vnr.interaction.social.inbox.nakama.api {
+  view c3InboxApi of vnr.rtNakama.goPlugin.interaction.social.inbox.api {
     title 'C3 · Inbox / Nakama Server — Cổng vào'
     include
-      vnr.interaction.social.inbox.nakama.api.*,
-      vnr.interaction.social.inbox.client,
-      vnr.interaction.social.inbox.adminUi,
+      vnr.rtNakama.goPlugin.interaction.social.inbox.api.*,
+      vnr.rtClient.interaction.social.inbox,
+      vnr.rtNakama.nkConsole.inboxAdminUi,
       admin,
-      vnr.interaction.social.inbox.nakama.core,
-      vnr.interaction.social.inbox.nakama.deps,
+      vnr.rtNakama.goPlugin.interaction.social.inbox.core,
+      vnr.rtNakama.goPlugin.interaction.social.inbox.deps,
       iap.googlePlay,
       iap.appStore
-    exclude * -> vnr.interaction.social.inbox.db
+    exclude * -> vnr.rtPostgres.inboxData
     rank same {
-      vnr.interaction.social.inbox.nakama.api.rpc,
-      vnr.interaction.social.inbox.nakama.api.shop,
-      vnr.interaction.social.inbox.nakama.api.console,
-      vnr.interaction.social.inbox.nakama.api.adminRpc,
-      vnr.interaction.social.inbox.nakama.api.debugRpc
+      vnr.rtNakama.goPlugin.interaction.social.inbox.api.rpc,
+      vnr.rtNakama.goPlugin.interaction.social.inbox.api.shop,
+      vnr.rtNakama.goPlugin.interaction.social.inbox.api.console,
+      vnr.rtNakama.goPlugin.interaction.social.inbox.api.adminRpc,
+      vnr.rtNakama.goPlugin.interaction.social.inbox.api.debugRpc
     }
     autoLayout LeftRight
   }
 
-  view c3InboxCore of vnr.interaction.social.inbox.nakama.core {
+  view c3InboxCore of vnr.rtNakama.goPlugin.interaction.social.inbox.core {
     title 'C3 · Inbox / Nakama Server — Lõi Inbox'
     include
-      vnr.interaction.social.inbox.nakama.core.*,
-      vnr.interaction.social.inbox.nakama.api,
-      vnr.interaction.social.inbox.nakama.deps,
-      vnr.interaction.social.inbox.client,
-      vnr.interaction.social.inbox.db
-    exclude vnr.interaction.social.inbox.nakama.api -> vnr.interaction.social.inbox.db
+      vnr.rtNakama.goPlugin.interaction.social.inbox.core.*,
+      vnr.rtNakama.goPlugin.interaction.social.inbox.api,
+      vnr.rtNakama.goPlugin.interaction.social.inbox.deps,
+      vnr.rtClient.interaction.social.inbox,
+      vnr.rtPostgres.inboxData
+    exclude vnr.rtNakama.goPlugin.interaction.social.inbox.api -> vnr.rtPostgres.inboxData
     autoLayout TopBottom
   }
 
-  view c3InboxDeps of vnr.interaction.social.inbox.nakama.deps {
+  view c3InboxDeps of vnr.rtNakama.goPlugin.interaction.social.inbox.deps {
     title 'C3 · Inbox / Nakama Server — Tính năng khác Inbox dùng'
     include
-      vnr.interaction.social.inbox.nakama.deps.*,
-      vnr.interaction.social.inbox.nakama.api,
-      vnr.interaction.social.inbox.nakama.core,
-      vnr.interaction.social.inbox.db
+      vnr.rtNakama.goPlugin.interaction.social.inbox.deps.*,
+      vnr.rtNakama.goPlugin.interaction.social.inbox.api,
+      vnr.rtNakama.goPlugin.interaction.social.inbox.core,
+      vnr.rtPostgres.inboxData
     exclude
-      vnr.interaction.social.inbox.nakama.api -> vnr.interaction.social.inbox.db,
-      vnr.interaction.social.inbox.nakama.core -> vnr.interaction.social.inbox.db
-    rank same { vnr.interaction.social.inbox.nakama.api, vnr.interaction.social.inbox.nakama.core }
+      vnr.rtNakama.goPlugin.interaction.social.inbox.api -> vnr.rtPostgres.inboxData,
+      vnr.rtNakama.goPlugin.interaction.social.inbox.core -> vnr.rtPostgres.inboxData
+    rank same { vnr.rtNakama.goPlugin.interaction.social.inbox.api, vnr.rtNakama.goPlugin.interaction.social.inbox.core }
     rank same {
-      vnr.interaction.social.inbox.nakama.deps.social,
-      vnr.interaction.social.inbox.nakama.deps.inventory,
-      vnr.interaction.social.inbox.nakama.deps.wallet,
-      vnr.interaction.social.inbox.nakama.deps.catalog
+      vnr.rtNakama.goPlugin.interaction.social.inbox.deps.social,
+      vnr.rtNakama.goPlugin.interaction.social.inbox.deps.inventory,
+      vnr.rtNakama.goPlugin.interaction.social.inbox.deps.wallet,
+      vnr.rtNakama.goPlugin.interaction.social.inbox.deps.catalog
     }
     autoLayout LeftRight
   }

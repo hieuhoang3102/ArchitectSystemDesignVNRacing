@@ -1,6 +1,18 @@
 // Đặc tả các loại phần tử dùng chung cho toàn bộ mô hình C4 của VNRacing.
 
 specification {
+  // Deployment: nơi các runtime C2 thực sự chạy.
+  deploymentNode environment {
+    style {
+      color gray
+    }
+  }
+  deploymentNode node {
+    style {
+      color slate
+    }
+  }
+
   element person {
     style {
       shape person
@@ -17,7 +29,7 @@ specification {
       color muted
     }
   }
-  // C2: 8 nhóm miền chính của hệ thống VNRacing.
+  // C3: 9 nhóm miền (cách chia logic bên trong các runtime C2).
   element domain {
     style {
       color blue
@@ -68,6 +80,14 @@ specification {
       color slate
       border dashed
       opacity 8%
+    }
+  }
+  // Nhóm component chạy chung tiến trình với container cha (vd. Go plugin trong Nakama).
+  element componentGroup {
+    style {
+      color indigo
+      border dashed
+      opacity 10%
     }
   }
   element component {

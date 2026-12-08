@@ -2,7 +2,7 @@
 // Nguồn: Source/PrototypeRacing/.../SettingSystem/* & GraphicsSettingsActor.
 
 model {
-  extend vnr.offlineMode.inMatch.setting {
+  extend vnr.rtClient.offlineMode.inMatch.setting {
     ui = component 'WF_Setting & WBP_CarSettings' {
       technology 'WidgetBlueprint · UMG'
       description 'WF_Setting, WBP_CarSettings, WBP_CarSetting, WF_Toggle_Camera — giao diện cài đặt điều khiển, đồ hoạ & âm lượng.'
@@ -25,23 +25,24 @@ model {
     }
   }
 
-  user -> vnr.offlineMode.inMatch.setting.ui 'Chỉnh điều khiển, đồ hoạ, âm lượng, ngôn ngữ, AutoUpdateGraphic'
-  vnr.offlineMode.inMatch.setting.ui -> vnr.offlineMode.inMatch.setting.settingSub 'Cập nhật & lưu cài đặt'
-  vnr.offlineMode.inMatch.setting.settingSub -> vnr.offlineMode.inMatch.setting.tierPolicy 'Kiểm tra / clamp profile & FPS theo thiết bị'
-  vnr.offlineMode.inMatch.setting.settingSub -> vnr.offlineMode.inMatch.setting.gfxActor 'Gửi lệnh console đồ hoạ'
-  vnr.offlineMode.inMatch.setting.settingSub -> vnr.offlineMode.inMatch.setting.devSave 'Lưu / tải slot GameSettings'
+
+  user -> vnr.rtClient.offlineMode.inMatch.setting.ui 'Chỉnh điều khiển, đồ hoạ, âm lượng, ngôn ngữ, AutoUpdateGraphic'
+  vnr.rtClient.offlineMode.inMatch.setting.ui -> vnr.rtClient.offlineMode.inMatch.setting.settingSub 'Cập nhật & lưu cài đặt'
+  vnr.rtClient.offlineMode.inMatch.setting.settingSub -> vnr.rtClient.offlineMode.inMatch.setting.tierPolicy 'Kiểm tra / clamp profile & FPS theo thiết bị'
+  vnr.rtClient.offlineMode.inMatch.setting.settingSub -> vnr.rtClient.offlineMode.inMatch.setting.gfxActor 'Gửi lệnh console đồ hoạ'
+  vnr.rtClient.offlineMode.inMatch.setting.settingSub -> vnr.rtClient.offlineMode.inMatch.setting.devSave 'Lưu / tải slot GameSettings'
 }
 
 views {
-  view c3Setting of vnr.offlineMode.inMatch.setting {
+  view c3Setting of vnr.rtClient.offlineMode.inMatch.setting {
     title 'C3 · In-Match / Setting System & Graphic Tier Policy'
     include
       user,
-      vnr.offlineMode.inMatch.setting.ui,
-      vnr.offlineMode.inMatch.setting.settingSub,
-      vnr.offlineMode.inMatch.setting.tierPolicy,
-      vnr.offlineMode.inMatch.setting.gfxActor,
-      vnr.offlineMode.inMatch.setting.devSave
+      vnr.rtClient.offlineMode.inMatch.setting.ui,
+      vnr.rtClient.offlineMode.inMatch.setting.settingSub,
+      vnr.rtClient.offlineMode.inMatch.setting.tierPolicy,
+      vnr.rtClient.offlineMode.inMatch.setting.gfxActor,
+      vnr.rtClient.offlineMode.inMatch.setting.devSave
     autoLayout LeftRight
   }
 }

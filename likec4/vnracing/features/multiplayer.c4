@@ -4,116 +4,105 @@
 //        matchmaking_range_tree.go, predict.go, main.go (handoffMatch, Edgegap, results).
 
 model {
-  extend vnr.onlineMode.multiplayer {
-    client = mobile 'Game Client (UE5)' {
-      technology 'C++ · Lobby / Match / Multiplayer UI'
-      description 'Quản lý Private Lobby, Quick Match, ClientTravel vào Dedicated Server và Predict.'
-
-      mpUi = component 'Multiplayer UI & Showroom (WBP_*)' {
-        technology 'WF_MatchMaking_Multiplayer · WBP_LobbyMatch · WBP_QuickMatch · GM_MultiplayerLobby'
-        description 'WBP_Multiplayer_Lobby, WBP_SelectTrack_Multiplayer, WBP_InviteFriendMultiplayer, WBP_PlayerDisconnect & AQMShowroomDirector.'
-      }
-      lobbySvc = component 'ULobbyServiceSubsystem' {
-        technology 'GameInstanceSubsystem · C++'
-        description 'Create/Join/Leave/Invite/Ready/Kick/TransferHost/SelectTrack; nghe notify 201..208.'
-      }
-      matchSvc = component 'UMatchServiceSubsystem' {
-        technology 'GameInstanceSubsystem · C++'
-        description 'Join/LeaveQuickMatchRoom, JoinHandoffMatch, SendPredictRequest, ClientTravel khi nhận opcode 1, RestoreQuickMatchRoom.'
-      }
-      controller = other 'ARacingCarController' {
-        technology 'C++'
-        description 'Gọi SubmitMultiplayerResult khi end race & ClientTravel về ClientLobby khi nhận opcode 3.'
-      }
+  extend vnr.rtClient.onlineMode.multiplayer {
+    mpUi = component 'Multiplayer UI & Showroom (WBP_*)' {
+      technology 'WF_MatchMaking_Multiplayer · WBP_LobbyMatch · WBP_QuickMatch · GM_MultiplayerLobby'
+      description 'WBP_Multiplayer_Lobby, WBP_SelectTrack_Multiplayer, WBP_InviteFriendMultiplayer, WBP_PlayerDisconnect & AQMShowroomDirector.'
     }
-
-    ds = container 'UE5 Dedicated Server' {
-      technology 'Edgegap Container · PrototypeRacingServer'
-      description 'Phòng chờ xác thực token, travel vào map đua và báo kết quả về Nakama.'
-
-      waitingGm = component 'AMultiplayerWaitingRoomGameMode' {
-        technology 'FPlayerValidator · MultiplayerConnectionContract'
-        description 'Xác thực JoinToken/PlayerId/ClientProtocol, chờ đủ người hoặc 5s rồi ServerTravel(PR_TARGET_MAP).'
-      }
-      raceGm = component 'ARacingCarGameMode (Online)' {
-        technology 'ARaceTrackManager'
-        description 'Reclaim seat, fetch skin S2S (prototype_server_get_match_skins), gọi prototype_match_started / report_results.'
-      }
+    lobbySvc = component 'ULobbyServiceSubsystem' {
+      technology 'GameInstanceSubsystem · C++'
+      description 'Create/Join/Leave/Invite/Ready/Kick/TransferHost/SelectTrack; nghe notify 201..208.'
     }
-
-    nakama = container 'Nakama Server' {
-      technology 'Nakama 3.39 + Go runtime'
-      description 'Private Lobby, Quick Match Coordinator, Outbox Relay, Edgegap Handoff Broker và Predict.'
-
-      lobbyGo = component 'Private Lobby' {
-        technology 'lobby.go'
-        description '11 RPC prototype_*_lobby (lưu ý prototype_start_lobby chưa register), notify 201..208.'
-      }
-      qmGo = component 'Quick Match Coordinator' {
-        technology 'qm_rooms.go · matchmaking_coordinator.go · matchmaking_range_tree.go'
-        description 'Lease 15s (fence), RangeTree RP (300..1500), AI fill sau 10s, Outbox Relay 100ms, notify 220/222/1.'
-      }
-      brokerGo = component 'Handoff Broker & Match Results' {
-        technology 'main.go · prototype_edgegap_handoff'
-        description 'createHandoffMatch (opcode 1/2/3/4), allocateDedicatedServer, match_started, match_report_results, update_rp_result.'
-      }
-      predictGo = component 'Predict Hub' {
-        technology 'predict.go'
-        description 'prototype_predict / prototype_predict_snapshot (rate limit 5/10s, 15000 cash), notify 230.'
-      }
+    matchSvc = component 'UMatchServiceSubsystem' {
+      technology 'GameInstanceSubsystem · C++'
+      description 'Join/LeaveQuickMatchRoom, JoinHandoffMatch, SendPredictRequest, ClientTravel khi nhận opcode 1, RestoreQuickMatchRoom.'
     }
+    controller = other 'ARacingCarController' {
+      technology 'C++'
+      description 'Gọi SubmitMultiplayerResult khi end race & ClientTravel về ClientLobby khi nhận opcode 3.'
+    }
+  }
 
-    db = datastore 'PostgreSQL 16' {
+  extend vnr.rtDs {
+    waitingGm = component 'AMultiplayerWaitingRoomGameMode' {
+      technology 'FPlayerValidator · MultiplayerConnectionContract'
+      description 'Xác thực JoinToken/PlayerId/ClientProtocol, chờ đủ người hoặc 5s rồi ServerTravel(PR_TARGET_MAP).'
+    }
+    raceGm = component 'ARacingCarGameMode (Online)' {
+      technology 'ARaceTrackManager'
+      description 'Reclaim seat, fetch skin S2S (prototype_server_get_match_skins), gọi prototype_match_started / report_results.'
+    }
+  }
+  extend vnr.rtNakama.goPlugin.onlineMode.multiplayer {
+    lobbyGo = component 'Private Lobby' {
+      technology 'lobby.go'
+      description '11 RPC prototype_*_lobby (lưu ý prototype_start_lobby chưa register), notify 201..208.'
+    }
+    qmGo = component 'Quick Match Coordinator' {
+      technology 'qm_rooms.go · matchmaking_coordinator.go · matchmaking_range_tree.go'
+      description 'Lease 15s (fence), RangeTree RP (300..1500), AI fill sau 10s, Outbox Relay 100ms, notify 220/222/1.'
+    }
+    brokerGo = component 'Handoff Broker & Match Results' {
+      technology 'main.go · prototype_edgegap_handoff'
+      description 'createHandoffMatch (opcode 1/2/3/4), allocateDedicatedServer, match_started, match_report_results, update_rp_result.'
+    }
+    predictGo = component 'Predict Hub' {
+      technology 'predict.go'
+      description 'prototype_predict / prototype_predict_snapshot (rate limit 5/10s, 15000 cash), notify 230.'
+    }
+  }
+  extend vnr.rtPostgres {
+    multiplayerData = datastore 'Storage · multiplayer' {
       technology 'Nakama DB + 001_quick_match_coordinator.sql'
       description '8 bảng qm_* (qm_room, qm_membership, qm_outbox, qm_queue_lease...), storage lobbies, matches, race_history, race_map_pool.'
     }
   }
 
-  user -> vnr.onlineMode.multiplayer.client.mpUi 'Tạo Lobby, tìm trận Quick Match, đặt Predict'
-  vnr.onlineMode.multiplayer.client.mpUi -> vnr.onlineMode.multiplayer.client.lobbySvc 'Create / Join / Ready / Invite'
-  vnr.onlineMode.multiplayer.client.mpUi -> vnr.onlineMode.multiplayer.client.matchSvc 'JoinQuickMatchRoom / SendPredictRequest'
+  user -> vnr.rtClient.onlineMode.multiplayer.mpUi 'Tạo Lobby, tìm trận Quick Match, đặt Predict'
+  vnr.rtClient.onlineMode.multiplayer.mpUi -> vnr.rtClient.onlineMode.multiplayer.lobbySvc 'Create / Join / Ready / Invite'
+  vnr.rtClient.onlineMode.multiplayer.mpUi -> vnr.rtClient.onlineMode.multiplayer.matchSvc 'JoinQuickMatchRoom / SendPredictRequest'
 
-  vnr.onlineMode.multiplayer.client.lobbySvc -> vnr.onlineMode.multiplayer.nakama.lobbyGo 'RPC prototype_*_lobby'
-  vnr.onlineMode.multiplayer.nakama.lobbyGo -> vnr.onlineMode.multiplayer.client.lobbySvc 'Realtime Notify 201..208'
-  vnr.onlineMode.multiplayer.nakama.lobbyGo -> vnr.onlineMode.multiplayer.nakama.brokerGo 'startHandoffMatch khi full ready'
+  vnr.rtClient.onlineMode.multiplayer.lobbySvc -> vnr.rtNakama.goPlugin.onlineMode.multiplayer.lobbyGo 'RPC prototype_*_lobby'
+  vnr.rtNakama.goPlugin.onlineMode.multiplayer.lobbyGo -> vnr.rtClient.onlineMode.multiplayer.lobbySvc 'Realtime Notify 201..208'
+  vnr.rtNakama.goPlugin.onlineMode.multiplayer.lobbyGo -> vnr.rtNakama.goPlugin.onlineMode.multiplayer.brokerGo 'startHandoffMatch khi full ready'
 
-  vnr.onlineMode.multiplayer.client.matchSvc -> vnr.onlineMode.multiplayer.nakama.qmGo 'RPC prototype_qm_join / leave / waiting_roster'
-  vnr.onlineMode.multiplayer.nakama.qmGo -> vnr.onlineMode.multiplayer.client.matchSvc 'Notify 220 / 222 / 1 (Outbox)'
-  vnr.onlineMode.multiplayer.nakama.qmGo -> vnr.onlineMode.multiplayer.nakama.brokerGo 'commitWaitingRoomMatch -> startHandoffMatch'
+  vnr.rtClient.onlineMode.multiplayer.matchSvc -> vnr.rtNakama.goPlugin.onlineMode.multiplayer.qmGo 'RPC prototype_qm_join / leave / waiting_roster'
+  vnr.rtNakama.goPlugin.onlineMode.multiplayer.qmGo -> vnr.rtClient.onlineMode.multiplayer.matchSvc 'Notify 220 / 222 / 1 (Outbox)'
+  vnr.rtNakama.goPlugin.onlineMode.multiplayer.qmGo -> vnr.rtNakama.goPlugin.onlineMode.multiplayer.brokerGo 'commitWaitingRoomMatch -> startHandoffMatch'
 
-  vnr.onlineMode.multiplayer.client.matchSvc -> vnr.onlineMode.multiplayer.nakama.predictGo 'RPC prototype_predict / snapshot'
-  vnr.onlineMode.multiplayer.nakama.predictGo -> vnr.onlineMode.multiplayer.client.matchSvc 'Realtime Notify 230'
+  vnr.rtClient.onlineMode.multiplayer.matchSvc -> vnr.rtNakama.goPlugin.onlineMode.multiplayer.predictGo 'RPC prototype_predict / snapshot'
+  vnr.rtNakama.goPlugin.onlineMode.multiplayer.predictGo -> vnr.rtClient.onlineMode.multiplayer.matchSvc 'Realtime Notify 230'
 
-  vnr.onlineMode.multiplayer.client.matchSvc -> vnr.onlineMode.multiplayer.nakama.brokerGo 'JoinHandoffMatch prototype_edgegap_handoff'
-  vnr.onlineMode.multiplayer.nakama.brokerGo -> vnr.onlineMode.multiplayer.client.matchSvc 'MatchData Opcode 1 (Ready) / 2 / 3 / 4'
-  vnr.onlineMode.multiplayer.nakama.brokerGo -> edgegap 'POST /v2/deployments & GET /v1/status/{id}'
-  edgegap -> vnr.onlineMode.multiplayer.ds.waitingGm 'Khởi chạy container với PR_* env vars'
+  vnr.rtClient.onlineMode.multiplayer.matchSvc -> vnr.rtNakama.goPlugin.onlineMode.multiplayer.brokerGo 'JoinHandoffMatch prototype_edgegap_handoff'
+  vnr.rtNakama.goPlugin.onlineMode.multiplayer.brokerGo -> vnr.rtClient.onlineMode.multiplayer.matchSvc 'MatchData Opcode 1 (Ready) / 2 / 3 / 4'
+  vnr.rtNakama.goPlugin.onlineMode.multiplayer.brokerGo -> edgegap 'POST /v2/deployments & GET /v1/status/{id}'
+  edgegap -> vnr.rtDs.waitingGm 'Khởi chạy container với PR_* env vars'
 
-  vnr.onlineMode.multiplayer.client.matchSvc -> vnr.onlineMode.multiplayer.ds.waitingGm 'ClientTravel (?JoinToken & PlayerId)'
-  vnr.onlineMode.multiplayer.ds.waitingGm -> vnr.onlineMode.multiplayer.ds.raceGm 'ServerTravel(PR_TARGET_MAP)'
-  vnr.onlineMode.multiplayer.ds.raceGm -> vnr.onlineMode.multiplayer.nakama.brokerGo 'S2S match_started & match_report_results'
-  vnr.onlineMode.multiplayer.ds.raceGm -> vnr.onlineMode.multiplayer.nakama.predictGo 'closePredictMatch khi vào đua'
-  vnr.onlineMode.multiplayer.ds.raceGm -> vnr.onlineMode.multiplayer.client.controller 'Client RPC HandleRaceEnded'
-  vnr.onlineMode.multiplayer.client.controller -> vnr.onlineMode.multiplayer.nakama.brokerGo 'RPC prototype_update_rp_result'
+  vnr.rtClient.onlineMode.multiplayer.matchSvc -> vnr.rtDs.waitingGm 'ClientTravel (?JoinToken & PlayerId)'
+  vnr.rtDs.waitingGm -> vnr.rtDs.raceGm 'ServerTravel(PR_TARGET_MAP)'
+  vnr.rtDs.raceGm -> vnr.rtNakama.goPlugin.onlineMode.multiplayer.brokerGo 'S2S match_started & match_report_results'
+  vnr.rtDs.raceGm -> vnr.rtNakama.goPlugin.onlineMode.multiplayer.predictGo 'closePredictMatch khi vào đua'
+  vnr.rtDs.raceGm -> vnr.rtClient.onlineMode.multiplayer.controller 'Client RPC HandleRaceEnded'
+  vnr.rtClient.onlineMode.multiplayer.controller -> vnr.rtNakama.goPlugin.onlineMode.multiplayer.brokerGo 'RPC prototype_update_rp_result'
 
-  vnr.onlineMode.multiplayer.nakama.lobbyGo -> vnr.onlineMode.multiplayer.db 'prototype_racing_lobbies'
-  vnr.onlineMode.multiplayer.nakama.qmGo -> vnr.onlineMode.multiplayer.db 'SQL qm_room, qm_membership, qm_outbox, qm_queue_lease'
-  vnr.onlineMode.multiplayer.nakama.brokerGo -> vnr.onlineMode.multiplayer.db 'prototype_racing_matches, race_history, rp'
+  vnr.rtNakama.goPlugin.onlineMode.multiplayer.lobbyGo -> vnr.rtPostgres.multiplayerData 'prototype_racing_lobbies'
+  vnr.rtNakama.goPlugin.onlineMode.multiplayer.qmGo -> vnr.rtPostgres.multiplayerData 'SQL qm_room, qm_membership, qm_outbox, qm_queue_lease'
+  vnr.rtNakama.goPlugin.onlineMode.multiplayer.brokerGo -> vnr.rtPostgres.multiplayerData 'prototype_racing_matches, race_history, rp'
 }
 
 views {
-  view c3Multiplayer of vnr.onlineMode.multiplayer {
+  view c3Multiplayer of vnr.rtClient.onlineMode.multiplayer {
     title 'C3 · Online Mode / Multiplayer (Lobby, Quick Match, Edgegap, Dedicated Server)'
     include
       user,
       edgegap,
-      vnr.onlineMode.multiplayer.client,
-      vnr.onlineMode.multiplayer.client.*,
-      vnr.onlineMode.multiplayer.ds,
-      vnr.onlineMode.multiplayer.ds.*,
-      vnr.onlineMode.multiplayer.nakama,
-      vnr.onlineMode.multiplayer.nakama.*,
-      vnr.onlineMode.multiplayer.db
+      vnr.rtClient.onlineMode.multiplayer,
+      vnr.rtClient.onlineMode.multiplayer.*,
+      vnr.rtDs,
+      vnr.rtDs.*,
+      vnr.rtNakama.goPlugin.onlineMode.multiplayer,
+      vnr.rtNakama.goPlugin.onlineMode.multiplayer.*,
+      vnr.rtPostgres.multiplayerData
     autoLayout LeftRight
   }
 }

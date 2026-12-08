@@ -8,14 +8,14 @@ Tài liệu kiến trúc tổng thể của **VNRacing (`PrototypeRacing`)** đi
 | Mức | Trang | Nội dung chính |
 |---|---|---|
 | C1 · Bối cảnh | [Kiến trúc hệ thống](/architecture/#c1--bối-cảnh) | Người chơi, Admin/LiveOps và 5 dịch vụ ngoài (`IAP`, `CDN`, `Social Auth`, `Edgegap`, `GameAnalytics`) |
-| C2 · Tổng hệ thống | [Kiến trúc hệ thống](/architecture/#c2--tổng-hệ-thống) | **9 nhóm miền tổng** của VNRacing (`Hạ tầng`, `Dữ liệu & Tài sản`, `Kinh tế`, `Trang bị`, `Tương tác`, `Offline`, `Online`, `Visual & Audio`, `QA/Debug/Tools`) |
-| C3 · Tổng quan & Drill-down | [Kiến trúc hệ thống](/architecture/#c3--tổng-quan-tính-năng) | Chỉ hiện đến module & vùng tính năng nhỏ; **bấm trực tiếp vào từng tính năng trên sơ đồ LikeC4** để mở chi tiết `SubSystem → Component` |
+| C2 · Runtime (Container) | [Kiến trúc hệ thống](/architecture/#c2--runtime-container) | **5 runtime chạy độc lập**: UE5 Game Client, UE5 Dedicated Server, Nakama Server (Core + Console + Go plugin + JS legacy), PostgreSQL, DailyRewardDashboard. Editor tách sang Dev Tools |
+| C3 · Nhóm miền & Drill-down | [Kiến trúc hệ thống](/architecture/#c3--game-client--nhóm-miền--tính-năng) | **9 nhóm miền** (`Hạ tầng`, `Dữ liệu & Tài sản`, `Kinh tế`, `Trang bị`, `Tương tác`, `Offline`, `Online`, `Visual & Audio`, `QA/Debug/Tools`) bọc module & vùng tính năng nhỏ; **bấm trực tiếp vào từng tính năng trên sơ đồ LikeC4** để mở chi tiết `SubSystem → Component` |
 | ERD · Dữ liệu tổng thể | [ERD — Dữ liệu tổng thể](/erd/) | Toàn bộ bảng gốc Nakama (`users`, `user_edge`, `leaderboard`), 8 bảng SQL Quick Match (`qm_*`) và tất cả Storage collection |
 | C4 · Theo từng tính năng | Sidebar **C4 · Tính năng (Features)** | **19 cụm tính năng** phủ kín toàn bộ dự án (`Class Diagram`, `Sequence Diagram` và `ERD` nếu có dữ liệu server) |
 
 ## Bản đồ 19 cụm tính năng (100% độ phủ dự án)
 
-| Miền (C2) | Tính năng | C4 · Code (Mermaid) |
+| Miền (C3) | Tính năng | C4 · Code (Mermaid) |
 |---|---|---|
 | 1. Hạ tầng | Auth & Session | [Class](/features/auth/class/) · [Sequence](/features/auth/sequence/) · [ERD](/features/auth/erd/) |
 | 1. Hạ tầng | Core Services & Event Bus | [Class](/features/core-services/class/) · [Sequence](/features/core-services/sequence/) |

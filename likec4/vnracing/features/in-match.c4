@@ -4,7 +4,7 @@
 //        BackendSubsystem/Progression/, RaceSessionSubsystem, MatchConfigSubsystem, TutorialSystem/, GameAnalyticsSubsystem.
 
 model {
-  extend vnr.offlineMode.inMatch {
+  extend vnr.rtClient.offlineMode.inMatch {
     raceCore = layer 'Điều phối trận đua (RaceMode)' {
       description 'ARacingCarGameMode, ARaceGameState, ARacingCarController, ARaceTrackManager, ARaceCheckpoint.'
 
@@ -21,7 +21,6 @@ model {
         description 'Chuyển phát Client RPC (Checkpoint, Lap, Ranking, RaceEnded) và điều khiển WBP_UI529_Race_HUD / WBP_UI527_Play_Countdown.'
       }
     }
-
     vehicle = layer 'Vật lý xe, NOS & Môi trường' {
       description 'Plugins/SimpleCarPhysics + ASimulatePhysicsCarWithCustom + SkillSystem + RampZone.'
 
@@ -42,7 +41,6 @@ model {
         description 'FOV/khoảng cách theo tốc độ, NOS 1-3, góc nghiêng điện thoại (bCameraPhoneSync).'
       }
     }
-
     support = layer 'AI, Cài đặt & Hướng dẫn' {
       description 'AISystem, SettingSystem, TutorialSystem.'
 
@@ -61,7 +59,8 @@ model {
     }
   }
 
-  extend vnr.offlineMode.progression {
+
+  extend vnr.rtClient.offlineMode.progression {
     center = component 'UProgressionCenterSubsystem & UI' {
       technology 'WBP_UI503_GameMode_VnTour_Selected · WBP_UI528_PlayResult · WBP_UI521_PlayRewards'
       description 'SetupRaceData (kiểm tra fuel), TravelToCurrentRace, HandleRaceCompleted, GrantMultiplayerRaceReward.'
@@ -88,58 +87,59 @@ model {
     }
   }
 
-  user -> vnr.offlineMode.inMatch.raceCore.controller 'Lái xe, kích hoạt NOS, chọn chế độ & cài đặt'
-  vnr.offlineMode.inMatch.raceCore.controller -> vnr.offlineMode.inMatch.vehicle.physicsCar 'Điều khiển xe sở hữu'
-  vnr.offlineMode.inMatch.raceCore.gameMode -> vnr.offlineMode.inMatch.vehicle.physicsCar 'SpawnPlayerCar & gán chỉ số CR'
-  vnr.offlineMode.inMatch.raceCore.gameMode -> vnr.offlineMode.inMatch.raceCore.trackMgr 'SetupAICar & mở loading gate'
-  vnr.offlineMode.inMatch.raceCore.trackMgr -> vnr.offlineMode.inMatch.raceCore.controller 'Broadcast Checkpoint / Lap / RaceEnded'
-  vnr.offlineMode.inMatch.raceCore.trackMgr -> vnr.offlineMode.inMatch.support.aiSys 'Đóng băng AI khi người chơi về đích'
-  vnr.offlineMode.inMatch.raceCore.trackMgr -> vnr.offlineMode.inMatch.support.tutorialSys 'TriggerOnCheckpointPassed'
 
-  vnr.offlineMode.inMatch.vehicle.physicsCar -> vnr.offlineMode.inMatch.vehicle.skillCombo 'OnVehicleSkillReported / OnHeavyCollision'
-  vnr.offlineMode.inMatch.vehicle.skillCombo -> vnr.offlineMode.inMatch.vehicle.physicsCar 'ReceiveBoostNitroFromComboNos'
-  vnr.offlineMode.inMatch.vehicle.rampZone -> vnr.offlineMode.inMatch.vehicle.physicsCar 'TriggerAllowFlying & OnRampBoost'
-  vnr.offlineMode.inMatch.vehicle.physicsCar -> vnr.offlineMode.inMatch.vehicle.camera 'Cập nhật FOV / NOS / collision dive'
-  vnr.offlineMode.inMatch.support.aiSys -> vnr.offlineMode.inMatch.vehicle.physicsCar 'AutoDrive (1 AI/frame)'
-  vnr.offlineMode.inMatch.support.settingSys -> vnr.offlineMode.inMatch.vehicle.camera 'Đồng bộ bCameraPhoneSync & đồ hoạ'
+  user -> vnr.rtClient.offlineMode.inMatch.raceCore.controller 'Lái xe, kích hoạt NOS, chọn chế độ & cài đặt'
+  vnr.rtClient.offlineMode.inMatch.raceCore.controller -> vnr.rtClient.offlineMode.inMatch.vehicle.physicsCar 'Điều khiển xe sở hữu'
+  vnr.rtClient.offlineMode.inMatch.raceCore.gameMode -> vnr.rtClient.offlineMode.inMatch.vehicle.physicsCar 'SpawnPlayerCar & gán chỉ số CR'
+  vnr.rtClient.offlineMode.inMatch.raceCore.gameMode -> vnr.rtClient.offlineMode.inMatch.raceCore.trackMgr 'SetupAICar & mở loading gate'
+  vnr.rtClient.offlineMode.inMatch.raceCore.trackMgr -> vnr.rtClient.offlineMode.inMatch.raceCore.controller 'Broadcast Checkpoint / Lap / RaceEnded'
+  vnr.rtClient.offlineMode.inMatch.raceCore.trackMgr -> vnr.rtClient.offlineMode.inMatch.support.aiSys 'Đóng băng AI khi người chơi về đích'
+  vnr.rtClient.offlineMode.inMatch.raceCore.trackMgr -> vnr.rtClient.offlineMode.inMatch.support.tutorialSys 'TriggerOnCheckpointPassed'
 
-  user -> vnr.offlineMode.progression.center 'Chọn màn VN Tour & bắt đầu đua'
-  vnr.offlineMode.progression.center -> vnr.offlineMode.progression.raceSession 'SetupRaceData / MatchConfig TravelOptions'
-  vnr.offlineMode.progression.center -> vnr.offlineMode.progression.vnTourProg 'RecordRaceResult & mở khoá City/Track'
-  vnr.offlineMode.progression.center -> vnr.offlineMode.progression.fanSvc 'StartProgressCheck / Complete'
-  vnr.offlineMode.progression.center -> vnr.offlineMode.progression.rewardCenter 'Tính & trao phần thưởng sau trận'
-  vnr.offlineMode.progression.center -> vnr.offlineMode.progression.gaClient 'RecordRaceStart / Complete / Fail'
-  vnr.offlineMode.progression.gaClient -> analyticsExt 'Gửi sự kiện lên GameAnalytics'
-  vnr.offlineMode.inMatch.raceCore.trackMgr -> vnr.offlineMode.progression.center 'HandleRaceCompleted'
+  vnr.rtClient.offlineMode.inMatch.vehicle.physicsCar -> vnr.rtClient.offlineMode.inMatch.vehicle.skillCombo 'OnVehicleSkillReported / OnHeavyCollision'
+  vnr.rtClient.offlineMode.inMatch.vehicle.skillCombo -> vnr.rtClient.offlineMode.inMatch.vehicle.physicsCar 'ReceiveBoostNitroFromComboNos'
+  vnr.rtClient.offlineMode.inMatch.vehicle.rampZone -> vnr.rtClient.offlineMode.inMatch.vehicle.physicsCar 'TriggerAllowFlying & OnRampBoost'
+  vnr.rtClient.offlineMode.inMatch.vehicle.physicsCar -> vnr.rtClient.offlineMode.inMatch.vehicle.camera 'Cập nhật FOV / NOS / collision dive'
+  vnr.rtClient.offlineMode.inMatch.support.aiSys -> vnr.rtClient.offlineMode.inMatch.vehicle.physicsCar 'AutoDrive (1 AI/frame)'
+  vnr.rtClient.offlineMode.inMatch.support.settingSys -> vnr.rtClient.offlineMode.inMatch.vehicle.camera 'Đồng bộ bCameraPhoneSync & đồ hoạ'
+
+  user -> vnr.rtClient.offlineMode.progression.center 'Chọn màn VN Tour & bắt đầu đua'
+  vnr.rtClient.offlineMode.progression.center -> vnr.rtClient.offlineMode.progression.raceSession 'SetupRaceData / MatchConfig TravelOptions'
+  vnr.rtClient.offlineMode.progression.center -> vnr.rtClient.offlineMode.progression.vnTourProg 'RecordRaceResult & mở khoá City/Track'
+  vnr.rtClient.offlineMode.progression.center -> vnr.rtClient.offlineMode.progression.fanSvc 'StartProgressCheck / Complete'
+  vnr.rtClient.offlineMode.progression.center -> vnr.rtClient.offlineMode.progression.rewardCenter 'Tính & trao phần thưởng sau trận'
+  vnr.rtClient.offlineMode.progression.center -> vnr.rtClient.offlineMode.progression.gaClient 'RecordRaceStart / Complete / Fail'
+  vnr.rtClient.offlineMode.progression.gaClient -> analyticsExt 'Gửi sự kiện lên GameAnalytics'
+  vnr.rtClient.offlineMode.inMatch.raceCore.trackMgr -> vnr.rtClient.offlineMode.progression.center 'HandleRaceCompleted'
 }
 
 views {
-  view c3InMatch of vnr.offlineMode.inMatch {
+  view c3InMatch of vnr.rtClient.offlineMode.inMatch {
     title 'C3 · Offline Mode / In-Match (RaceMode, Physics, SkillCombo, AI, Setting)'
     include
       user,
-      vnr.offlineMode.inMatch.raceCore,
-      vnr.offlineMode.inMatch.raceCore.*,
-      vnr.offlineMode.inMatch.vehicle,
-      vnr.offlineMode.inMatch.vehicle.*,
-      vnr.offlineMode.inMatch.support,
-      vnr.offlineMode.inMatch.support.*,
-      vnr.offlineMode.progression
+      vnr.rtClient.offlineMode.inMatch.raceCore,
+      vnr.rtClient.offlineMode.inMatch.raceCore.*,
+      vnr.rtClient.offlineMode.inMatch.vehicle,
+      vnr.rtClient.offlineMode.inMatch.vehicle.*,
+      vnr.rtClient.offlineMode.inMatch.support,
+      vnr.rtClient.offlineMode.inMatch.support.*,
+      vnr.rtClient.offlineMode.progression
     autoLayout LeftRight
   }
 
-  view c3Progression of vnr.offlineMode.progression {
+  view c3Progression of vnr.rtClient.offlineMode.progression {
     title 'C3 · Offline Mode / Progression & VN Tour'
     include
       user,
       analyticsExt,
-      vnr.offlineMode.progression.center,
-      vnr.offlineMode.progression.vnTourProg,
-      vnr.offlineMode.progression.fanSvc,
-      vnr.offlineMode.progression.rewardCenter,
-      vnr.offlineMode.progression.raceSession,
-      vnr.offlineMode.progression.gaClient,
-      vnr.offlineMode.inMatch
+      vnr.rtClient.offlineMode.progression.center,
+      vnr.rtClient.offlineMode.progression.vnTourProg,
+      vnr.rtClient.offlineMode.progression.fanSvc,
+      vnr.rtClient.offlineMode.progression.rewardCenter,
+      vnr.rtClient.offlineMode.progression.raceSession,
+      vnr.rtClient.offlineMode.progression.gaClient,
+      vnr.rtClient.offlineMode.inMatch
     autoLayout LeftRight
   }
 }

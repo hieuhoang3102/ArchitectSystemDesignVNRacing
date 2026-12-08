@@ -2,7 +2,7 @@
 // Nguồn: Source/PrototypeRacing/.../DebugSystem/*, TrackTestSystem/*, DebugCheatSubsystem, Tool/CollisionSplineTool.h.
 
 model {
-  extend vnr.qaTools.debugSystem {
+  extend vnr.rtClient.qaTools.debugSystem {
     debugTools = component 'UDebugToolsSubsystem & 14 Modules' {
       technology 'GameInstanceSubsystem (!Shipping) · UDebugModuleBase'
       description 'Tự động phát hiện 14 UDebugModule_* (Vehicle, Camera, Cheat, DailyReward, Inbox, Progression, ShopInventory, SkillCombo...).'
@@ -25,7 +25,8 @@ model {
     }
   }
 
-  extend vnr.qaTools.trackTest {
+
+  extend vnr.rtClient.qaTools.trackTest {
     testGm = component 'GM_TrackTestPerformace & BP_TrackTestController' {
       technology 'ATrackTestGameMode · BP_TrackTestCheckPoint'
       description 'Chạy 5 ETrackTestMode (QuickTest..WithAIAuto), quản lý UI test & chuyển kết quả.'
@@ -44,40 +45,41 @@ model {
     }
   }
 
-  user -> vnr.qaTools.debugSystem.gesturePanel 'Chạm 3 ngón x2 mở Debug Panel'
-  vnr.qaTools.debugSystem.gesturePanel -> vnr.qaTools.debugSystem.debugTools 'Mở WBP_DebugPanel & chạy ExecuteEntry'
-  vnr.qaTools.debugSystem.debugTools -> vnr.qaTools.debugSystem.carPreset 'Load / Save / Apply preset vật lý xe'
-  vnr.qaTools.debugSystem.debugTools -> vnr.qaTools.debugSystem.driveDebug 'Bật mode test StraightLine/Drift/NOS/Collision'
 
-  user -> vnr.qaTools.trackTest.testGm 'Chọn chế độ TrackTest & số lượt Batch'
-  vnr.qaTools.trackTest.testGm -> vnr.qaTools.trackTest.batchSim 'StartBatchSimulation(Count)'
-  vnr.qaTools.trackTest.testGm -> vnr.qaTools.debugSystem.collectorExport 'Tạo RaceDataCollector & xuất CSV / Sheets'
-  vnr.qaTools.trackTest.mistakeDet -> vnr.qaTools.trackTest.splineTool 'Đọc BoundaryLeft / BoundaryRight'
-  vnr.qaTools.trackTest.mistakeDet -> vnr.qaTools.debugSystem.collectorExport 'OnNewMistakeRecorded'
+  user -> vnr.rtClient.qaTools.debugSystem.gesturePanel 'Chạm 3 ngón x2 mở Debug Panel'
+  vnr.rtClient.qaTools.debugSystem.gesturePanel -> vnr.rtClient.qaTools.debugSystem.debugTools 'Mở WBP_DebugPanel & chạy ExecuteEntry'
+  vnr.rtClient.qaTools.debugSystem.debugTools -> vnr.rtClient.qaTools.debugSystem.carPreset 'Load / Save / Apply preset vật lý xe'
+  vnr.rtClient.qaTools.debugSystem.debugTools -> vnr.rtClient.qaTools.debugSystem.driveDebug 'Bật mode test StraightLine/Drift/NOS/Collision'
+
+  user -> vnr.rtClient.qaTools.trackTest.testGm 'Chọn chế độ TrackTest & số lượt Batch'
+  vnr.rtClient.qaTools.trackTest.testGm -> vnr.rtClient.qaTools.trackTest.batchSim 'StartBatchSimulation(Count)'
+  vnr.rtClient.qaTools.trackTest.testGm -> vnr.rtClient.qaTools.debugSystem.collectorExport 'Tạo RaceDataCollector & xuất CSV / Sheets'
+  vnr.rtClient.qaTools.trackTest.mistakeDet -> vnr.rtClient.qaTools.trackTest.splineTool 'Đọc BoundaryLeft / BoundaryRight'
+  vnr.rtClient.qaTools.trackTest.mistakeDet -> vnr.rtClient.qaTools.debugSystem.collectorExport 'OnNewMistakeRecorded'
 }
 
 views {
-  view c3DebugSystem of vnr.qaTools.debugSystem {
+  view c3DebugSystem of vnr.rtClient.qaTools.debugSystem {
     title 'C3 · QA & Debug / DebugSystem & Race Data Export'
     include
       user,
-      vnr.qaTools.debugSystem.gesturePanel,
-      vnr.qaTools.debugSystem.debugTools,
-      vnr.qaTools.debugSystem.carPreset,
-      vnr.qaTools.debugSystem.driveDebug,
-      vnr.qaTools.debugSystem.collectorExport
+      vnr.rtClient.qaTools.debugSystem.gesturePanel,
+      vnr.rtClient.qaTools.debugSystem.debugTools,
+      vnr.rtClient.qaTools.debugSystem.carPreset,
+      vnr.rtClient.qaTools.debugSystem.driveDebug,
+      vnr.rtClient.qaTools.debugSystem.collectorExport
     autoLayout LeftRight
   }
 
-  view c3TrackTest of vnr.qaTools.trackTest {
+  view c3TrackTest of vnr.rtClient.qaTools.trackTest {
     title 'C3 · QA & Debug / TrackTestSystem & Batch Simulation'
     include
       user,
-      vnr.qaTools.trackTest.testGm,
-      vnr.qaTools.trackTest.batchSim,
-      vnr.qaTools.trackTest.mistakeDet,
-      vnr.qaTools.trackTest.splineTool,
-      vnr.qaTools.debugSystem.collectorExport
+      vnr.rtClient.qaTools.trackTest.testGm,
+      vnr.rtClient.qaTools.trackTest.batchSim,
+      vnr.rtClient.qaTools.trackTest.mistakeDet,
+      vnr.rtClient.qaTools.trackTest.splineTool,
+      vnr.rtClient.qaTools.debugSystem.collectorExport
     autoLayout LeftRight
   }
 }

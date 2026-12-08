@@ -51,261 +51,504 @@ model {
     description 'Thu thập sự kiện bắt đầu/hoàn thành/thất bại màn đua và chỉ số theo độ khó từ UGameAnalyticsSubsystem.'
   }
 
-  // ---------------------------------------------------------------- VNRacing System (C2 → C3)
+  // ---------------------------------------------------------------- Dev Tools (không thuộc runtime của game)
+
+  dev = person 'Developer / Designer' {
+    description 'Lập trình viên, designer dùng Unreal Editor và công cụ nội bộ để làm nội dung và đóng gói build.'
+  }
+
+  devTools = system 'VNRacing Dev Tools' {
+    description 'Công cụ chỉ chạy lúc phát triển, không deploy cho người chơi.'
+
+    editor = container 'UE5 Editor & Tools' {
+      technology 'Unreal Editor 5.6 · máy dev'
+      description 'PrototypeRacingEditor, VNRAssetOrganizer (chunk/PrimaryAssetLabel), BlueprintMerge, UnrealMCPython. Cook & đóng gói build Client / Server.'
+    }
+  }
+
+  // ---------------------------------------------------------------- VNRacing System
 
   vnr = system 'VNRacing' {
     description 'Hệ thống game đua xe VNRacing (Unreal Engine 5.6 Client/Dedicated Server + Nakama 3.39 Go Runtime + PostgreSQL 16).'
 
-    // 1. Hạ tầng
-    infra = domain '1. Hạ tầng' {
-      description 'Nền tảng gốc: CDN tải bundle (ChunkDownloaderCustom), Loading & PSO, Login & Session Lock, Profile/Rank và Nakama Core.'
+    // ============================================================ C2 · Runtime (Container)
+    // C2 = các thứ CHẠY ĐỘC LẬP (process / đơn vị deploy riêng). Mũi tên ở C2 là giao tiếp qua mạng.
+    // Các nhóm miền (Hạ tầng, Kinh tế, ...) bên dưới là cách chia logic → thuộc C3.
 
-      cdn = module 'CDN' {
-        description 'UBootFlowCoordinator, UChunkDownloaderSubsystem, FChunkDownloaderJournal — tải manifest RSA-256 & mount pak/chunk.'
+    rtClient = mobile 'UE5 Game Client' {
+      technology 'Unreal Engine 5.6 · Android / iOS / Windows'
+      description 'Bản game người chơi cài (PrototypeRacing / PrototypeRacingClient Target). Bên trong chia 9 nhóm miền (C3): Hạ tầng, Dữ liệu, Kinh tế, Trang bị, Tương tác, Offline, Online, Visual & Audio, QA/Debug.'
+
+      // 1. Hạ tầng
+      infra = domain '1. Hạ tầng' {
+        description 'Nền tảng gốc: CDN tải bundle (ChunkDownloaderCustom), Loading & PSO, Login & Session Lock, Profile/Rank và Nakama Core.'
+
+        cdn = module 'CDN' {
+          description 'UBootFlowCoordinator, UChunkDownloaderSubsystem, FChunkDownloaderJournal — tải manifest RSA-256 & mount pak/chunk.'
+        }
+        loading = module 'Loading & PSO' {
+          description 'ULoadingScreenSubsystem, APSOCameraDrone, APSOEffectManager, ARestLevelManager — màn hình chờ và warm-up shader.'
+        }
+        login = module 'Login & Session' {
+          description 'USocialAuthSubsystem, UNakamaServiceSubsystem, auth_hooks.go, session_lock.go, account_management.go. Bấm để xem chi tiết.'
+        }
+        profile = module 'Profile' {
+          description 'UProfileManagerSubsystem, player_profile.go, player_rank.go, beforeUpdateAccount. Bấm để xem chi tiết.'
+        }
+        nakama = module 'Core Services & Nakama' {
+          technology 'GameInstance · EventLogger · Validator · Nakama 3.39'
+          description 'URacingCarGameInstance, UEventLoggerSubsystem, UPrototypeInputValidator, FControlledRandomness, UVehicleFactory, legacy_compat.go. Bấm để xem chi tiết.'
+        }
       }
-      loading = module 'Loading & PSO' {
-        description 'ULoadingScreenSubsystem, APSOCameraDrone, APSOEffectManager, ARestLevelManager — màn hình chờ và warm-up shader.'
+
+      // 2. Dữ liệu & Tài sản trong game
+      dataAsset = domain '2. Dữ liệu & Tài sản trong game' {
+        description 'Kho đồ, ví tiền (cash/coin), snapshot đồng bộ sau đăng nhập và SaveGame có versioning.'
+
+        inventory = module 'Inventory & Wallet' {
+          description 'USnapshotAdapterSubsystem, UInventorySyncSubsystem, UInventoryManager, inventory.go, wallet.go, snapshot.go. Bấm để xem chi tiết.'
+        }
       }
-      login = module 'Login & Session' {
-        description 'USocialAuthSubsystem, UNakamaServiceSubsystem, auth_hooks.go, session_lock.go, account_management.go. Bấm để xem chi tiết.'
+
+      // 3. Kinh tế
+      economy = domain '3. Kinh tế' {
+        description 'Các hệ thống trao đổi tài nguyên và trả thưởng (Shop & IAP, Daily Reward, Achievement, Battle Pass).'
+
+        shop = module 'Shop & IAP' {
+          description 'UShopSubsystem, UShopCatalog, UCommerceSubsystem, UClickStudioIAPSubsystem, shop*.go, iap_google.go. Bấm để xem chi tiết.'
+        }
+        dailyReward = module 'Daily Reward' {
+          description 'UDailyRewardSubsystem, daily_reward.go — điểm danh theo chu kỳ UTC+7 và bù ngày bỏ lỡ. Bấm để xem chi tiết.'
+        }
+        achievement = module 'Achievement' {
+          description 'UAchievementOnlineSubsystem, UAchievementSubsystem, achievement.go — tiến độ, notify 401 và nhận thưởng. Bấm để xem chi tiết.'
+        }
+        battlePass = module 'Battle Pass' {
+          description 'UBattlePassSubsystem, battlepass*.go — mùa giải Free/Premium, giới hạn XP tuần và idempotency hoàn thành chặng đua. Bấm để xem chi tiết.'
+        }
       }
-      profile = module 'Profile' {
-        description 'UProfileManagerSubsystem, player_profile.go, player_rank.go, beforeUpdateAccount. Bấm để xem chi tiết.'
+
+      // 4. Trang bị
+      equipment = domain '4. Trang bị' {
+        description 'Tuỳ biến ngoại hình, chỉ số xe (Car Rating), theme gara và đồng bộ Active Skin lên Nakama.'
+
+        customize = module 'Customize' {
+          description 'UCarCustomizationManager, ACustomizableCar, UCarRatingSubsystem, UThemeManagerSubsystem, player_skin.go. Bấm để xem chi tiết.'
+
+          carSelection = feature 'Car Selection' {
+            description 'Chọn mẫu xe (BaseCarID) trong gara hoặc dùng thử xe.'
+          }
+          customizeVisual = feature 'Customize Visual' {
+            description 'Thay đổi bộ phận thân xe (Front/Rear Bumper, SideBoard, Spoiler, Wheels, Roof) và decal.'
+          }
+          customizePerformance = feature 'Customize Performance' {
+            description 'Nâng cấp 4 chỉ số Speed, Acceleration, Grips, Nitrous và tính lại Car Rating (CR).'
+          }
+          themeChange = feature 'Theme Change' {
+            description 'UThemeManagerSubsystem — mở khoá và chuyển đổi màn gara/theme.'
+          }
+          customizePaint = feature 'Customize Paint' {
+            description 'Chọn màu sơn & vật liệu thân/mâm xe qua ResolvePaintMaterials.'
+          }
+          customizeAccessories = feature 'Customize Accessories' {
+            description 'Cấu hình Style, Part Decal và hiệu ứng preview.'
+          }
+        }
       }
-      nakama = module 'Core Services & Nakama' {
-        technology 'GameInstance · EventLogger · Validator · Nakama 3.39'
-        description 'URacingCarGameInstance, UEventLoggerSubsystem, UPrototypeInputValidator, FControlledRandomness, UVehicleFactory, legacy_compat.go. Bấm để xem chi tiết.'
+
+      // 5. Tương tác
+      interaction = domain '5. Tương tác' {
+        description 'Bạn bè, chặn/yêu thích, hộp thư Inbox và lịch sử đối đầu (Rivals) từ các trận đã đấu.'
+
+        social = module 'Social' {
+          description 'Vùng các tính năng tương tác xã hội (bấm vào từng tính năng để xem chi tiết).'
+
+          addFriend = feature 'Add Friend' {
+            description 'UFriendServiceSubsystem, USocialCenterSubsystem, social_friends/block/favourites/player_code/seen.go. Bấm để xem chi tiết.'
+          }
+          inbox = feature 'Inbox' {
+            description 'UInboxServiceSubsystem, inbox_*.go, Admin Console — thư hệ thống, quà bạn bè, broadcast. Bấm để xem chi tiết.'
+          }
+          matchHistory = feature 'Match History' {
+            description 'prototype_racing_race_history & prototype_get_rivals — ghi lịch sử đối đầu và xác định đối thủ truyền kiếp.'
+          }
+        }
+      }
+
+      // 6. Offline Game Mode
+      offlineMode = domain '6. Offline Game Mode' {
+        description 'Bộ vật lý đua xe (In-Match), chế độ chơi theo màn VN Tour, hệ thống Progression & Tutorial.'
+
+        inMatch = module 'In-Match' {
+          description 'ARacingCarGameMode, ARaceTrackManager, ASimulatePhysicsCarWithCustom, USkillComboComponent, UAIManagerSubsystem. Bấm để xem chi tiết.'
+
+          drift = feature 'Drift' {
+            description 'DriftMode trong ASimulatePhysicsCar + GuideLineSubsystem.'
+          }
+          nos = feature 'NOS' {
+            description 'BoostNitro, ANosPickUpItem và USkillComboComponent thưởng NOS combo.'
+          }
+          ramp = feature 'Ramp' {
+            description 'ARampZone kích hoạt bay, tăng tốc và đánh giá airborne.'
+          }
+          collision = feature 'Collision' {
+            description 'Xử lý va chạm tường/biên/xe khác và ngắt chuỗi combo khi va chạm mạnh.'
+          }
+          setting = feature 'Setting' {
+            description 'UCarSettingSubsystem — điều khiển, camera, đồ hoạ, âm thanh, ngôn ngữ.'
+          }
+          ai = feature 'AI Racer' {
+            description 'UAIManagerSubsystem + UAIDecisionComponent — điều phối tối đa 1 xe AI/frame theo round-robin.'
+          }
+        }
+        vnTour = module 'VN Tour' {
+          description 'UMatchConfigSubsystem + ARaceTrackManager — chọn chặng đua Circuit / Sprint / TimeAttack theo thành phố.'
+        }
+        progression = module 'Progression' {
+          description 'UProgressionCenterSubsystem, UProgressionSubsystem, UFanServiceSubsystem, URewardCenterSubsystem. Bấm để xem chi tiết.'
+        }
+        tutorial = module 'Tutorial' {
+          description 'UTutorialManagerSubsystem — trigger theo checkpoint và khoá/mở điều khiển hướng dẫn.'
+        }
+      }
+
+      // 7. Online Game Mode
+      onlineMode = domain '7. Online Game Mode' {
+        description 'Phòng chờ Private Lobby, ghép trận Quick Match theo RP, Edgegap Dedicated Server và Predict.'
+
+        multiplayer = module 'Multiplayer' {
+          description 'ULobbyServiceSubsystem, UMatchServiceSubsystem, lobby.go, qm_rooms.go, matchmaking_coordinator.go, predict.go. Bấm để xem chi tiết.'
+
+          privateLobby = feature 'Private Lobby' {
+            description 'Tạo/vào phòng theo mã, mời bạn bè (notify 201), chọn track, ready & đếm ngược.'
+          }
+          quickMatch = feature 'Quick Match' {
+            description 'Ghép phòng tự động với PostgreSQL Coordinator Lease, RangeTree RP và Outbox Relay.'
+          }
+          dedicatedServer = feature 'Dedicated Server' {
+            description 'Cấp phát Edgegap, AMultiplayerWaitingRoomGameMode -> ServerTravel -> ARacingCarGameMode.'
+          }
+          predict = feature 'Predict' {
+            description 'prototype_predict / notify 230 — dự đoán kết quả trước khi cuộc đua bắt đầu.'
+          }
+        }
+      }
+
+      // 8. Visual & Audio
+      visual = domain '8. Visual & Audio' {
+        description 'Phản xạ vật liệu môi trường, tối ưu hiển thị theo khoảng cách (Significance), HUD/Minimap và hệ thống Audio (Pure BP).'
+
+        themeVisual = module 'Theme & Reflection' {
+          description 'ULevelReflectionSystem, ATransitHeplerActor, UWorkshopTransitHelperSubsystem — cubemap, AO mask và PostProcessVolume.'
+        }
+        psoPerf = module 'PSO & Performance' {
+          description 'ULiteSignificanceManager, UPerformanceMonitorSubsystem — tắt tick/Niagara theo khoảng cách và theo dõi FPS.'
+        }
+        hudMinimap = module 'UI & Minimap' {
+          description 'Plugins/Minimap, Plugins/NiagaraUIRenderer, WBP_UI512_MainScreen, UILB, WE_* UI Kit, UCityCinematicPlaybackLibrary.'
+        }
+        audioBp = module 'Audio System (BP)' {
+          description 'Hệ thống âm thanh thuần Blueprint (/Game/Audio): Bp_Racing_Music_Manager, BP_PhysicAudio, BP_GarageMusic, B_AudioSaveGame.'
+        }
+      }
+
+      // 9. QA, Debug & Tools
+      qaTools = domain '9. QA, Debug & Tools' {
+        description 'Hệ thống debug in-game, mô phỏng batch track test, (công cụ Editor nằm ở hệ thống Dev Tools riêng).'
+
+        debugSystem = module 'DebugSystem' {
+          description 'UDebugToolsSubsystem, 14 UDebugModule_*, UDebugGestureSubsystem, UCarProfileSubsystem, URaceDataCollector, UDataExportManager. Bấm để xem chi tiết.'
+        }
+        trackTest = module 'TrackTestSystem' {
+          description 'ATrackTestGameMode, UBatchSimulationManager, UMistakeDetector, ACollisionSplineTool. Bấm để xem chi tiết.'
+        }
       }
     }
 
-    // 2. Dữ liệu & Tài sản trong game
-    dataAsset = domain '2. Dữ liệu & Tài sản trong game' {
-      description 'Kho đồ, ví tiền (cash/coin), snapshot đồng bộ sau đăng nhập và SaveGame có versioning.'
-
-      inventory = module 'Inventory & Wallet' {
-        description 'USnapshotAdapterSubsystem, UInventorySyncSubsystem, UInventoryManager, inventory.go, wallet.go, snapshot.go. Bấm để xem chi tiết.'
-      }
+    rtDs = container 'UE5 Dedicated Server' {
+      technology 'Unreal Engine 5.6 · PrototypeRacingServer Target · Linux container trên Edgegap'
+      description 'Server đua online authoritative: AMultiplayerWaitingRoomGameMode → ServerTravel → ARacingCarGameMode, FPlayerValidator kiểm join token. Dùng chung bộ vật lý In-Match với client.'
     }
 
-    // 3. Kinh tế
-    economy = domain '3. Kinh tế' {
-      description 'Các hệ thống trao đổi tài nguyên và trả thưởng (Shop & IAP, Daily Reward, Achievement, Battle Pass).'
+    rtNakama = container 'Nakama Server 3.39' {
+      technology 'Docker · heroiclabs/nakama 3.39 · :7350 API & Socket · :7351 Console'
+      description 'Backend game: Nakama Core có sẵn + Go plugin backend.so (code VNRacing). Bấm để xem các runtime bên trong.'
 
-      shop = module 'Shop & IAP' {
-        description 'UShopSubsystem, UShopCatalog, UCommerceSubsystem, UClickStudioIAPSubsystem, shop*.go, iap_google.go. Bấm để xem chi tiết.'
+      nkCore = component 'Nakama Core (built-in)' {
+        technology 'Nakama engine'
+        description 'Tính năng có sẵn: Authenticate (Device/Email/Google/Apple/Facebook/Custom), Storage, Wallet, Friends (user_edge), Notifications, Leaderboard, Realtime Socket, Match engine, Console.'
       }
-      dailyReward = module 'Daily Reward' {
-        description 'UDailyRewardSubsystem, daily_reward.go — điểm danh theo chu kỳ UTC+7 và bù ngày bỏ lỡ. Bấm để xem chi tiết.'
-      }
-      achievement = module 'Achievement' {
-        description 'UAchievementOnlineSubsystem, UAchievementSubsystem, achievement.go — tiến độ, notify 401 và nhận thưởng. Bấm để xem chi tiết.'
-      }
-      battlePass = module 'Battle Pass' {
-        description 'UBattlePassSubsystem, battlepass*.go — mùa giải Free/Premium, giới hạn XP tuần và idempotency hoàn thành chặng đua. Bấm để xem chi tiết.'
-      }
-    }
 
-    // 4. Trang bị
-    equipment = domain '4. Trang bị' {
-      description 'Tuỳ biến ngoại hình, chỉ số xe (Car Rating), theme gara và đồng bộ Active Skin lên Nakama.'
+      goPlugin = componentGroup 'Go Runtime Plugin (backend.so)' {
+        technology 'Go · nakama-common runtime · build --buildmode=plugin'
+        description 'Code server VNRacing trong Server/Nakama/go-runtime, nạp lúc Nakama khởi động (InitModule). Chạy CHUNG tiến trình Nakama (không deploy riêng). Gồm các điểm vào runtime (RPC/Hook/Event/Match/Worker/Console HTTP) và code nghiệp vụ chia theo nhóm miền.'
 
-      customize = module 'Customize' {
-        description 'UCarCustomizationManager, ACustomizableCar, UCarRatingSubsystem, UThemeManagerSubsystem, player_skin.go. Bấm để xem chi tiết.'
+        goRpc = component 'RPC Handlers' {
+          technology 'initializer.RegisterRpc'
+          description 'prototype_*, shop_*, inbox_*, daily reward, battlepass, lobby, quick match, predict... Client gọi bằng session; Dedicated Server & Admin gọi S2S bằng http_key.'
+        }
+        goHooks = component 'Before / After Hooks' {
+          technology 'RegisterBeforeAuthenticate* · RegisterAfterAuthenticate* · RegisterBeforeUpdateAccount'
+          description 'auth_hooks.go: chặn/ghi nhận khi đăng nhập (rate limit, ban, khởi tạo dữ liệu), beforeUpdateAccount kiểm display name.'
+        }
+        goEvents = component 'Event Handlers' {
+          technology 'RegisterEventSessionStart / RegisterEventSessionEnd'
+          description 'session_lock.go & session_lifecycle.go: khoá phiên đăng nhập trùng, dọn trạng thái khi socket đóng.'
+        }
+        goMatch = component 'Authoritative Match Handler' {
+          technology 'RegisterMatch("prototype_edgegap_handoff")'
+          description 'handoffMatch (MatchInit/Join/Loop/Leave): gom người chơi, cấp phát Dedicated Server qua Edgegap rồi gửi địa chỉ DS + token cho client.'
+        }
+        goWorkers = component 'Background Workers' {
+          technology 'goroutine + time.Ticker'
+          description 'matchmaking_coordinator.go (gia hạn Lease Quick Match, tick ghép phòng), qm_rooms.go (waiting-room fill loop), outbox relay.'
+        }
+        goConsoleHttp = component 'Console HTTP Extensions' {
+          technology 'RegisterConsoleHttp'
+          description 'inbox_console.go: trang & API Inbox Admin gắn vào Nakama Console (:7351).'
+        }
 
-        carSelection = feature 'Car Selection' {
-          description 'Chọn mẫu xe (BaseCarID) trong gara hoặc dùng thử xe.'
+        // ---- Code nghiệp vụ phía server, chia theo cùng nhóm miền với Game Client
+        infra = domain '1. Hạ tầng (server)' {
+          login = module 'Login & Session' { description 'auth_hooks.go, session_lock.go, account_management.go.' }
+          profile = module 'Profile' { description 'player_profile.go, player_info.go, player_rank.go.' }
+          nakama = module 'Core Helpers' { description 'legacy_compat.go, nakama_core.go, migrations.' }
         }
-        customizeVisual = feature 'Customize Visual' {
-          description 'Thay đổi bộ phận thân xe (Front/Rear Bumper, SideBoard, Spoiler, Wheels, Roof) và decal.'
+        dataAsset = domain '2. Dữ liệu & Tài sản (server)' {
+          inventory = module 'Inventory & Wallet' { description 'inventory.go, wallet.go, snapshot.go.' }
         }
-        customizePerformance = feature 'Customize Performance' {
-          description 'Nâng cấp 4 chỉ số Speed, Acceleration, Grips, Nitrous và tính lại Car Rating (CR).'
+        economy = domain '3. Kinh tế (server)' {
+          shop = module 'Shop & IAP' { description 'shop*.go, iap_google.go, catalog.go.' }
+          dailyReward = module 'Daily Reward' { description 'daily_reward.go.' }
+          achievement = module 'Achievement' { description 'achievement.go.' }
+          battlePass = module 'Battle Pass' { description 'battlepass*.go.' }
         }
-        themeChange = feature 'Theme Change' {
-          description 'UThemeManagerSubsystem — mở khoá và chuyển đổi màn gara/theme.'
+        equipment = domain '4. Trang bị (server)' {
+          customize = module 'Customize' { description 'player_skin.go.' }
         }
-        customizePaint = feature 'Customize Paint' {
-          description 'Chọn màu sơn & vật liệu thân/mâm xe qua ResolvePaintMaterials.'
+        interaction = domain '5. Tương tác (server)' {
+          social = module 'Social' {
+            addFriend = feature 'Add Friend' { description 'social_*.go.' }
+            inbox = feature 'Inbox' { description 'inbox_*.go.' }
+            matchHistory = feature 'Match History' { description 'race_history, rivals.' }
+          }
         }
-        customizeAccessories = feature 'Customize Accessories' {
-          description 'Cấu hình Style, Part Decal và hiệu ứng preview.'
-        }
-      }
-    }
-
-    // 5. Tương tác
-    interaction = domain '5. Tương tác' {
-      description 'Bạn bè, chặn/yêu thích, hộp thư Inbox và lịch sử đối đầu (Rivals) từ các trận đã đấu.'
-
-      social = module 'Social' {
-        description 'Vùng các tính năng tương tác xã hội (bấm vào từng tính năng để xem chi tiết).'
-
-        addFriend = feature 'Add Friend' {
-          description 'UFriendServiceSubsystem, USocialCenterSubsystem, social_friends/block/favourites/player_code/seen.go. Bấm để xem chi tiết.'
-        }
-        inbox = feature 'Inbox' {
-          description 'UInboxServiceSubsystem, inbox_*.go, Admin Console — thư hệ thống, quà bạn bè, broadcast. Bấm để xem chi tiết.'
-        }
-        matchHistory = feature 'Match History' {
-          description 'prototype_racing_race_history & prototype_get_rivals — ghi lịch sử đối đầu và xác định đối thủ truyền kiếp.'
-        }
-      }
-    }
-
-    // 6. Offline Game Mode
-    offlineMode = domain '6. Offline Game Mode' {
-      description 'Bộ vật lý đua xe (In-Match), chế độ chơi theo màn VN Tour, hệ thống Progression & Tutorial.'
-
-      inMatch = module 'In-Match' {
-        description 'ARacingCarGameMode, ARaceTrackManager, ASimulatePhysicsCarWithCustom, USkillComboComponent, UAIManagerSubsystem. Bấm để xem chi tiết.'
-
-        drift = feature 'Drift' {
-          description 'DriftMode trong ASimulatePhysicsCar + GuideLineSubsystem.'
-        }
-        nos = feature 'NOS' {
-          description 'BoostNitro, ANosPickUpItem và USkillComboComponent thưởng NOS combo.'
-        }
-        ramp = feature 'Ramp' {
-          description 'ARampZone kích hoạt bay, tăng tốc và đánh giá airborne.'
-        }
-        collision = feature 'Collision' {
-          description 'Xử lý va chạm tường/biên/xe khác và ngắt chuỗi combo khi va chạm mạnh.'
-        }
-        setting = feature 'Setting' {
-          description 'UCarSettingSubsystem — điều khiển, camera, đồ hoạ, âm thanh, ngôn ngữ.'
-        }
-        ai = feature 'AI Racer' {
-          description 'UAIManagerSubsystem + UAIDecisionComponent — điều phối tối đa 1 xe AI/frame theo round-robin.'
+        onlineMode = domain '7. Online Game Mode (server)' {
+          multiplayer = module 'Multiplayer' { description 'lobby.go, qm_rooms.go, matchmaking_*.go, predict.go, handoff (main.go).' }
         }
       }
-      vnTour = module 'VN Tour' {
-        description 'UMatchConfigSubsystem + ARaceTrackManager — chọn chặng đua Circuit / Sprint / TimeAttack theo thành phố.'
-      }
-      progression = module 'Progression' {
-        description 'UProgressionCenterSubsystem, UProgressionSubsystem, UFanServiceSubsystem, URewardCenterSubsystem. Bấm để xem chi tiết.'
-      }
-      tutorial = module 'Tutorial' {
-        description 'UTutorialManagerSubsystem — trigger theo checkpoint và khoá/mở điều khiển hướng dẫn.'
-      }
-    }
 
-    // 7. Online Game Mode
-    onlineMode = domain '7. Online Game Mode' {
-      description 'Phòng chờ Private Lobby, ghép trận Quick Match theo RP, Edgegap Dedicated Server và Predict.'
+      nkConsole = webapp 'Nakama Console' {
+        technology 'Built-in web UI · :7351'
+        description 'Console quản trị có sẵn của Nakama (xem user, storage, wallet) + trang Inbox Admin do Go plugin gắn vào.'
+      }
 
-      multiplayer = module 'Multiplayer' {
-        description 'ULobbyServiceSubsystem, UMatchServiceSubsystem, lobby.go, qm_rooms.go, matchmaking_coordinator.go, predict.go. Bấm để xem chi tiết.'
-
-        privateLobby = feature 'Private Lobby' {
-          description 'Tạo/vào phòng theo mã, mời bạn bè (notify 201), chọn track, ready & đếm ngược.'
-        }
-        quickMatch = feature 'Quick Match' {
-          description 'Ghép phòng tự động với PostgreSQL Coordinator Lease, RangeTree RP và Outbox Relay.'
-        }
-        dedicatedServer = feature 'Dedicated Server' {
-          description 'Cấp phát Edgegap, AMultiplayerWaitingRoomGameMode -> ServerTravel -> ARacingCarGameMode.'
-        }
-        predict = feature 'Predict' {
-          description 'prototype_predict / notify 230 — dự đoán kết quả trước khi cuộc đua bắt đầu.'
+      jsRuntime = component 'JS Runtime (legacy)' {
+        technology 'modules/index.js · Nakama JavaScript runtime'
+        description 'MVP MMR cũ (prototype_get_multiplayer_profile, prototype_update_mmr_result). KHÔNG được build vào image (Dockerfile chỉ copy backend.so) và client không còn gọi.'
+        style {
+          border dashed
+          color gray
         }
       }
     }
 
-    // 8. Visual & Audio
-    visual = domain '8. Visual & Audio' {
-      description 'Phản xạ vật liệu môi trường, tối ưu hiển thị theo khoảng cách (Significance), HUD/Minimap và hệ thống Audio (Pure BP).'
-
-      themeVisual = module 'Theme & Reflection' {
-        description 'ULevelReflectionSystem, ATransitHeplerActor, UWorkshopTransitHelperSubsystem — cubemap, AO mask và PostProcessVolume.'
-      }
-      psoPerf = module 'PSO & Performance' {
-        description 'ULiteSignificanceManager, UPerformanceMonitorSubsystem — tắt tick/Niagara theo khoảng cách và theo dõi FPS.'
-      }
-      hudMinimap = module 'UI & Minimap' {
-        description 'Plugins/Minimap, Plugins/NiagaraUIRenderer, WBP_UI512_MainScreen, UILB, WE_* UI Kit, UCityCinematicPlaybackLibrary.'
-      }
-      audioBp = module 'Audio System (BP)' {
-        description 'Hệ thống âm thanh thuần Blueprint (/Game/Audio): Bp_Racing_Music_Manager, BP_PhysicAudio, BP_GarageMusic, B_AudioSaveGame.'
-      }
+    rtPostgres = datastore 'PostgreSQL 16' {
+      technology 'Docker · postgres:16.8-alpine'
+      description 'CSDL của Nakama: users/wallet, storage (inventory, purchases, progress, inbox...), user_edge, leaderboard + migration 001_quick_match_coordinator (lease, outbox).'
     }
 
-    // 9. QA, Debug & Tools
-    qaTools = domain '9. QA, Debug & Tools' {
-      description 'Hệ thống debug in-game, mô phỏng batch track test, công cụ Editor và dashboard LiveOps.'
-
-      debugSystem = module 'DebugSystem' {
-        description 'UDebugToolsSubsystem, 14 UDebugModule_*, UDebugGestureSubsystem, UCarProfileSubsystem, URaceDataCollector, UDataExportManager. Bấm để xem chi tiết.'
-      }
-      trackTest = module 'TrackTestSystem' {
-        description 'ATrackTestGameMode, UBatchSimulationManager, UMistakeDetector, ACollisionSplineTool. Bấm để xem chi tiết.'
-      }
-      editorLiveOps = module 'Editor & LiveOps Tools' {
-        description 'PrototypeRacingEditor, DailyRewardDashboard, VNRAssetOrganizer, BlueprintMerge, UnrealMCPython. Bấm để xem chi tiết.'
-      }
+    rtDashboard = container 'DailyRewardDashboard' {
+      technology 'Node.js · Express (Tools/DailyRewardDashboard/server.js) · :3000'
+      description 'Server LiveOps riêng: kiểm 8 rule chu kỳ Daily Reward (UTC+7), pull/publish active_cycles qua Nakama Console API, đồng bộ catalog từ DT_ItemDefinitions.'
     }
+
+
   }
 
-  // ---------------------------------------------------------------- Quan hệ tổng thể C1 → C3
+  // ---------------------------------------------------------------- C3 · Quan hệ giữa các module trong Game Client
+  user -> vnr.rtClient.infra 'Tải asset CDN, đăng nhập, xem hồ sơ & xếp hạng'
+  user -> vnr.rtClient.offlineMode 'Chơi VN Tour, In-Match & Tutorial'
+  user -> vnr.rtClient.onlineMode 'Tạo Lobby, ghép Quick Match & đua online'
+  vnr.rtClient.infra.cdn -> cdnExt 'Tải manifest RSA-256 & các chunk'
+  vnr.rtClient.infra.loading -> vnr.rtClient.infra.cdn 'Theo dõi tiến trình tải/mount khi khởi động'
+  vnr.rtClient.infra.login -> socialAuthExt 'Lấy token Google / Apple / Facebook / Play Games'
+  vnr.rtClient.economy.shop -> vnr.rtClient.dataAsset.inventory 'Cộng item & trừ ví sau mua'
+  vnr.rtClient.economy.shop -> iap 'Checkout tiền thật'
+  vnr.rtClient.economy.dailyReward -> vnr.rtClient.dataAsset.inventory 'Đồng bộ kho sau claim/reclaim'
+  vnr.rtClient.infra.nakama -> vnr.rtClient.economy.battlePass 'UEventLoggerSubsystem.OnGameplayEventLogged(RaceCompleted)'
+  vnr.rtClient.equipment.customize -> vnr.rtClient.dataAsset.inventory 'Đọc xe & vật phẩm đang sở hữu'
+  vnr.rtClient.equipment.customize -> vnr.rtClient.economy.shop 'Mua theme / mở khoá vật phẩm'
+  vnr.rtClient.offlineMode.vnTour -> vnr.rtClient.offlineMode.inMatch 'Chạy đường đua theo RaceMode & TrackDifficulty'
+  vnr.rtClient.offlineMode.vnTour -> vnr.rtClient.offlineMode.progression 'Báo hoàn thành màn để tính mục tiêu & thưởng'
+  vnr.rtClient.offlineMode.progression -> vnr.rtClient.dataAsset.inventory 'Cộng tiền/vật phẩm thưởng'
+  vnr.rtClient.offlineMode.progression -> vnr.rtClient.economy.achievement 'Báo sự kiện tiến độ achievement'
+  vnr.rtClient.offlineMode.progression -> analyticsExt 'Gửi sự kiện bắt đầu / hoàn thành / thất bại'
+  vnr.rtClient.onlineMode.multiplayer -> vnr.rtClient.offlineMode.inMatch 'Dùng chung bộ vật lý & game mode'
+  vnr.rtClient.visual -> vnr.rtClient.equipment.customize 'Áp dụng reflection, post-process & vật liệu xe'
+  vnr.rtClient.visual -> vnr.rtClient.offlineMode.inMatch 'Minimap, chỉ dẫn đối thủ & tối ưu significance'
+  vnr.rtClient.visual.audioBp -> vnr.rtClient.offlineMode.inMatch 'Nhạc đua theo lap/checkpoint, SFX vật lý xe'
+  vnr.rtClient.qaTools.debugSystem -> vnr.rtClient.offlineMode.inMatch 'Thử nghiệm vật lý, xe & debug panel'
+  vnr.rtClient.qaTools.trackTest -> vnr.rtClient.offlineMode.inMatch 'Batch simulation & bắt lỗi track'
 
-  user -> vnr.infra 'Tải asset CDN, đăng nhập, xem hồ sơ & xếp hạng'
-  user -> vnr.offlineMode 'Chơi VN Tour, In-Match & Tutorial'
-  user -> vnr.onlineMode 'Tạo Lobby, ghép Quick Match & đua Dedicated Server'
-  admin -> vnr.infra.nakama 'Vận hành Console Admin, LiveOps & cấu hình server'
+  // ---------------------------------------------------------------- C3 · Module client → module server (qua Nakama)
+  vnr.rtClient.infra.login -> vnr.rtNakama.goPlugin.infra.login 'Authenticate, Session Lock & Account Delete/Unlink' {
+    technology 'HTTP RPC / WebSocket :7350'
+  }
+  vnr.rtClient.infra.profile -> vnr.rtNakama.goPlugin.infra.profile 'Lưu hồ sơ, cosmetics & Leaderboard RP' {
+    technology 'HTTP RPC / WebSocket :7350'
+  }
+  vnr.rtClient.dataAsset.inventory -> vnr.rtNakama.goPlugin.dataAsset.inventory 'load_snapshot, inventory_*, wallet' {
+    technology 'HTTP RPC / WebSocket :7350'
+  }
+  vnr.rtClient.economy.shop -> vnr.rtNakama.goPlugin.economy.shop 'shop_purchase_*, shop_validate_iap, shop_gift' {
+    technology 'HTTP RPC / WebSocket :7350'
+  }
+  vnr.rtClient.economy.dailyReward -> vnr.rtNakama.goPlugin.economy.dailyReward 'Claim / reclaim daily reward' {
+    technology 'HTTP RPC / WebSocket :7350'
+  }
+  vnr.rtClient.economy.achievement -> vnr.rtNakama.goPlugin.economy.achievement 'Lưu tiến độ & nhận notify 401' {
+    technology 'HTTP RPC / WebSocket :7350'
+  }
+  vnr.rtClient.economy.battlePass -> vnr.rtNakama.goPlugin.economy.battlePass 'prototype_battlepass_* (progress, claim, premium, race complete)' {
+    technology 'HTTP RPC / WebSocket :7350'
+  }
+  vnr.rtClient.equipment.customize -> vnr.rtNakama.goPlugin.equipment.customize 'Đồng bộ active_skin & carRating' {
+    technology 'HTTP RPC / WebSocket :7350'
+  }
+  vnr.rtClient.interaction.social.addFriend -> vnr.rtNakama.goPlugin.interaction.social.addFriend 'user_edge, playerCode, favourites, notify 301/302' {
+    technology 'HTTP RPC / WebSocket :7350'
+  }
+  vnr.rtClient.interaction.social.inbox -> vnr.rtNakama.goPlugin.interaction.social.inbox 'inbox_* & notify 401/402/403' {
+    technology 'HTTP RPC / WebSocket :7350'
+  }
+  vnr.rtClient.interaction.social.matchHistory -> vnr.rtNakama.goPlugin.interaction.social.matchHistory 'Đọc race_history & Rivals' {
+    technology 'HTTP RPC / WebSocket :7350'
+  }
+  vnr.rtClient.onlineMode.multiplayer -> vnr.rtNakama.goPlugin.onlineMode.multiplayer 'Lobby, Quick Match, Predict, handoff' {
+    technology 'HTTP RPC / WebSocket :7350'
+  }
+  vnr.rtNakama.goPlugin.onlineMode.multiplayer -> vnr.rtNakama.goPlugin.interaction.social.matchHistory 'Ghi kết quả đối đầu sau trận'
+  vnr.rtNakama.goPlugin.onlineMode.multiplayer -> edgegap 'Cấp phát Dedicated Server' {
+    technology 'HTTPS · Edgegap API v2/v1'
+  }
+  vnr.rtDs -> vnr.rtNakama.goPlugin.equipment.customize 'Lấy skin người chơi trong trận' {
+    technology 'HTTP RPC S2S · http_key'
+  }
 
-  vnr.infra.cdn -> cdnExt 'Tải manifest RSA-256 & các chunk'
-  vnr.infra.loading -> vnr.infra.cdn 'Theo dõi tiến trình tải/mount khi khởi động'
-  vnr.infra.login -> socialAuthExt 'Xác thực Google / Apple / Facebook / Play Games'
-  vnr.infra.login -> vnr.infra.nakama 'Authenticate, Session Lock & Account Delete/Unlink'
-  vnr.infra.profile -> vnr.infra.nakama 'Lưu hồ sơ, cosmetics & Leaderboard RP'
+  // ---------------------------------------------------------------- C2 · Quan hệ giữa các runtime
+  user -> vnr.rtClient 'Cài & chơi game'
+  admin -> vnr.rtNakama.nkConsole 'Gửi thư, broadcast, xem user/storage' {
+    technology 'Trình duyệt · :7351'
+  }
+  admin -> vnr.rtDashboard 'Validate & publish chu kỳ Daily Reward' {
+    technology 'Trình duyệt · :3000'
+  }
+  vnr.rtClient -> cdnExt 'Tải BuildManifest (RSA-256) & chunk/pak' {
+    technology 'HTTPS'
+  }
+  vnr.rtClient -> socialAuthExt 'Lấy token đăng nhập' {
+    technology 'SDK Google / Play Games / Facebook / Apple'
+  }
+  vnr.rtClient -> iap 'Thanh toán tiền thật' {
+    technology 'Google Play Billing / StoreKit'
+  }
+  vnr.rtClient -> analyticsExt 'Gửi sự kiện chơi' {
+    technology 'GameAnalytics SDK'
+  }
+  vnr.rtClient -> vnr.rtNakama.nkCore 'Authenticate, storage, friends, notify' {
+    technology 'HTTP API + Realtime WebSocket · :7350'
+  }
+  vnr.rtClient -> vnr.rtNakama.goPlugin.goRpc 'Gọi RPC bằng session' {
+    technology 'HTTP RPC · :7350'
+  }
+  vnr.rtClient -> vnr.rtNakama.goPlugin.goMatch 'Join match handoff' {
+    technology 'Realtime WebSocket'
+  }
+  vnr.rtClient -> vnr.rtDs 'Đua online, ClientTravel kèm join token' {
+    technology 'UE NetDriver · UDP'
+  }
+  vnr.rtDs -> vnr.rtNakama.goPlugin.goRpc 'Lấy skin người chơi' {
+    technology 'HTTP RPC S2S · http_key'
+  }
+  edgegap -> vnr.rtDs 'Khởi chạy container DS với biến môi trường PR_*' {
+    technology 'Edgegap deployment'
+  }
+  vnr.rtNakama.nkCore -> vnr.rtNakama.goPlugin.goHooks 'Gọi hook trước/sau Authenticate & UpdateAccount' {
+    technology 'Go plugin call'
+  }
+  vnr.rtNakama.nkCore -> vnr.rtNakama.goPlugin.goEvents 'Phát sự kiện SessionStart / SessionEnd' {
+    technology 'Go plugin call'
+  }
+  vnr.rtNakama.nkCore -> vnr.rtNakama.goPlugin.goMatch 'Chạy vòng lặp match (MatchLoop)' {
+    technology 'Go plugin call'
+  }
+  vnr.rtNakama.nkCore -> vnr.rtNakama.goPlugin.goRpc 'Định tuyến RPC tới handler' {
+    technology 'Go plugin call'
+  }
+  vnr.rtNakama.nkConsole -> vnr.rtNakama.goPlugin.goConsoleHttp 'Định tuyến trang /inbox-admin' {
+    technology 'Go plugin call'
+  }
+  vnr.rtNakama.nkCore -> socialAuthExt 'Xác minh token khi AuthenticateGoogle / Apple / Facebook' {
+    technology 'HTTPS'
+  }
+  vnr.rtNakama.nkCore -> vnr.rtPostgres 'users, wallet, storage, user_edge, leaderboard' {
+    technology 'SQL'
+  }
+  vnr.rtNakama.nkConsole -> vnr.rtNakama.nkCore 'Xem/sửa user, storage, wallet'
+  vnr.rtNakama.goPlugin.goRpc -> vnr.rtNakama.nkCore 'nk.* · StorageWrite, WalletUpdate, NotificationSend...' {
+    technology 'Go runtime API'
+  }
+  vnr.rtNakama.goPlugin.goRpc -> iap.googlePlay 'nk.PurchaseValidateGoogle' {
+    technology 'HTTPS'
+  }
+  vnr.rtNakama.goPlugin.goHooks -> vnr.rtNakama.nkCore 'Đọc/ghi storage, kiểm ban & rate limit' {
+    technology 'Go runtime API'
+  }
+  vnr.rtNakama.goPlugin.goEvents -> vnr.rtNakama.nkCore 'Ghi / xoá session lock' {
+    technology 'Go runtime API'
+  }
+  vnr.rtNakama.goPlugin.goMatch -> edgegap 'POST /v2/deployments, poll /v1/status' {
+    technology 'HTTPS'
+  }
+  vnr.rtNakama.goPlugin.goWorkers -> vnr.rtPostgres 'Gia hạn lease Quick Match, relay outbox' {
+    technology 'SQL'
+  }
+  vnr.rtNakama.goPlugin.goConsoleHttp -> vnr.rtNakama.nkCore 'Đọc/ghi inbox_global, inbox_mail' {
+    technology 'Go runtime API'
+  }
+  vnr.rtDashboard -> vnr.rtNakama.nkConsole 'Đọc/ghi daily_reward_config qua Console API' {
+    technology 'HTTP · :7351'
+  }
+  vnr.rtNakama.goPlugin.goRpc -> vnr.rtNakama.goPlugin.infra 'Handler đăng nhập, hồ sơ'
+  vnr.rtNakama.goPlugin.goRpc -> vnr.rtNakama.goPlugin.dataAsset 'Handler kho & ví'
+  vnr.rtNakama.goPlugin.goRpc -> vnr.rtNakama.goPlugin.economy 'Handler shop, daily reward, achievement, battle pass'
+  vnr.rtNakama.goPlugin.goRpc -> vnr.rtNakama.goPlugin.equipment 'Handler skin & car rating'
+  vnr.rtNakama.goPlugin.goRpc -> vnr.rtNakama.goPlugin.interaction 'Handler bạn bè, inbox, rivals'
+  vnr.rtNakama.goPlugin.goRpc -> vnr.rtNakama.goPlugin.onlineMode 'Handler lobby, quick match, predict'
+  vnr.rtNakama.goPlugin.goHooks -> vnr.rtNakama.goPlugin.infra.login 'auth_hooks.go'
+  vnr.rtNakama.goPlugin.goEvents -> vnr.rtNakama.goPlugin.infra.login 'session_lock.go'
+  vnr.rtNakama.goPlugin.goMatch -> vnr.rtNakama.goPlugin.onlineMode.multiplayer 'handoffMatch'
+  vnr.rtNakama.goPlugin.goWorkers -> vnr.rtNakama.goPlugin.onlineMode.multiplayer 'Coordinator & waiting-room fill loop'
+  vnr.rtNakama.goPlugin.goConsoleHttp -> vnr.rtNakama.goPlugin.interaction.social.inbox 'inbox_console.go'
 
-  vnr.dataAsset.inventory -> vnr.infra.nakama 'load_snapshot, inventory_*, users.wallet'
-
-  vnr.economy.shop -> vnr.dataAsset.inventory 'Mua bằng Cash/Clicks, cộng item & trừ ví'
-  vnr.economy.shop -> iap 'Xác thực hoá đơn tiền thật'
-  vnr.economy.dailyReward -> vnr.dataAsset.inventory 'Cộng thưởng cash/coin/item khi claim/reclaim'
-  vnr.economy.achievement -> vnr.infra.nakama 'Lưu tiến độ achievement & phát notify 401'
-  vnr.economy.battlePass -> vnr.dataAsset.inventory 'Cộng thưởng tiền tệ & lưu tiến độ mùa giải'
-  vnr.infra.nakama -> vnr.economy.battlePass 'UEventLoggerSubsystem.OnGameplayEventLogged(RaceCompleted)'
-  vnr.economy.battlePass -> vnr.infra.nakama 'RPC prototype_battlepass_get_progress/claim/buy_premium/report_race_complete'
-
-  vnr.equipment.customize -> vnr.dataAsset.inventory 'Đọc xe & vật phẩm đang sở hữu'
-  vnr.equipment.customize -> vnr.economy.shop 'Mua theme / mở khoá vật phẩm'
-  vnr.equipment.customize -> vnr.infra.nakama 'Đồng bộ active_skin & carRating'
-
-  vnr.interaction.social.addFriend -> vnr.infra.nakama 'user_edge, playerCode, favourites, notify 301/302'
-  vnr.interaction.social.matchHistory -> vnr.infra.nakama 'Đọc prototype_racing_race_history & Rivals'
-  vnr.interaction.social.matchHistory -> vnr.onlineMode.multiplayer 'Ghi kết quả đối đầu sau trận Multiplayer'
-
-  vnr.offlineMode.vnTour -> vnr.offlineMode.inMatch 'Chạy đường đua theo RaceMode & TrackDifficulty'
-  vnr.offlineMode.vnTour -> vnr.offlineMode.progression 'Báo hoàn thành màn để tính mục tiêu & thưởng'
-  vnr.offlineMode.progression -> vnr.dataAsset.inventory 'Cộng tiền/vật phẩm thưởng'
-  vnr.offlineMode.progression -> vnr.economy.achievement 'Báo sự kiện tiến độ achievement'
-  vnr.offlineMode.progression -> analyticsExt 'Gửi sự kiện bắt đầu / hoàn thành / thất bại'
-
-  vnr.onlineMode.multiplayer -> vnr.offlineMode.inMatch 'Dùng chung bộ vật lý & game mode trên DS'
-  vnr.onlineMode.multiplayer -> vnr.equipment.customize 'Lấy skin của người chơi trong trận (S2S)'
-  vnr.onlineMode.multiplayer -> vnr.infra.nakama 'Lobby, Quick Match, Predict & cập nhật RP'
-  vnr.onlineMode.multiplayer -> edgegap 'Cấp phát Dedicated Server theo phiên bản deploy'
-
-  vnr.visual -> vnr.equipment.customize 'Áp dụng reflection, post-process & vật liệu xe'
-  vnr.visual -> vnr.offlineMode.inMatch 'Hiển thị minimap, chỉ dẫn đối thủ & tối ưu significance'
-  vnr.visual.audioBp -> vnr.offlineMode.inMatch 'Phát nhạc đua theo lap/checkpoint, SFX vật lý xe & loa trường đua'
-
-  admin -> vnr.qaTools.editorLiveOps 'Vận hành DailyRewardDashboard & công cụ Editor'
-  vnr.qaTools.debugSystem -> vnr.offlineMode.inMatch 'Thử nghiệm vật lý, xe & debug panel'
-  vnr.qaTools.trackTest -> vnr.offlineMode.inMatch 'Chạy batch simulation & bắt lỗi track'
-  vnr.qaTools.editorLiveOps -> vnr.economy.dailyReward 'Validate & publish chu kỳ Daily Reward'
-  vnr.qaTools.editorLiveOps -> vnr.economy.shop 'Import CSV danh mục & kiểm tra ItemDatabase'
-  vnr.qaTools.editorLiveOps -> vnr.economy.achievement 'Duyệt & export achievements.json'
-  vnr.qaTools.editorLiveOps -> vnr.infra.cdn 'Phân tích & sinh PrimaryAssetLabel chunk'
+  // ---------------------------------------------------------------- Dev Tools (lúc phát triển)
+  dev -> devTools.editor 'Làm nội dung, cook & đóng gói build'
+  devTools.editor -> vnr.rtClient 'Đóng gói bản build Client + chunk/pak' {
+    technology 'UAT BuildCookRun'
+  }
+  devTools.editor -> vnr.rtDs 'Đóng gói bản build Linux Server' {
+    technology 'UAT BuildCookRun'
+  }
+  devTools.editor -> cdnExt 'Sinh PrimaryAssetLabel & manifest để upload CDN'
 }
 
 views {
 
   view c1 {
     title 'C1 · Bối cảnh hệ thống VNRacing'
-    include user, admin, vnr, iap, cdnExt, socialAuthExt, edgegap, analyticsExt
-    rank same { user, admin }
+    include user, admin, dev, vnr, devTools, iap, cdnExt, socialAuthExt, edgegap, analyticsExt
+    rank same { user, admin, dev }
     rank sink { iap, cdnExt, socialAuthExt, edgegap, analyticsExt }
     autoLayout TopBottom 120 100
   }
@@ -316,135 +559,241 @@ views {
     include vnr
   }
 
+  // C2 = runtime chạy độc lập (deploy riêng). Mũi tên ghi giao thức trong technology.
   view c2 of vnr {
-    title 'C2 · Tổng hệ thống (9 nhóm miền)'
-    group {
-      border none
-      color muted
-      opacity 0%
-      include admin, user
-    }
-    group 'VNRacing · Hệ thống tổng' {
+    title 'C2 · Runtime / Container (bấm từng runtime để đi xuống C3)'
+    include user, admin
+    group 'VNRacing' {
       border solid
       color red
       include
-        vnr.infra,
-        vnr.dataAsset,
-        vnr.economy,
-        vnr.equipment,
-        vnr.interaction,
-        vnr.offlineMode,
-        vnr.onlineMode,
-        vnr.visual,
-        vnr.qaTools
+        vnr.rtClient with { navigateTo c3 },
+        vnr.rtDs with { navigateTo c3Ds },
+        vnr.rtNakama with { navigateTo c3Nakama },
+        vnr.rtPostgres,
+        vnr.rtDashboard
     }
     include iap, cdnExt, socialAuthExt, edgegap, analyticsExt
-    exclude vnr.interaction -> iap
-    rank same { vnr.qaTools, vnr.visual, vnr.equipment, vnr.interaction, vnr.offlineMode, vnr.onlineMode }
-    rank same { vnr.economy, vnr.dataAsset }
+    rank same { user, admin }
     rank sink { iap, cdnExt, socialAuthExt, edgegap, analyticsExt }
     autoLayout TopBottom 120 110
   }
 
-  // C3 tổng thể chỉ dừng ở mức Module và vùng tính năng nhỏ (không bung chi tiết bên trong feature).
-  // Bấm vào từng khối tính năng đã mở rộng để drill-down trực tiếp vào chi tiết Client / Server / Component của tính năng đó.
-  view c3 of vnr {
-    title 'C3 · Tổng quan tính năng (bấm vào từng tính năng để xem chi tiết)'
+  // C3 của Nakama: Nakama Core, Console, các kiểu runtime trong Go plugin + JS legacy.
+  view c3Nakama of vnr.rtNakama {
+    title 'C3 · Nakama Server — core, console & các runtime trong Go plugin'
     include
-      vnr.infra, vnr.infra.cdn, vnr.infra.loading, vnr.infra.login, vnr.infra.profile, vnr.infra.nakama,
-      vnr.dataAsset, vnr.dataAsset.inventory,
-      vnr.economy, vnr.economy.shop, vnr.economy.dailyReward, vnr.economy.achievement, vnr.economy.battlePass,
-      vnr.equipment, vnr.equipment.customize,
-        vnr.equipment.customize.carSelection, vnr.equipment.customize.customizeVisual,
-        vnr.equipment.customize.customizePerformance, vnr.equipment.customize.themeChange,
-        vnr.equipment.customize.customizePaint, vnr.equipment.customize.customizeAccessories,
-      vnr.interaction, vnr.interaction.social,
-        vnr.interaction.social.addFriend, vnr.interaction.social.inbox, vnr.interaction.social.matchHistory,
-      vnr.offlineMode, vnr.offlineMode.inMatch,
-        vnr.offlineMode.inMatch.drift, vnr.offlineMode.inMatch.nos,
-        vnr.offlineMode.inMatch.ramp, vnr.offlineMode.inMatch.collision,
-        vnr.offlineMode.inMatch.setting, vnr.offlineMode.inMatch.ai,
-        vnr.offlineMode.vnTour, vnr.offlineMode.progression, vnr.offlineMode.tutorial,
-      vnr.onlineMode, vnr.onlineMode.multiplayer,
-        vnr.onlineMode.multiplayer.privateLobby, vnr.onlineMode.multiplayer.quickMatch,
-        vnr.onlineMode.multiplayer.dedicatedServer, vnr.onlineMode.multiplayer.predict,
-      vnr.visual, vnr.visual.themeVisual, vnr.visual.psoPerf, vnr.visual.hudMinimap, vnr.visual.audioBp,
-      vnr.qaTools, vnr.qaTools.debugSystem, vnr.qaTools.trackTest, vnr.qaTools.editorLiveOps
+      vnr.rtNakama.nkCore,
+      vnr.rtNakama.nkConsole,
+      vnr.rtNakama.goPlugin,
+      vnr.rtNakama.goPlugin.goRpc,
+      vnr.rtNakama.goPlugin.goHooks,
+      vnr.rtNakama.goPlugin.goEvents,
+      vnr.rtNakama.goPlugin.goMatch,
+      vnr.rtNakama.goPlugin.goWorkers,
+      vnr.rtNakama.goPlugin.goConsoleHttp,
+      vnr.rtNakama.jsRuntime,
+      vnr.rtClient,
+      vnr.rtDs,
+      vnr.rtDashboard,
+      admin,
+      vnr.rtPostgres,
+      edgegap,
+      socialAuthExt,
+      iap.googlePlay
+    autoLayout LeftRight
+  }
+
+  // C3 nghiệp vụ trong Go plugin: handler theo 9 nhóm miền (cùng cách chia với Game Client).
+  view c3NakamaDomains of vnr.rtNakama.goPlugin {
+    title 'C3 · Go plugin — handler theo nhóm miền'
+    include
+      vnr.rtNakama.goPlugin.*,
+      vnr.rtNakama.goPlugin.infra.*,
+      vnr.rtNakama.goPlugin.dataAsset.*,
+      vnr.rtNakama.goPlugin.economy.*,
+      vnr.rtNakama.goPlugin.equipment.*,
+      vnr.rtNakama.goPlugin.interaction.social.*,
+      vnr.rtNakama.goPlugin.onlineMode.*,
+      vnr.rtPostgres,
+      edgegap
+    autoLayout LeftRight
+  }
+
+  // C3 của Dedicated Server.
+  view c3Ds of vnr.rtDs {
+    title 'C3 · UE5 Dedicated Server'
+    include *
+    autoLayout LeftRight
+  }
+
+  // C3 của Game Client = 9 nhóm miền bọc Module và tính năng. Bấm vào tính năng để xem chi tiết.
+  view c3 of vnr.rtClient {
+    title 'C3 · UE5 Game Client — 9 nhóm miền & tính năng (bấm từng tính năng để xem chi tiết)'
+    include
+      vnr.rtClient.infra, vnr.rtClient.infra.cdn, vnr.rtClient.infra.loading, vnr.rtClient.infra.login, vnr.rtClient.infra.profile, vnr.rtClient.infra.nakama,
+      vnr.rtClient.dataAsset, vnr.rtClient.dataAsset.inventory,
+      vnr.rtClient.economy, vnr.rtClient.economy.shop, vnr.rtClient.economy.dailyReward, vnr.rtClient.economy.achievement, vnr.rtClient.economy.battlePass,
+      vnr.rtClient.equipment, vnr.rtClient.equipment.customize,
+        vnr.rtClient.equipment.customize.carSelection, vnr.rtClient.equipment.customize.customizeVisual,
+        vnr.rtClient.equipment.customize.customizePerformance, vnr.rtClient.equipment.customize.themeChange,
+        vnr.rtClient.equipment.customize.customizePaint, vnr.rtClient.equipment.customize.customizeAccessories,
+      vnr.rtClient.interaction, vnr.rtClient.interaction.social,
+        vnr.rtClient.interaction.social.addFriend, vnr.rtClient.interaction.social.inbox, vnr.rtClient.interaction.social.matchHistory,
+      vnr.rtClient.offlineMode, vnr.rtClient.offlineMode.inMatch,
+        vnr.rtClient.offlineMode.inMatch.drift, vnr.rtClient.offlineMode.inMatch.nos,
+        vnr.rtClient.offlineMode.inMatch.ramp, vnr.rtClient.offlineMode.inMatch.collision,
+        vnr.rtClient.offlineMode.inMatch.setting, vnr.rtClient.offlineMode.inMatch.ai,
+        vnr.rtClient.offlineMode.vnTour, vnr.rtClient.offlineMode.progression, vnr.rtClient.offlineMode.tutorial,
+      vnr.rtClient.onlineMode, vnr.rtClient.onlineMode.multiplayer,
+        vnr.rtClient.onlineMode.multiplayer.privateLobby, vnr.rtClient.onlineMode.multiplayer.quickMatch,
+        vnr.rtClient.onlineMode.multiplayer.dedicatedServer, vnr.rtClient.onlineMode.multiplayer.predict,
+      vnr.rtClient.visual, vnr.rtClient.visual.themeVisual, vnr.rtClient.visual.psoPerf, vnr.rtClient.visual.hudMinimap, vnr.rtClient.visual.audioBp,
+      vnr.rtClient.qaTools, vnr.rtClient.qaTools.debugSystem, vnr.rtClient.qaTools.trackTest,
+      user, vnr.rtNakama, vnr.rtDs, cdnExt, socialAuthExt, iap, analyticsExt
+    autoLayout LeftRight
+  }
+
+  // Bản đồ chức năng xuyên runtime: module client ↔ handler server ↔ storage.
+  view c3Functional of vnr {
+    title 'Bản đồ chức năng xuyên runtime (Client ↔ Nakama Go plugin ↔ PostgreSQL)'
+    include
+      vnr.rtClient,
+      vnr.rtClient.*,
+      vnr.rtNakama,
+      vnr.rtNakama.goPlugin,
+      vnr.rtNakama.goPlugin.infra,
+      vnr.rtNakama.goPlugin.dataAsset,
+      vnr.rtNakama.goPlugin.economy,
+      vnr.rtNakama.goPlugin.equipment,
+      vnr.rtNakama.goPlugin.interaction,
+      vnr.rtNakama.goPlugin.onlineMode,
+      vnr.rtDs,
+      vnr.rtPostgres,
+      edgegap
+    exclude vnr.rtClient.* -> vnr.rtClient.*
+    autoLayout LeftRight
+  }
+
+  // Công cụ phát triển: không chạy ở production, chỉ sinh ra bản build.
+  view devToolsView of devTools {
+    title 'Dev Tools · UE5 Editor & Tools'
+    include *, dev, vnr.rtClient, vnr.rtDs, cdnExt
+    autoLayout LeftRight
+  }
+
+  // Deployment: nơi các runtime chạy thực tế.
+  deployment view deployProd {
+    title 'Deployment · Production'
+    include prod.**
+    autoLayout TopBottom
+  }
+
+  // Dynamic: luồng Quick Match → handoff sang Dedicated Server.
+  dynamic view dsHandoff {
+    title 'Dynamic · Quick Match → Edgegap → Dedicated Server'
+    vnr.rtClient -> vnr.rtNakama.goPlugin.goRpc 'RPC quick match (vào hàng chờ)'
+    vnr.rtNakama.goPlugin.goWorkers -> vnr.rtPostgres 'Coordinator ghép phòng, ghi lease'
+    vnr.rtClient -> vnr.rtNakama.goPlugin.goMatch 'Join match prototype_edgegap_handoff'
+    vnr.rtNakama.goPlugin.goMatch -> edgegap 'POST /v2/deployments'
+    edgegap -> vnr.rtDs 'Khởi chạy container DS (PR_*)'
+    vnr.rtNakama.goPlugin.goMatch -> edgegap 'Poll /v1/status tới khi Ready'
+    vnr.rtNakama.goPlugin.goMatch -> vnr.rtClient 'Gửi IP:port + join token'
+    vnr.rtClient -> vnr.rtDs 'ClientTravel kèm join token'
+    vnr.rtDs -> vnr.rtNakama.goPlugin.goRpc 'Lấy skin người chơi (http_key)'
     autoLayout LeftRight
   }
 
   // View C3 theo từng nhóm miền khi bấm drill-down từ C2
-  view c3Infra of vnr.infra {
+  view c3Infra of vnr.rtClient.infra {
     title 'C3 · 1. Hạ tầng (bấm CDN / Login / Profile để xem chi tiết)'
-    include vnr.infra.cdn, vnr.infra.loading, vnr.infra.login, vnr.infra.profile, vnr.infra.nakama, cdnExt, socialAuthExt
+    include vnr.rtClient.infra.cdn, vnr.rtClient.infra.loading, vnr.rtClient.infra.login, vnr.rtClient.infra.profile, vnr.rtClient.infra.nakama, cdnExt, socialAuthExt
     autoLayout LeftRight
   }
 
-  view c3DataAsset of vnr.dataAsset {
+  view c3DataAsset of vnr.rtClient.dataAsset {
     title 'C3 · 2. Dữ liệu & Tài sản (bấm Inventory & Wallet để xem chi tiết)'
-    include vnr.dataAsset.inventory, vnr.infra.nakama
+    include vnr.rtClient.dataAsset.inventory, vnr.rtClient.infra.nakama
     autoLayout LeftRight
   }
 
-  view c3Economy of vnr.economy {
+  view c3Economy of vnr.rtClient.economy {
     title 'C3 · 3. Kinh tế (bấm Shop / Daily Reward / Achievement / Battle Pass để xem chi tiết)'
-    include vnr.economy.shop, vnr.economy.dailyReward, vnr.economy.achievement, vnr.economy.battlePass, vnr.dataAsset.inventory, iap
+    include vnr.rtClient.economy.shop, vnr.rtClient.economy.dailyReward, vnr.rtClient.economy.achievement, vnr.rtClient.economy.battlePass, vnr.rtClient.dataAsset.inventory, iap
     autoLayout LeftRight
   }
 
-  view c3Equipment of vnr.equipment {
+  view c3Equipment of vnr.rtClient.equipment {
     title 'C3 · 4. Trang bị (Customize — bấm Customize để xem chi tiết kỹ thuật)'
     include
-      vnr.equipment.customize,
-      vnr.equipment.customize.carSelection, vnr.equipment.customize.customizeVisual,
-      vnr.equipment.customize.customizePerformance, vnr.equipment.customize.themeChange,
-      vnr.equipment.customize.customizePaint, vnr.equipment.customize.customizeAccessories,
-      vnr.dataAsset.inventory, vnr.economy.shop, vnr.infra.nakama
+      vnr.rtClient.equipment.customize,
+      vnr.rtClient.equipment.customize.carSelection, vnr.rtClient.equipment.customize.customizeVisual,
+      vnr.rtClient.equipment.customize.customizePerformance, vnr.rtClient.equipment.customize.themeChange,
+      vnr.rtClient.equipment.customize.customizePaint, vnr.rtClient.equipment.customize.customizeAccessories,
+      vnr.rtClient.dataAsset.inventory, vnr.rtClient.economy.shop, vnr.rtClient.infra.nakama
     autoLayout LeftRight
   }
 
-  view c3Interaction of vnr.interaction {
+  view c3Interaction of vnr.rtClient.interaction {
     title 'C3 · 5. Tương tác (Social — bấm Add Friend / Inbox / Match History để xem chi tiết)'
     include
-      vnr.interaction.social,
-      vnr.interaction.social.addFriend, vnr.interaction.social.inbox, vnr.interaction.social.matchHistory,
-      vnr.infra.nakama, vnr.onlineMode.multiplayer
+      vnr.rtClient.interaction.social,
+      vnr.rtClient.interaction.social.addFriend, vnr.rtClient.interaction.social.inbox, vnr.rtClient.interaction.social.matchHistory,
+      vnr.rtClient.infra.nakama, vnr.rtClient.onlineMode.multiplayer
     autoLayout LeftRight
   }
 
-  view c3OfflineMode of vnr.offlineMode {
+  view c3OfflineMode of vnr.rtClient.offlineMode {
     title 'C3 · 6. Offline Game Mode (bấm In-Match / Progression để xem chi tiết)'
     include
-      vnr.offlineMode.inMatch,
-      vnr.offlineMode.inMatch.drift, vnr.offlineMode.inMatch.nos,
-      vnr.offlineMode.inMatch.ramp, vnr.offlineMode.inMatch.collision,
-      vnr.offlineMode.inMatch.setting, vnr.offlineMode.inMatch.ai,
-      vnr.offlineMode.vnTour, vnr.offlineMode.progression, vnr.offlineMode.tutorial,
-      vnr.dataAsset.inventory, vnr.economy.achievement, analyticsExt
+      vnr.rtClient.offlineMode.inMatch,
+      vnr.rtClient.offlineMode.inMatch.drift, vnr.rtClient.offlineMode.inMatch.nos,
+      vnr.rtClient.offlineMode.inMatch.ramp, vnr.rtClient.offlineMode.inMatch.collision,
+      vnr.rtClient.offlineMode.inMatch.setting, vnr.rtClient.offlineMode.inMatch.ai,
+      vnr.rtClient.offlineMode.vnTour, vnr.rtClient.offlineMode.progression, vnr.rtClient.offlineMode.tutorial,
+      vnr.rtClient.dataAsset.inventory, vnr.rtClient.economy.achievement, analyticsExt
     autoLayout LeftRight
   }
 
-  view c3OnlineMode of vnr.onlineMode {
+  view c3OnlineMode of vnr.rtClient.onlineMode {
     title 'C3 · 7. Online Game Mode (bấm Multiplayer để xem chi tiết)'
     include
-      vnr.onlineMode.multiplayer,
-      vnr.onlineMode.multiplayer.privateLobby, vnr.onlineMode.multiplayer.quickMatch,
-      vnr.onlineMode.multiplayer.dedicatedServer, vnr.onlineMode.multiplayer.predict,
-      vnr.offlineMode.inMatch, vnr.equipment.customize, vnr.infra.nakama, edgegap
+      vnr.rtClient.onlineMode.multiplayer,
+      vnr.rtClient.onlineMode.multiplayer.privateLobby, vnr.rtClient.onlineMode.multiplayer.quickMatch,
+      vnr.rtClient.onlineMode.multiplayer.dedicatedServer, vnr.rtClient.onlineMode.multiplayer.predict,
+      vnr.rtClient.offlineMode.inMatch, vnr.rtClient.equipment.customize, vnr.rtClient.infra.nakama, edgegap
     autoLayout LeftRight
   }
 
-  view c3Visual of vnr.visual {
+  view c3Visual of vnr.rtClient.visual {
     title 'C3 · 8. Visual & Audio'
-    include vnr.visual.themeVisual, vnr.visual.psoPerf, vnr.visual.hudMinimap, vnr.visual.audioBp, vnr.equipment.customize, vnr.offlineMode.inMatch
+    include vnr.rtClient.visual.themeVisual, vnr.rtClient.visual.psoPerf, vnr.rtClient.visual.hudMinimap, vnr.rtClient.visual.audioBp, vnr.rtClient.equipment.customize, vnr.rtClient.offlineMode.inMatch
     autoLayout LeftRight
   }
 
-  view c3QaTools of vnr.qaTools {
-    title 'C3 · 9. QA, Debug & Tools (bấm DebugSystem / TrackTest / Editor & LiveOps để xem chi tiết)'
+  view c3QaTools of vnr.rtClient.qaTools {
+    title 'C3 · 9. QA, Debug & Tools (bấm DebugSystem / TrackTest để xem chi tiết — Editor nằm ở Dev Tools)'
     include
-      vnr.qaTools.debugSystem, vnr.qaTools.trackTest, vnr.qaTools.editorLiveOps,
-      admin, vnr.offlineMode.inMatch, vnr.economy.dailyReward, vnr.economy.shop, vnr.economy.achievement, vnr.infra.cdn
+      vnr.rtClient.qaTools.debugSystem, vnr.rtClient.qaTools.trackTest,
+      vnr.rtClient.offlineMode.inMatch, vnr.rtClient.economy.dailyReward, vnr.rtClient.economy.shop, vnr.rtClient.economy.achievement, vnr.rtClient.infra.cdn
     autoLayout LeftRight
+  }
+}
+
+deployment {
+  environment prod 'Production' {
+    node playerDevice 'Thiết bị người chơi (Android / iOS)' {
+      client = instanceOf vnr.rtClient
+    }
+    node dockerHost 'Docker host · docker-compose' {
+      nakama = instanceOf vnr.rtNakama
+      postgres = instanceOf vnr.rtPostgres
+    }
+    node edgegapCloud 'Edgegap cloud (theo trận)' {
+      ds = instanceOf vnr.rtDs
+    }
+    node opsHost 'Máy vận hành LiveOps' {
+      dashboard = instanceOf vnr.rtDashboard
+    }
   }
 }

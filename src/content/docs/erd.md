@@ -215,7 +215,7 @@ erDiagram
 
 ## Danh sách ERD chi tiết theo từng tính năng
 
-| Miền (C2) | Tính năng | Dữ liệu chính | Trang ERD |
+| Miền (C3) | Tính năng | Dữ liệu chính | Trang ERD |
 |---|---|---|---|
 | 1. Hạ tầng | Login & Session | `users`, `pr_session_lock` | [Auth & Session · ERD](/features/auth/erd/) |
 | 1. Hạ tầng | Profile | `prototype_racing_multiplayer`, `prototype_racing_rp`, `users` | [Profile · ERD](/features/profile/erd/) |

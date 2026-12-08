@@ -2,7 +2,7 @@
 // Nguồn: Source/PrototypeRacing/.../TutorialSystem/*.
 
 model {
-  extend vnr.offlineMode.tutorial {
+  extend vnr.rtClient.offlineMode.tutorial {
     tutMgr = component 'UTutorialManagerSubsystem' {
       technology 'GameInstanceSubsystem · C++'
       description 'Điều phối ScriptStepDataTable (ETutorialID), pool Tooltip (max 3), RegisterControls & khoá điều khiển.'
@@ -25,24 +25,25 @@ model {
     }
   }
 
-  user -> vnr.offlineMode.tutorial.scriptWidget 'Thực hiện thao tác theo hướng dẫn & bấm đóng'
-  vnr.offlineMode.tutorial.tutMgr -> vnr.offlineMode.tutorial.triggers 'Khởi tạo & đánh giá CurrentStepTriggerConditions'
-  vnr.offlineMode.tutorial.tutMgr -> vnr.offlineMode.tutorial.scriptWidget 'StartTutorial & PerformCurrentStep'
-  vnr.offlineMode.tutorial.tutMgr -> vnr.offlineMode.tutorial.tooltipWidget 'Acquire từ pool & ShowTooltip'
-  vnr.offlineMode.tutorial.tutMgr -> vnr.offlineMode.tutorial.saveCheat 'Load / Save slot Tutorial'
-  vnr.offlineMode.tutorial.saveCheat -> vnr.offlineMode.tutorial.tutMgr 'Exec cheat TriggerTutorial / ResetTutorials'
+
+  user -> vnr.rtClient.offlineMode.tutorial.scriptWidget 'Thực hiện thao tác theo hướng dẫn & bấm đóng'
+  vnr.rtClient.offlineMode.tutorial.tutMgr -> vnr.rtClient.offlineMode.tutorial.triggers 'Khởi tạo & đánh giá CurrentStepTriggerConditions'
+  vnr.rtClient.offlineMode.tutorial.tutMgr -> vnr.rtClient.offlineMode.tutorial.scriptWidget 'StartTutorial & PerformCurrentStep'
+  vnr.rtClient.offlineMode.tutorial.tutMgr -> vnr.rtClient.offlineMode.tutorial.tooltipWidget 'Acquire từ pool & ShowTooltip'
+  vnr.rtClient.offlineMode.tutorial.tutMgr -> vnr.rtClient.offlineMode.tutorial.saveCheat 'Load / Save slot Tutorial'
+  vnr.rtClient.offlineMode.tutorial.saveCheat -> vnr.rtClient.offlineMode.tutorial.tutMgr 'Exec cheat TriggerTutorial / ResetTutorials'
 }
 
 views {
-  view c3Tutorial of vnr.offlineMode.tutorial {
+  view c3Tutorial of vnr.rtClient.offlineMode.tutorial {
     title 'C3 · Offline Mode / Tutorial & FTUE'
     include
       user,
-      vnr.offlineMode.tutorial.tutMgr,
-      vnr.offlineMode.tutorial.triggers,
-      vnr.offlineMode.tutorial.scriptWidget,
-      vnr.offlineMode.tutorial.tooltipWidget,
-      vnr.offlineMode.tutorial.saveCheat
+      vnr.rtClient.offlineMode.tutorial.tutMgr,
+      vnr.rtClient.offlineMode.tutorial.triggers,
+      vnr.rtClient.offlineMode.tutorial.scriptWidget,
+      vnr.rtClient.offlineMode.tutorial.tooltipWidget,
+      vnr.rtClient.offlineMode.tutorial.saveCheat
     autoLayout LeftRight
   }
 }

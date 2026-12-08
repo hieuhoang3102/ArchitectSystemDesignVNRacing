@@ -3,69 +3,62 @@
 //        ControlledRandomness (FControlledRandomness), VehicleFactory, CustomChaosWheeledVehicle, legacy_compat.go, main.go.
 
 model {
-  extend vnr.infra.nakama {
-    client = mobile 'Client Core Services (UE5)' {
-      technology 'C++ · GameInstance & Shared Libraries'
-      description 'Khởi tạo DataTable sau CDN mount, Event Bus gameplay, chuẩn hoá input, sinh xe và RNG có kiểm soát.'
-
-      gi = component 'BP_VehicleGameInstance & UILB' {
-        technology 'URacingCarGameInstance · BlueprintFunctionLibrary · BPI_Touchable'
-        description 'ResolveChunkedAssetReferences, InitializeGameplayDataTables (11 guards), UILB & BPI_Touchable dùng chung.'
-      }
-      evtLogger = component 'UEventLoggerSubsystem' {
-        technology 'GameInstanceSubsystem · Config=Game'
-        description 'Event Bus (HistoryLimit=256, re-entrant safe): RecordEvent / LogEvent -> OnGameplayEventLogged.'
-      }
-      nkNet = component 'UNakamaNetworkSubsystem' {
-        technology 'GameInstanceSubsystem'
-        description 'BroadcastBackendState(EBackendCommandState) & ServerConfirmReward -> OnBackendStateChanged / OnRewardReceived.'
-      }
-      validator = component 'UPrototypeInputValidator' {
-        technology 'BlueprintFunctionLibrary'
-        description 'SanitizePlayerDisplayName, StripVietnameseDiacritics, ContainsEmojiOrSymbols, ContainsPersonalInfo, ContainsForbiddenWords.'
-      }
-      rngFactory = component 'FControlledRandomness & UVehicleFactory' {
-        technology 'C++ · Vehicle & Loot Helpers'
-        description 'Thuật toán Mark/Recycle (1048576) chia nhóm (Type, Rarity); CreateRacingCar / CreateCustomizableCar; UCustomChaosWheeledVehicle.'
-      }
+  extend vnr.rtClient.infra.nakama {
+    gi = component 'BP_VehicleGameInstance & UILB' {
+      technology 'URacingCarGameInstance · BlueprintFunctionLibrary · BPI_Touchable'
+      description 'ResolveChunkedAssetReferences, InitializeGameplayDataTables (11 guards), UILB & BPI_Touchable dùng chung.'
     }
-
-    server = container 'Nakama Core Helpers' {
-      technology 'Go runtime · main.go & legacy_compat.go'
-      description 'Khởi động module, tương thích client cũ không gửi pr_device và seed tài khoản tester.'
-
-      initMod = component 'InitModule & Seed Testers' {
-        technology 'main.go'
-        description 'Đăng ký toàn bộ RPC/Match/Hooks, StartOutboxRelay (100ms), seedTesterEmailAccounts (13 email + bạn bè 2 chiều).'
-      }
-      legacyCompat = component 'Legacy Client Compat' {
-        technology 'legacy_compat.go'
-        description 'allowLegacyClients (!PR_REQUIRE_DEVICE_ID) & isLegacySession hỗ trợ build cũ trước session lock.'
-      }
+    evtLogger = component 'UEventLoggerSubsystem' {
+      technology 'GameInstanceSubsystem · Config=Game'
+      description 'Event Bus (HistoryLimit=256, re-entrant safe): RecordEvent / LogEvent -> OnGameplayEventLogged.'
     }
+    nkNet = component 'UNakamaNetworkSubsystem' {
+      technology 'GameInstanceSubsystem'
+      description 'BroadcastBackendState(EBackendCommandState) & ServerConfirmReward -> OnBackendStateChanged / OnRewardReceived.'
+    }
+    validator = component 'UPrototypeInputValidator' {
+      technology 'BlueprintFunctionLibrary'
+      description 'SanitizePlayerDisplayName, StripVietnameseDiacritics, ContainsEmojiOrSymbols, ContainsPersonalInfo, ContainsForbiddenWords.'
+    }
+    rngFactory = component 'FControlledRandomness & UVehicleFactory' {
+      technology 'C++ · Vehicle & Loot Helpers'
+      description 'Thuật toán Mark/Recycle (1048576) chia nhóm (Type, Rarity); CreateRacingCar / CreateCustomizableCar; UCustomChaosWheeledVehicle.'
+    }
+  }
 
-    db = datastore 'PostgreSQL 16' {
+  extend vnr.rtNakama.goPlugin.infra.nakama {
+    initMod = component 'InitModule & Seed Testers' {
+      technology 'main.go'
+      description 'Đăng ký toàn bộ RPC/Match/Hooks, StartOutboxRelay (100ms), seedTesterEmailAccounts (13 email + bạn bè 2 chiều).'
+    }
+    legacyCompat = component 'Legacy Client Compat' {
+      technology 'legacy_compat.go'
+      description 'allowLegacyClients (!PR_REQUIRE_DEVICE_ID) & isLegacySession hỗ trợ build cũ trước session lock.'
+    }
+  }
+  extend vnr.rtPostgres {
+    nakamaData = datastore 'Storage · nakama' {
       technology 'Nakama DB'
       description 'users, user_edge, toàn bộ bảng qm_* và Nakama Storage.'
     }
   }
 
-  vnr.infra.nakama.client.gi -> vnr.infra.nakama.client.rngFactory 'Khởi tạo DataTable cho VehicleFactory & RewardCenter'
-  vnr.infra.nakama.client.evtLogger -> vnr.infra.nakama.client.nkNet 'Thông báo trạng thái & gameplay events'
-  vnr.infra.nakama.client.validator -> vnr.infra.nakama.server.initMod 'Chuẩn hoá display_name trước khi gọi UpdateAccount'
-  vnr.infra.nakama.server.initMod -> vnr.infra.nakama.server.legacyCompat 'Kiểm tra allowLegacyClients khi auth / session lock'
-  vnr.infra.nakama.server.initMod -> vnr.infra.nakama.db 'Khởi tạo schema qm_*, leaderboard RP & seed testers'
+  vnr.rtClient.infra.nakama.gi -> vnr.rtClient.infra.nakama.rngFactory 'Khởi tạo DataTable cho VehicleFactory & RewardCenter'
+  vnr.rtClient.infra.nakama.evtLogger -> vnr.rtClient.infra.nakama.nkNet 'Thông báo trạng thái & gameplay events'
+  vnr.rtClient.infra.nakama.validator -> vnr.rtNakama.goPlugin.infra.nakama.initMod 'Chuẩn hoá display_name trước khi gọi UpdateAccount'
+  vnr.rtNakama.goPlugin.infra.nakama.initMod -> vnr.rtNakama.goPlugin.infra.nakama.legacyCompat 'Kiểm tra allowLegacyClients khi auth / session lock'
+  vnr.rtNakama.goPlugin.infra.nakama.initMod -> vnr.rtPostgres.nakamaData 'Khởi tạo schema qm_*, leaderboard RP & seed testers'
 }
 
 views {
-  view c3CoreServices of vnr.infra.nakama {
+  view c3CoreServices of vnr.rtClient.infra.nakama {
     title 'C3 · Hạ tầng / Core Services & Nakama'
     include
-      vnr.infra.nakama.client,
-      vnr.infra.nakama.client.*,
-      vnr.infra.nakama.server,
-      vnr.infra.nakama.server.*,
-      vnr.infra.nakama.db
+      vnr.rtClient.infra.nakama,
+      vnr.rtClient.infra.nakama.*,
+      vnr.rtNakama.goPlugin.infra.nakama,
+      vnr.rtNakama.goPlugin.infra.nakama.*,
+      vnr.rtPostgres.nakamaData
     autoLayout LeftRight
   }
 }

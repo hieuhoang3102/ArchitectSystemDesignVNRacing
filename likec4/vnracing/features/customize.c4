@@ -3,84 +3,77 @@
 //        WorkshopTransitHelper/, NakamaServiceSubsystem, player_skin.go.
 
 model {
-  extend vnr.equipment.customize {
-    client = mobile 'Game Client (UE5)' {
-      technology 'C++ · CarCustomizationSystem & ThemeSystem'
-      description 'Quản lý cấu hình xe, nâng cấp chỉ số (CR), reflection/theme và đồng bộ Active Skin lên Nakama.'
-
-      ui = component 'WBP_UI491_CarCustomize & Workshop BP' {
-        technology 'WidgetBlueprint · BP_Camera_Workshop'
-        description 'WBP_UI491_CarCustomize, WBP_UI493_Performance, WBP_UI496_Visual_Parts, WBP_PopupChangeSkin, WBP_CarRating, WBP_ThemeCollection.'
-      }
-      customMgr = component 'UCarCustomizationManager' {
-        technology 'GameInstanceSubsystem · C++'
-        description 'Save/ApplyCarConfig, UpgradePerformanceStat, RecalculateCarRatingLevel, MarkCommittedSkinDirty -> TryUploadCommittedSkinAfterSave.'
-      }
-      customCar = component 'ACustomizableCar & UCustomizeCarSubsystem' {
-        technology 'APawn · Actor Customization'
-        description 'ConfigCar áp mesh/vật liệu theo slot (Bumper/SideBoard/Spoiler/Wheels/Roof), Decal và hiệu ứng preview.'
-      }
-      crSub = component 'UCarRatingSubsystem' {
-        technology 'GameInstanceSubsystem · C++'
-        description 'CalculateCarPerformance, ResolveStartingCarRatingLevelByCityIndex, cân trọng số Speed/Grip/Accel.'
-      }
-      themeSub = component 'UThemeManagerSubsystem' {
-        technology 'GameInstanceSubsystem · ThemeSystem'
-        description 'Quản lý ThemeSave, mở khoá & đổi màn gara (RequestPurchaseThemeOnServer -> shop_purchase_cash).'
-      }
-      reflection = component 'ULevelReflectionSystem & WorkshopTransit' {
-        technology 'ULevelReflectionSystem · ATransitHeplerActor'
-        description 'Đọc cubemap/AO mask và đăng ký PostProcessVolume cho Gara/Workshop.'
-      }
-      saveMgr = other 'UCarSaveGameManager & URacingSaveGame' {
-        technology 'SaveGame · CarConfig'
-        description 'Lưu PlayerGarage & cấu hình xe đang chọn cục bộ.'
-      }
-      nakamaSvc = other 'UNakamaServiceSubsystem' {
-        technology 'C++'
-        description 'UploadCommittedSkinToNakama, SyncActiveSkinAfterLogin.'
-      }
+  extend vnr.rtClient.equipment.customize {
+    ui = component 'WBP_UI491_CarCustomize & Workshop BP' {
+      technology 'WidgetBlueprint · BP_Camera_Workshop'
+      description 'WBP_UI491_CarCustomize, WBP_UI493_Performance, WBP_UI496_Visual_Parts, WBP_PopupChangeSkin, WBP_CarRating, WBP_ThemeCollection.'
     }
-
-    nakama = container 'Nakama Server' {
-      technology 'Nakama 3.39 + Go runtime'
-      description 'Lưu trữ Active Skin đã strip trường client-only và cấp phát skin cho trận Multiplayer.'
-
-      skinRpc = component 'Player Skin & CR RPC' {
-        technology 'player_skin.go'
-        description 'prototype_set_active_skin, prototype_get_active_skin, prototype_get_car_rating, prototype_server_get_match_skins (S2S).'
-      }
+    customMgr = component 'UCarCustomizationManager' {
+      technology 'GameInstanceSubsystem · C++'
+      description 'Save/ApplyCarConfig, UpgradePerformanceStat, RecalculateCarRatingLevel, MarkCommittedSkinDirty -> TryUploadCommittedSkinAfterSave.'
     }
+    customCar = component 'ACustomizableCar & UCustomizeCarSubsystem' {
+      technology 'APawn · Actor Customization'
+      description 'ConfigCar áp mesh/vật liệu theo slot (Bumper/SideBoard/Spoiler/Wheels/Roof), Decal và hiệu ứng preview.'
+    }
+    crSub = component 'UCarRatingSubsystem' {
+      technology 'GameInstanceSubsystem · C++'
+      description 'CalculateCarPerformance, ResolveStartingCarRatingLevelByCityIndex, cân trọng số Speed/Grip/Accel.'
+    }
+    themeSub = component 'UThemeManagerSubsystem' {
+      technology 'GameInstanceSubsystem · ThemeSystem'
+      description 'Quản lý ThemeSave, mở khoá & đổi màn gara (RequestPurchaseThemeOnServer -> shop_purchase_cash).'
+    }
+    reflection = component 'ULevelReflectionSystem & WorkshopTransit' {
+      technology 'ULevelReflectionSystem · ATransitHeplerActor'
+      description 'Đọc cubemap/AO mask và đăng ký PostProcessVolume cho Gara/Workshop.'
+    }
+    saveMgr = other 'UCarSaveGameManager & URacingSaveGame' {
+      technology 'SaveGame · CarConfig'
+      description 'Lưu PlayerGarage & cấu hình xe đang chọn cục bộ.'
+    }
+    nakamaSvc = other 'UNakamaServiceSubsystem' {
+      technology 'C++'
+      description 'UploadCommittedSkinToNakama, SyncActiveSkinAfterLogin.'
+    }
+  }
 
-    db = datastore 'PostgreSQL 16' {
+  extend vnr.rtNakama.goPlugin.equipment.customize {
+    skinRpc = component 'Player Skin & CR RPC' {
+      technology 'player_skin.go'
+      description 'prototype_set_active_skin, prototype_get_active_skin, prototype_get_car_rating, prototype_server_get_match_skins (S2S).'
+    }
+  }
+  extend vnr.rtPostgres {
+    customizeData = datastore 'Storage · customize' {
       technology 'Nakama DB'
       description 'Storage prototype_racing_loadout/active_skin (schemaVersion=2, max 48KB).'
     }
   }
 
-  user -> vnr.equipment.customize.client.ui 'Đổi xe, sơn, body part, decal, nâng cấp chỉ số & Theme'
-  vnr.equipment.customize.client.ui -> vnr.equipment.customize.client.customMgr 'Áp dụng thay đổi xe & cấu hình'
-  vnr.equipment.customize.client.ui -> vnr.equipment.customize.client.themeSub 'Chọn hoặc mua Theme gara'
-  vnr.equipment.customize.client.customMgr -> vnr.equipment.customize.client.customCar 'Spawn & ConfigCar'
-  vnr.equipment.customize.client.customMgr -> vnr.equipment.customize.client.crSub 'Tính Car Rating (CR)'
-  vnr.equipment.customize.client.customMgr -> vnr.equipment.customize.client.saveMgr 'Save/Load CarConfig'
-  vnr.equipment.customize.client.customMgr -> vnr.equipment.customize.client.nakamaSvc 'TryUploadCommittedSkinAfterSave'
-  vnr.equipment.customize.client.themeSub -> vnr.equipment.customize.client.reflection 'Đồng bộ reflection & post-process theo level'
+  user -> vnr.rtClient.equipment.customize.ui 'Đổi xe, sơn, body part, decal, nâng cấp chỉ số & Theme'
+  vnr.rtClient.equipment.customize.ui -> vnr.rtClient.equipment.customize.customMgr 'Áp dụng thay đổi xe & cấu hình'
+  vnr.rtClient.equipment.customize.ui -> vnr.rtClient.equipment.customize.themeSub 'Chọn hoặc mua Theme gara'
+  vnr.rtClient.equipment.customize.customMgr -> vnr.rtClient.equipment.customize.customCar 'Spawn & ConfigCar'
+  vnr.rtClient.equipment.customize.customMgr -> vnr.rtClient.equipment.customize.crSub 'Tính Car Rating (CR)'
+  vnr.rtClient.equipment.customize.customMgr -> vnr.rtClient.equipment.customize.saveMgr 'Save/Load CarConfig'
+  vnr.rtClient.equipment.customize.customMgr -> vnr.rtClient.equipment.customize.nakamaSvc 'TryUploadCommittedSkinAfterSave'
+  vnr.rtClient.equipment.customize.themeSub -> vnr.rtClient.equipment.customize.reflection 'Đồng bộ reflection & post-process theo level'
 
-  vnr.equipment.customize.client.nakamaSvc -> vnr.equipment.customize.nakama.skinRpc 'RPC prototype_set/get_active_skin, get_car_rating'
-  vnr.equipment.customize.nakama.skinRpc -> vnr.equipment.customize.db 'Đọc / ghi prototype_racing_loadout/active_skin'
+  vnr.rtClient.equipment.customize.nakamaSvc -> vnr.rtNakama.goPlugin.equipment.customize.skinRpc 'RPC prototype_set/get_active_skin, get_car_rating'
+  vnr.rtNakama.goPlugin.equipment.customize.skinRpc -> vnr.rtPostgres.customizeData 'Đọc / ghi prototype_racing_loadout/active_skin'
 }
 
 views {
-  view c3Customize of vnr.equipment.customize {
+  view c3Customize of vnr.rtClient.equipment.customize {
     title 'C3 · Trang bị / Customize & Active Skin'
     include
       user,
-      vnr.equipment.customize.client,
-      vnr.equipment.customize.client.*,
-      vnr.equipment.customize.nakama,
-      vnr.equipment.customize.nakama.*,
-      vnr.equipment.customize.db
+      vnr.rtClient.equipment.customize,
+      vnr.rtClient.equipment.customize.*,
+      vnr.rtNakama.goPlugin.equipment.customize,
+      vnr.rtNakama.goPlugin.equipment.customize.*,
+      vnr.rtPostgres.customizeData
     autoLayout LeftRight
   }
 }

@@ -34,18 +34,87 @@ Sơ đồ C3 bên dưới giữ gọn ở mức **Module và vùng tính năng n
 - **Edgegap Orchestrator (`EdgegapIntegrationKit`):** Cấp phát Dedicated Server UE5 theo luồng handoff match `prototype_edgegap_handoff`.
 - **GameAnalytics:** Nhận sự kiện bắt đầu / hoàn thành / thất bại và chỉ số chặng đua từ `UGameAnalyticsSubsystem`.
 
-## C2 · Tổng hệ thống
+## C2 · Runtime (Container)
 
 <DiagramView
   client:only="react"
   viewId="c2"
   project="vnracing"
   base={base}
-  label="Sơ đồ C4 mức 2 — 9 nhóm miền tổng của VNRacing"
+  label="Sơ đồ C4 mức 2 — các runtime chạy độc lập của VNRacing"
   nodeLinks={links}
 />
 
-Toàn hệ thống chia thành **9 nhóm miền tổng** (bấm vào từng nhóm để xem các module bên trong):
+:::note[C2 là gì]
+**C2 (Container) là những thứ chạy độc lập**: một tiến trình hoặc một đơn vị deploy riêng, giao tiếp với nhau qua mạng. Các nhóm miền nghiệp vụ (`Hạ tầng`, `Kinh tế`...) là cách chia logic **bên trong** runtime nên nằm ở C3.
+:::
+
+| Runtime | Chạy ở đâu | Vai trò |
+|---|---|---|
+| **UE5 Game Client** | Android / iOS / Windows (`PrototypeRacing`, `PrototypeRacingClient` Target) | Toàn bộ phần client của 9 nhóm miền ở C3. Bấm để đi xuống C3. |
+| **UE5 Dedicated Server** | Linux container trên Edgegap (`PrototypeRacingServer` Target) | Trận đua online authoritative: `AMultiplayerWaitingRoomGameMode` → `ServerTravel` → `ARacingCarGameMode`. |
+| **Nakama Server 3.39** | Docker, `:7350` API/Socket, `:7351` Console | Nakama Core + Go plugin `backend.so`. Bấm để xem các runtime bên trong. |
+| **PostgreSQL 16** | Docker (`postgres:16.8-alpine`) | CSDL của Nakama + migration `001_quick_match_coordinator`. |
+| **DailyRewardDashboard** | Node.js/Express `:3000` (`Tools/DailyRewardDashboard`) | Validate & publish chu kỳ Daily Reward qua Console API `:7351`. |
+
+Mũi tên C2 ghi **giao thức** (`HTTP RPC :7350`, `Realtime WebSocket`, `UE NetDriver · UDP`, `SQL`...). **Nakama Console** là web built-in nằm *bên trong* Nakama (xem C3 Nakama). **UE5 Editor & Tools** không chạy ở production nên tách sang hệ thống riêng **Dev Tools** (xem cuối trang).
+
+### C3 · Bên trong Nakama Server
+
+<DiagramView
+  client:only="react"
+  viewId="c3Nakama"
+  project="vnracing"
+  base={base}
+  label="Nakama Server — Nakama Core, Console, các runtime của Go plugin và JS runtime legacy"
+  nodeLinks={links}
+/>
+
+- **Nakama Core (built-in):** Authenticate, Storage, Wallet, Friends, Notifications, Leaderboard, Realtime Socket, Match engine.
+- **Nakama Console (built-in, `:7351`):** trang quản trị; chứa trang `/inbox-admin` do Go plugin đăng ký. `DailyRewardDashboard` gọi Console API này.
+- **Go Runtime Plugin (`backend.so`)**, chia theo cách được gọi:
+  - **RPC Handlers** (`RegisterRpc`): client gọi bằng session; Dedicated Server và Admin gọi S2S bằng `http_key`.
+  - **Before/After Hooks** (`RegisterBeforeAuthenticate*`, `RegisterAfterAuthenticate*`, `RegisterBeforeUpdateAccount`): `auth_hooks.go`.
+  - **Event Handlers** (`RegisterEventSessionStart/End`): `session_lock.go`, `session_lifecycle.go`.
+  - **Authoritative Match** (`RegisterMatch("prototype_edgegap_handoff")`): gom người chơi, cấp phát DS qua Edgegap.
+  - **Background Workers** (goroutine + ticker): lease Quick Match, coordinator tick, waiting-room fill loop.
+  - **Console HTTP** (`RegisterConsoleHttp`): trang Inbox Admin trong Nakama Console.
+- **JS Runtime (`modules/index.js`) — legacy:** MVP MMR cũ, không được build vào image và client không còn gọi.
+
+Handler nghiệp vụ bên trong Go plugin chia theo **cùng 9 nhóm miền** với Game Client:
+
+<DiagramView
+  client:only="react"
+  viewId="c3NakamaDomains"
+  project="vnracing"
+  base={base}
+  label="Go plugin — handler theo nhóm miền"
+  nodeLinks={links}
+/>
+
+### C3 · Bên trong Dedicated Server
+
+<DiagramView
+  client:only="react"
+  viewId="c3Ds"
+  project="vnracing"
+  base={base}
+  label="UE5 Dedicated Server — GameMode authoritative"
+  nodeLinks={links}
+/>
+
+## C3 · Game Client — nhóm miền & tính năng
+
+<DiagramView
+  client:only="react"
+  viewId="c3"
+  project="vnracing"
+  base={base}
+  label="C3 Game Client — 9 nhóm miền bọc module và vùng tính năng nhỏ"
+  nodeLinks={links}
+/>
+
+Bên trong Game Client, code chia thành **9 nhóm miền** (bấm vào từng nhóm hoặc tính năng để xem chi tiết):
 
 1. **1. Hạ tầng:** `CDN` (`ChunkDownloaderCustom`), `Loading & PSO`, `Login & Session` (`SocialAuth` + `session_lock.go`), `Profile` (`player_profile/rank.go`) và `Core Services & Nakama` (`URacingCarGameInstance`, `UEventLoggerSubsystem`, `UPrototypeInputValidator`, `FControlledRandomness`, `UVehicleFactory`, `legacy_compat.go`).
 2. **2. Dữ liệu & Tài sản trong game:** `Inventory & Wallet` (`load_snapshot`, `inventory_*`, `users.wallet`).
@@ -55,26 +124,61 @@ Toàn hệ thống chia thành **9 nhóm miền tổng** (bấm vào từng nhó
 6. **6. Offline Game Mode:** `In-Match` (`Drift`, `NOS`, `Ramp`, `Collision`, `Setting`, `AI Racer`), `VN Tour`, `Progression`, `Tutorial`.
 7. **7. Online Game Mode:** `Multiplayer` (`Private Lobby`, `Quick Match`, `Dedicated Server`, `Predict`).
 8. **8. Visual & Audio:** `Theme & Reflection`, `PSO & Performance` (`LiteSignificance`, `ActorObjectPool`, `PerformanceMonitor`), `UI & Minimap` (`WBP_UI512_MainScreen`, `UILB`, `WE_*`, `TouchRouter`, `OpponentInfo`, `Minimap`, `NiagaraUIRenderer`, `CityCinematic`) và `Audio System (BP)` (`Bp_Racing_Music_Manager`, `BP_PhysicAudio`, `BP_GarageMusic`, `B_AudioSaveGame`).
-9. **9. QA, Debug & Tools:** `DebugSystem` (14 `UDebugModule_*`, `CarProfileSubsystem`, `DataExportManager`), `TrackTestSystem` (`BatchSimulationManager`, `MistakeDetector`, `CollisionSplineTool`) và `Editor & LiveOps Tools` (`PrototypeRacingEditor`, `VNRAssetOrganizer`, `BlueprintMerge`, `UnrealMCPython`, `DailyRewardDashboard`).
-
-## C3 · Tổng quan tính năng
-
-<DiagramView
-  client:only="react"
-  viewId="c3"
-  project="vnracing"
-  base={base}
-  label="Sơ đồ C4 mức 3 — tổng quan module và vùng tính năng nhỏ"
-  nodeLinks={links}
-/>
+9. **9. QA, Debug & Tools:** `DebugSystem` (14 `UDebugModule_*`, `CarProfileSubsystem`, `DataExportManager`), `TrackTestSystem` (`BatchSimulationManager`, `MistakeDetector`, `CollisionSplineTool`). (Editor & công cụ build nằm ở **Dev Tools**.)
 
 :::caution[Đọc chiều mũi tên]
 Mũi tên nghĩa là **"gọi / phụ thuộc vào"**. Hãy bấm trực tiếp vào bất kỳ tính năng nào trong sơ đồ trên để drill-down vào C3 chi tiết (`Client / Dedicated Server / Editor / Nakama / PostgreSQL`).
 :::
 
+### Bản đồ chức năng xuyên runtime
+
+Cùng một module (ví dụ Shop) có phần client, handler server và storage. Sơ đồ này đặt các nhóm miền của Client cạnh nhóm miền trong Go plugin để thấy module nào gọi handler nào.
+
+<DiagramView
+  client:only="react"
+  viewId="c3Functional"
+  project="vnracing"
+  base={base}
+  label="Bản đồ chức năng: module Client ↔ handler Nakama ↔ PostgreSQL"
+  nodeLinks={links}
+/>
+
+## Deployment · Nơi các runtime chạy
+
+<DiagramView
+  client:only="react"
+  viewId="deployProd"
+  project="vnracing"
+  base={base}
+  label="Deployment production: thiết bị người chơi, Docker host, Edgegap, máy vận hành"
+  nodeLinks={links}
+/>
+
+## Dynamic · Quick Match → Dedicated Server
+
+<DiagramView
+  client:only="react"
+  viewId="dsHandoff"
+  project="vnracing"
+  base={base}
+  label="Luồng Quick Match → Edgegap cấp DS → client vào trận"
+  nodeLinks={links}
+/>
+
+## Dev Tools · Editor & công cụ build
+
+<DiagramView
+  client:only="react"
+  viewId="devToolsView"
+  project="vnracing"
+  base={base}
+  label="Dev Tools — UE5 Editor, VNRAssetOrganizer, BlueprintMerge, UnrealMCPython"
+  nodeLinks={links}
+/>
+
 ### C4 · Chi tiết code theo từng tính năng (19 cụm)
 
-| Miền (C2) | Vùng / Module (C3) | Tính năng | C4 · Code (Mermaid) |
+| Miền (C3) | Module | Tính năng | C4 · Code (Mermaid) |
 |---|---|---|---|
 | 1. Hạ tầng | Login & Session | **Auth & Session** | [Class](/features/auth/class/) · [Sequence](/features/auth/sequence/) · [ERD](/features/auth/erd/) |
 | 1. Hạ tầng | Core Services & Nakama | **Core Services & Event Bus** | [Class](/features/core-services/class/) · [Sequence](/features/core-services/sequence/) |
@@ -94,4 +198,4 @@ Mũi tên nghĩa là **"gọi / phụ thuộc vào"**. Hãy bấm trực tiếp 
 | 7. Online Game Mode | Multiplayer | **Multiplayer** | [Class](/features/multiplayer/class/) · [Sequence](/features/multiplayer/sequence/) · [ERD](/features/multiplayer/erd/) |
 | 8. Visual & Audio | PSO & Perf / UI / Audio BP | **Visual, Audio & UI** | [Class](/features/visual/class/) · [Sequence](/features/visual/sequence/) |
 | 9. QA, Debug & Tools | DebugSystem & TrackTestSystem | **Debug & TrackTest** | [Class](/features/debug-tracktest/class/) · [Sequence](/features/debug-tracktest/sequence/) |
-| 9. QA, Debug & Tools | Editor & LiveOps Tools | **Editor & LiveOps Tools** | [Class](/features/editor-liveops/class/) · [Sequence](/features/editor-liveops/sequence/) |
+| Dev Tools | Editor & LiveOps Tools | **Editor & LiveOps Tools** | [Class](/features/editor-liveops/class/) · [Sequence](/features/editor-liveops/sequence/) |

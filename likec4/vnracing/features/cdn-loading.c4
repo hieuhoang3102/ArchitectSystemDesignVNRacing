@@ -2,7 +2,7 @@
 // Nguồn: Plugins/ChunkDownloaderCustom/, Source/PrototypeRacing/.../LoadingScreenSystem/, PSO/.
 
 model {
-  extend vnr.infra.cdn {
+  extend vnr.rtClient.infra.cdn {
     boot = component 'UBootFlowCoordinator' {
       technology 'GameInstanceSubsystem · C++'
       description 'Điều phối phase Idle -> CdnDownload (80%) -> Mount (8%) -> Travel (2%) -> WarmUp (10%) -> Ready.'
@@ -21,7 +21,8 @@ model {
     }
   }
 
-  extend vnr.infra.loading {
+
+  extend vnr.rtClient.infra.loading {
     loadingSub = component 'ULoadingScreenSubsystem & WBP_LevelLoading' {
       technology 'GameInstanceSubsystem · LoadingWidget'
       description 'Đọc DT_LoadingScreenConfig/AreaInfo/GameplayTips; gộp AsyncLoadPercentage + ShaderPipelineCache + BP_PSODrone.'
@@ -40,39 +41,40 @@ model {
     }
   }
 
-  user -> vnr.infra.cdn.ctrlWidget 'Mở game & xác nhận tải 4G (nếu cần)'
-  vnr.infra.cdn.ctrlWidget -> vnr.infra.cdn.chunkSub 'StartTestBundlePatch / ConfirmCellularDownload'
-  vnr.infra.cdn.chunkSub -> cdnExt 'Tải BuildManifest-{Platform}.json & segment qua HTTP Range'
-  vnr.infra.cdn.chunkSub -> vnr.infra.cdn.journal 'Verify SHA-256 & AssembleLogicalFile'
-  vnr.infra.cdn.ctrlWidget -> vnr.infra.cdn.boot 'BeginTravelPhase(GarageWorkshop) sau OnPostMountComplete'
 
-  vnr.infra.loading.loadingSub -> vnr.infra.loading.psoDrone 'GetPrecacheProgress'
-  vnr.infra.loading.psoMgr -> vnr.infra.loading.psoSave 'Load/Save PSOPrecacheCount'
-  vnr.infra.cdn.boot -> vnr.infra.loading.loadingSub 'Theo dõi WarmUp ShaderPipelineCache (cap 30s)'
+  user -> vnr.rtClient.infra.cdn.ctrlWidget 'Mở game & xác nhận tải 4G (nếu cần)'
+  vnr.rtClient.infra.cdn.ctrlWidget -> vnr.rtClient.infra.cdn.chunkSub 'StartTestBundlePatch / ConfirmCellularDownload'
+  vnr.rtClient.infra.cdn.chunkSub -> cdnExt 'Tải BuildManifest-{Platform}.json & segment qua HTTP Range'
+  vnr.rtClient.infra.cdn.chunkSub -> vnr.rtClient.infra.cdn.journal 'Verify SHA-256 & AssembleLogicalFile'
+  vnr.rtClient.infra.cdn.ctrlWidget -> vnr.rtClient.infra.cdn.boot 'BeginTravelPhase(GarageWorkshop) sau OnPostMountComplete'
+
+  vnr.rtClient.infra.loading.loadingSub -> vnr.rtClient.infra.loading.psoDrone 'GetPrecacheProgress'
+  vnr.rtClient.infra.loading.psoMgr -> vnr.rtClient.infra.loading.psoSave 'Load/Save PSOPrecacheCount'
+  vnr.rtClient.infra.cdn.boot -> vnr.rtClient.infra.loading.loadingSub 'Theo dõi WarmUp ShaderPipelineCache (cap 30s)'
 }
 
 views {
-  view c3CdnLoading of vnr.infra.cdn {
+  view c3CdnLoading of vnr.rtClient.infra.cdn {
     title 'C3 · Hạ tầng / CDN & Boot Flow'
     include
       user,
       cdnExt,
-      vnr.infra.cdn.ctrlWidget,
-      vnr.infra.cdn.chunkSub,
-      vnr.infra.cdn.journal,
-      vnr.infra.cdn.boot,
-      vnr.infra.loading.loadingSub
+      vnr.rtClient.infra.cdn.ctrlWidget,
+      vnr.rtClient.infra.cdn.chunkSub,
+      vnr.rtClient.infra.cdn.journal,
+      vnr.rtClient.infra.cdn.boot,
+      vnr.rtClient.infra.loading.loadingSub
     autoLayout LeftRight
   }
 
-  view c3Loading of vnr.infra.loading {
+  view c3Loading of vnr.rtClient.infra.loading {
     title 'C3 · Hạ tầng / Loading & PSO Warm-Up'
     include
-      vnr.infra.loading.loadingSub,
-      vnr.infra.loading.psoDrone,
-      vnr.infra.loading.psoMgr,
-      vnr.infra.loading.psoSave,
-      vnr.infra.cdn.boot
+      vnr.rtClient.infra.loading.loadingSub,
+      vnr.rtClient.infra.loading.psoDrone,
+      vnr.rtClient.infra.loading.psoMgr,
+      vnr.rtClient.infra.loading.psoSave,
+      vnr.rtClient.infra.cdn.boot
     autoLayout LeftRight
   }
 }
