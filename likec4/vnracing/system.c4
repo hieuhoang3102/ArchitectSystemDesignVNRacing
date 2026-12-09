@@ -14,19 +14,19 @@ model {
     description 'Quản lý vận hành: gửi thư Inbox, broadcast, đền bù, thu hồi, cấu hình Shop overrides và map pool.'
   }
 
-  iap = system 'IAP Providers' {
-    technology 'Dịch vụ ngoài · ClickStudioIAP'
-    description 'Xác thực giao dịch mua bằng tiền thật (Shop & quà IAP).'
+  iap = system 'Cửa hàng ứng dụng (Store)' {
+    technology 'Google Play · Apple App Store · ClickStudioIAP'
+    description 'Nơi phát hành và cài đặt app (base app nhỏ, nội dung tải thêm từ CDN), cập nhật bản mới, và cổng thanh toán tiền thật (IAP).'
     style { color muted }
 
-    googlePlay = external 'Google Play Billing' {
-      technology 'CSPlayBilling.java · nk.PurchaseValidateGoogle'
-      description 'Đang dùng trên server (iap_google.go: shop_validate_iap). Client hiện nối qua UClickStudioIAPSubsystem; UCommerceSubsystem vẫn đang giữ FMockCommerceProvider.'
+    googlePlay = external 'Google Play (Store & Billing)' {
+      technology 'Play Store · Play Billing (CSPlayBilling.java) · nk.PurchaseValidateGoogle'
+      description 'Android: người chơi cài base app từ Play Store (data đặt ngoài APK, nội dung còn lại tải từ CDN). Billing: server xác minh hoá đơn qua iap_google.go (shop_validate_iap); client nối qua UClickStudioIAPSubsystem; UCommerceSubsystem vẫn đang giữ FMockCommerceProvider.'
     }
 
-    appStore = external 'App Store Billing' {
-      technology 'ClickStudioStoreKit · nk.PurchaseValidateApple (chưa làm)'
-      description 'Client có FCSIAPIOSStoreAdapter; server shop.go mới có TODO xác thực App Store (store = "apple").'
+    appStore = external 'Apple App Store (Store & StoreKit)' {
+      technology 'App Store · StoreKit (ClickStudioStoreKit) · nk.PurchaseValidateApple (chưa làm)'
+      description 'iOS: người chơi cài base app từ App Store. Thanh toán: client có FCSIAPIOSStoreAdapter (StoreKit); server shop.go mới có TODO xác thực App Store (store = "apple").'
       style { border dashed }
     }
   }
@@ -450,6 +450,12 @@ model {
   vnr.rtClient -> socialAuthExt 'Lấy token đăng nhập' {
     technology 'SDK Google / Play Games / Facebook / Apple'
   }
+  user -> iap.googlePlay 'Tải & cài app, nhận bản cập nhật' {
+    technology 'Play Store (Android)'
+  }
+  user -> iap.appStore 'Tải & cài app, nhận bản cập nhật' {
+    technology 'App Store (iOS)'
+  }
   vnr.rtClient -> iap 'Thanh toán tiền thật' {
     technology 'Google Play Billing / StoreKit'
   }
@@ -547,24 +553,27 @@ views {
 
   view c1 {
     title 'C1 · Bối cảnh hệ thống VNRacing'
-    include user, admin, vnr, iap, cdnExt, socialAuthExt, edgegap, analyticsExt
+    include user, admin, vnr, iap.googlePlay, iap.appStore, cdnExt, socialAuthExt, edgegap, analyticsExt
     include
       user -> vnr with { title 'Chơi game: đua offline/online, mua sắm, kết bạn' technology 'App mobile' },
       admin -> vnr with { title 'Vận hành LiveOps: Inbox, Daily Reward' technology 'Nakama Console · Dashboard' },
-      vnr -> cdnExt with { title 'Tải manifest & chunk/pak' technology 'HTTPS' },
+      user -> iap.googlePlay with { title 'Tải & cài app, nhận cập nhật' technology 'Play Store (Android)' },
+      user -> iap.appStore with { title 'Tải & cài app, nhận cập nhật' technology 'App Store (iOS)' },
+      vnr -> cdnExt with { title 'Sau khi cài: tải manifest & chunk nội dung' technology 'HTTPS · Range' },
       vnr -> socialAuthExt with { title 'Đăng nhập & xác minh token' technology 'SDK · HTTPS' },
-      vnr -> iap with { title 'Thanh toán & xác minh hoá đơn' technology 'Billing · HTTPS' },
+      vnr -> iap.googlePlay with { title 'Thanh toán IAP & xác minh hoá đơn' technology 'Play Billing · HTTPS' },
+      vnr -> iap.appStore with { title 'Thanh toán IAP (server chưa xác minh)' technology 'StoreKit' },
       vnr -> analyticsExt with { title 'Gửi sự kiện chơi' technology 'GameAnalytics SDK' },
       vnr -> edgegap with { title 'Xin cấp Dedicated Server' technology 'HTTPS API' },
       edgegap -> vnr with { title 'Khởi chạy DS cho từng trận' technology 'Container' }
     rank source { user, admin }
-    rank sink { iap, cdnExt, socialAuthExt, edgegap, analyticsExt }
-    autoLayout TopBottom 200 90
+    rank sink { cdnExt, socialAuthExt, edgegap, analyticsExt }
+    autoLayout LeftRight 220 110
   }
 
 
   view iapProviders of iap {
-    title 'IAP Providers · bên trong'
+    title 'Cửa hàng ứng dụng · Google Play & App Store'
     include *
     include vnr
   }
@@ -743,6 +752,62 @@ views {
     vnr.rtClient -> vnr.rtDs 'ClientTravel kèm join token'
     vnr.rtDs -> vnr.rtNakama.goPlugin.goRpc 'Lấy skin người chơi (http_key)'
     autoLayout TopBottom 200 170
+  }
+
+  // ---------------------------------------------------------------- Hành trình người chơi (dynamic, mức container)
+  // C1 giữ tĩnh; từng bước cụ thể của người chơi vẽ ở đây.
+
+  dynamic view journeyInstall {
+    title 'Hành trình 1 · Cài app từ Store & tải nội dung qua CDN'
+    variant sequence
+    parallel {
+      user -> iap.googlePlay 'Android: tìm game, bấm Cài đặt'
+      user -> iap.appStore 'iOS: tìm game, bấm Nhận'
+    }
+    parallel {
+      iap.googlePlay -> vnr.rtClient 'Cài base app nhỏ (pakchunk0: map boot + UI patch)'
+      iap.appStore -> vnr.rtClient 'Cài base app nhỏ (pakchunk0: map boot + UI patch)'
+    }
+    user -> vnr.rtClient 'Mở game: vào màn Patch (Map_ChunkDownloader)'
+    vnr.rtClient -> cdnExt 'Chọn LAN Edge, lỗi thì dùng WAN CDN; tải BuildManifest-{Platform}.json'
+    vnr.rtClient -> user 'Kiểm chữ ký RSA-256, so chunk còn thiếu; hiện dung lượng, hỏi nếu đang dùng 4G'
+    user -> vnr.rtClient 'Đồng ý tải (Wi-Fi tự chạy)'
+    vnr.rtClient -> cdnExt 'Tải chunk theo segment 8 MiB (HTTP Range), kiểm SHA-256, rớt mạng thì tải tiếp'
+    vnr.rtClient -> user 'Mount pak, warm-up shader, vào Garage. Lần sau chỉ tải chunk mới'
+  }
+
+  dynamic view journeyPurchase {
+    title 'Hành trình 2 · Mua đồ bằng tiền thật (IAP)'
+    variant sequence
+    user -> vnr.rtClient 'Mở Shop, chọn gói tiền thật'
+    vnr.rtClient -> iap.googlePlay 'Mở hộp thoại thanh toán (Play Billing; iOS: StoreKit)'
+    user -> iap.googlePlay 'Xác nhận trả tiền bằng tài khoản Store'
+    iap.googlePlay -> vnr.rtClient 'Trả purchase token / receipt'
+    vnr.rtClient -> vnr.rtNakama 'RPC shop_validate_iap kèm token'
+    vnr.rtNakama -> iap.googlePlay 'nk.PurchaseValidateGoogle: xác minh hoá đơn thật'
+    vnr.rtNakama -> vnr.rtPostgres 'Ghi purchases, cộng item & ví (MultiUpdate)'
+    vnr.rtNakama -> vnr.rtClient 'Trả kết quả, client tải lại kho & ví'
+    vnr.rtClient -> iap.googlePlay 'FinishTransaction (acknowledge / consume)'
+    vnr.rtClient -> user 'Hiện item vừa mua'
+  }
+
+  dynamic view journeyPlay {
+    title 'Hành trình 3 · Đăng nhập, đua online & tương tác'
+    variant sequence
+    user -> vnr.rtClient 'Đăng nhập Google / Play Games / Facebook / Apple hoặc Guest'
+    vnr.rtClient -> socialAuthExt 'Lấy ID token của provider'
+    vnr.rtClient -> vnr.rtNakama 'Authenticate, giữ session lock, mở socket realtime'
+    vnr.rtNakama -> vnr.rtPostgres 'Đọc/ghi users, profile, kho'
+    user -> vnr.rtClient 'Bấm Quick Match'
+    vnr.rtClient -> vnr.rtNakama 'Vào hàng chờ, ghép phòng'
+    vnr.rtNakama -> edgegap 'Xin cấp Dedicated Server'
+    edgegap -> vnr.rtDs 'Khởi chạy container DS'
+    vnr.rtNakama -> vnr.rtClient 'Gửi IP:port + join token'
+    vnr.rtClient -> vnr.rtDs 'Đua realtime (UDP)'
+    vnr.rtDs -> vnr.rtNakama 'Báo kết quả trận, cộng thưởng'
+    vnr.rtClient -> analyticsExt 'Gửi sự kiện bắt đầu / hoàn thành màn'
+    user -> vnr.rtClient 'Kết bạn, đọc thư Inbox, nhận Daily Reward, mua bằng Cash/Clicks'
+    vnr.rtClient -> vnr.rtNakama 'RPC social, inbox, daily reward, shop_purchase_cash/clicks'
   }
 
   // View C3 theo từng nhóm miền khi bấm drill-down từ C2

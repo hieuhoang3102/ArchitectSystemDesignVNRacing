@@ -27,12 +27,67 @@ Sơ đồ C3 bên dưới giữ gọn ở mức **Module và vùng tính năng n
 />
 
 - **Người chơi (User):** Tải bundle từ CDN, đăng nhập Social/Guest, đua Offline (`VN Tour`) và Online (`Multiplayer`), tuỳ biến xe, mua sắm và tương tác xã hội.
-- **Console Admin / LiveOps:** Vận hành Inbox (`/inbox-admin`), `DailyRewardDashboard` (`Tools/DailyRewardDashboard`), shop overrides, map pool và công cụ Editor (`PrototypeRacingEditor`).
-- **IAP Providers (`ClickStudioIAP`):** Google Play Billing (`iap_google.go` đang chạy) và App Store Billing (client có `FCSIAPIOSStoreAdapter`, server `shop.go` mới là TODO; plugin cũ `MonetizationGoodies` đã tắt trong `.uproject`).
+- **Console Admin / LiveOps:** Vận hành Inbox (`/inbox-admin`), `DailyRewardDashboard` (`Tools/DailyRewardDashboard`), shop overrides và map pool.
+- **Cửa hàng ứng dụng: Google Play & Apple App Store.** Có hai vai trò:
+  - **Phát hành và cài app.** Người chơi cài một base app nhỏ (`pakchunk0`: map boot và UI patch; Android để data ngoài APK). Phần nội dung còn lại tải từ CDN sau khi mở game.
+  - **Cổng thanh toán tiền thật** (`ClickStudioIAP`). Google Play Billing đã có server xác minh (`iap_google.go`). App Store đã có client (`FCSIAPIOSStoreAdapter`, StoreKit), còn server `shop.go` mới là TODO. Plugin cũ `MonetizationGoodies` đã tắt.
 - **CDN (Asset Delivery):** WAN CDN + LAN Edge (`edge-ct`/`edge-dn`) phân phối `BuildManifest-{Platform}.json` ký RSA-256 cho `ChunkDownloaderCustom`.
 - **Social Auth Providers (`Plugins/SocialAuth`):** Google, Google Play Games, Facebook, Apple.
 - **Edgegap Orchestrator (`EdgegapIntegrationKit`):** Cấp phát Dedicated Server UE5 theo luồng handoff match `prototype_edgegap_handoff`.
 - **GameAnalytics:** Nhận sự kiện bắt đầu / hoàn thành / thất bại và chỉ số chặng đua từ `UGameAnalyticsSubsystem`.
+
+## Hành trình người chơi
+
+C1 chỉ cho biết **ai nói chuyện với ai**. Ba sơ đồ dưới đây vẽ **thứ tự từng bước** của người chơi ở mức runtime (sequence diagram), đọc từ trên xuống.
+
+### 1. Cài app từ Store và tải nội dung qua CDN
+
+<DiagramView
+  client:only="react"
+  viewId="journeyInstall"
+  project="vnracing"
+  base={base}
+  label="Hành trình 1 — cài app từ Google Play / App Store rồi tải chunk nội dung từ CDN"
+  nodeLinks={links}
+/>
+
+- Store chỉ cài **base app nhỏ** (`pakchunk0`), gồm `Map_ChunkDownloader` và màn Patch. Xe, map và các nội dung khác nằm trong các chunk tải từ CDN.
+- Khi mở game, `UChunkDownloaderSubsystem` thử **LAN Edge** trước, lỗi thì dùng **WAN CDN**. Nó tải `BuildManifest-{Platform}.json`, kiểm **chữ ký RSA-256**, rồi so với chunk đã có trên máy để biết còn thiếu gì.
+- Màn Patch hiện dung lượng và phần trăm tải. Nếu đang dùng **4G/Cellular**, game hỏi người chơi trước; nếu dùng Wi-Fi thì tự tải.
+- Mỗi file được tải theo **segment 8 MiB** (HTTP Range), kiểm **SHA-256** từng segment và ghi vào journal. Rớt mạng thì tải tiếp từ segment dang dở.
+- Tải xong thì **mount pak**, warm-up shader (`UBootFlowCoordinator`), rồi vào Garage. Lần mở sau chỉ tải những chunk mới có trong manifest.
+
+### 2. Mua đồ bằng tiền thật (IAP)
+
+<DiagramView
+  client:only="react"
+  viewId="journeyPurchase"
+  project="vnracing"
+  base={base}
+  label="Hành trình 2 — mua gói tiền thật qua Store, Nakama xác minh hoá đơn rồi cộng item"
+  nodeLinks={links}
+/>
+
+- Tiền **không đi qua server game**. Người chơi trả tiền trên hộp thoại của Store; game chỉ nhận lại purchase token / receipt.
+- Nakama xác minh token với Google (`nk.PurchaseValidateGoogle`) **trước khi** cộng item, nên client không tự cộng đồ được.
+- Client gọi `FinishTransaction` (acknowledge / consume) **sau khi** server xác nhận.
+- iOS đi cùng đường qua StoreKit, nhưng **phần xác minh App Store trên server chưa làm**.
+- Mua bằng tiền trong game (Cash / Clicks) không qua Store: client gọi thẳng RPC `shop_purchase_cash` / `shop_purchase_clicks` (xem hành trình 3).
+
+### 3. Đăng nhập, đua online và tương tác
+
+<DiagramView
+  client:only="react"
+  viewId="journeyPlay"
+  project="vnracing"
+  base={base}
+  label="Hành trình 3 — đăng nhập Social, ghép trận qua Edgegap, đua trên Dedicated Server, tương tác xã hội"
+  nodeLinks={links}
+/>
+
+- **Đăng nhập:** lấy ID token từ Google, Play Games, Facebook hoặc Apple (hoặc Guest), đổi sang session Nakama, giữ session lock để một tài khoản không đăng nhập hai máy cùng lúc.
+- **Đua online:** Nakama ghép phòng, xin Edgegap một Dedicated Server, rồi gửi client `IP:port` kèm join token. Xem chi tiết ở sơ đồ *Quick Match → Edgegap → Dedicated Server* bên dưới.
+- **Tương tác:** bạn bè, thư Inbox, Daily Reward và mua bằng Cash/Clicks đều là RPC tới Nakama. Sự kiện màn chơi gửi sang GameAnalytics.
 
 ## C2 · Runtime (Container)
 
