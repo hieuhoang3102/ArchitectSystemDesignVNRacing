@@ -547,19 +547,17 @@ views {
 
   view c1 {
     title 'C1 · Bối cảnh hệ thống VNRacing'
-    include user, admin, dev, vnr, devTools, iap, cdnExt, socialAuthExt, edgegap, analyticsExt
+    include user, admin, vnr, iap, cdnExt, socialAuthExt, edgegap, analyticsExt
     include
       user -> vnr with { title 'Chơi game: đua offline/online, mua sắm, kết bạn' technology 'App mobile' },
       admin -> vnr with { title 'Vận hành LiveOps: Inbox, Daily Reward' technology 'Nakama Console · Dashboard' },
-      devTools -> vnr with { title 'Build Client & Dedicated Server' technology 'UAT BuildCookRun' },
       vnr -> cdnExt with { title 'Tải manifest & chunk/pak' technology 'HTTPS' },
       vnr -> socialAuthExt with { title 'Đăng nhập & xác minh token' technology 'SDK · HTTPS' },
       vnr -> iap with { title 'Thanh toán & xác minh hoá đơn' technology 'Billing · HTTPS' },
       vnr -> analyticsExt with { title 'Gửi sự kiện chơi' technology 'GameAnalytics SDK' },
       vnr -> edgegap with { title 'Xin cấp Dedicated Server' technology 'HTTPS API' },
       edgegap -> vnr with { title 'Khởi chạy DS cho từng trận' technology 'Container' }
-    exclude vnr -> devTools, admin -> devTools
-    rank source { user, admin, dev }
+    rank source { user, admin }
     rank sink { iap, cdnExt, socialAuthExt, edgegap, analyticsExt }
     autoLayout TopBottom 200 90
   }
