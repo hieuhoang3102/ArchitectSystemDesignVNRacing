@@ -7,15 +7,16 @@ import { CardGrid, LinkCard } from '@astrojs/starlight/components';
 import refMeta from '../../../data/reference/meta.json';
 
 export const c = refMeta.counts;
+export const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 export const when = new Date(refMeta.generatedAt).toLocaleDateString('vi-VN');
 
 Mọi số liệu và tên ở đây được sinh tự động từ code `PrototypeRacing` bằng `scripts/gen-reference.mjs`, lần gần nhất vào ngày **{when}**{refMeta.changelist ? <> (Perforce changelist <code>{refMeta.changelist}</code>)</> : ''}. Script tự kiểm: mỗi tên đều được đối chiếu lại với đúng file và dòng trong code.
 
 <CardGrid>
-  <LinkCard title={`Class · Struct · Interface · Enum (${c.types})`} href="/reference/types/" description={`${c.byKind.class} class, ${c.byKind.struct} struct, ${c.byKind.interface} interface, ${c.byKind.enum} enum. Lọc theo tên, loại, module; link sang Class Diagram.`} />
-  <LinkCard title={`Nakama RPC & Storage (${c.rpcs} RPC)`} href="/reference/nakama/" description={`${c.hooks} hook/event/match, ${c.consoleRoutes} route Console, ${c.storage} storage collection, ${c.notify} mã notify.`} />
-  <LinkCard title="Bản đồ thư mục" href="/reference/folders/" description="Thư mục nào trong Source, Plugins, Server/Nakama, Tools làm gì, dẫn sang C3/C4." />
-  <LinkCard title="Thuật ngữ" href="/reference/glossary/" description="DS, handoff, PSO, chunk, http_key, session lock, lease… giải thích ngắn kèm link." />
+  <LinkCard title={`Class · Struct · Interface · Enum (${c.types})`} href={`${base}/reference/types/`} description={`${c.byKind.class} class, ${c.byKind.struct} struct, ${c.byKind.interface} interface, ${c.byKind.enum} enum. Lọc theo tên, loại, module; link sang Class Diagram.`} />
+  <LinkCard title={`Nakama RPC & Storage (${c.rpcs} RPC)`} href={`${base}/reference/nakama/`} description={`${c.hooks} hook/event/match, ${c.consoleRoutes} route Console, ${c.storage} storage collection, ${c.notify} mã notify.`} />
+  <LinkCard title="Bản đồ thư mục" href={`${base}/reference/folders/`} description="Thư mục nào trong Source, Plugins, Server/Nakama, Tools làm gì, dẫn sang C3/C4." />
+  <LinkCard title="Thuật ngữ" href={`${base}/reference/glossary/`} description="DS, handoff, PSO, chunk, http_key, session lock, lease… giải thích ngắn kèm link." />
 </CardGrid>
 
 ## Tìm nhanh
